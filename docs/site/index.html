@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Quick Reference</title>
+  <style>
+    :root {
+      --base: #1e1e2e;
+      --mantle: #181825;
+      --crust: #11111b;
+      --surface0: #313244;
+      --surface1: #45475a;
+      --surface2: #585b70;
+      --overlay0: #6c7086;
+      --overlay1: #7f849c;
+      --text: #cdd6f4;
+      --subtext1: #bac2de;
+      --subtext0: #a6adc8;
+      --blue: #89b4fa;
+      --green: #a6e3a1;
+      --red: #f38ba8;
+      --yellow: #f9e2af;
+      --mauve: #cba6f7;
+      --pink: #f5c2e7;
+      --peach: #fab387;
+      --teal: #94e2d5;
+      --sky: #89dceb;
+      --lavender: #b4befe;
+      --rosewater: #f5e0dc;
+      --sapphire: #74c7ec;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      background: var(--base);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ---- NAV ---- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--mantle);
+      border-right: 1px solid var(--surface0);
+      padding: 24px 16px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar h2 {
+      font-size: 14px;
+      color: var(--mauve);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: var(--subtext0);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: all 0.15s;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: var(--surface0);
+      color: var(--text);
+    }
+
+    .sidebar a.active {
+      border-left: 3px solid var(--mauve);
+      padding-left: 7px;
+    }
+
+    .nav-group { margin-bottom: 20px; }
+    .nav-group-title {
+      font-size: 11px;
+      color: var(--overlay0);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      margin-bottom: 4px;
+    }
+
+    /* ---- MAIN ---- */
+    .main {
+      margin-left: 240px;
+      padding: 32px 48px;
+      max-width: 960px;
+    }
+
+    /* ---- SEARCH ---- */
+    .search-wrap {
+      position: sticky;
+      top: 0;
+      background: var(--base);
+      padding: 16px 0 24px;
+      z-index: 50;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box:focus {
+      border-color: var(--mauve);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--overlay0);
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    .search-wrap .inner { position: relative; }
+
+    .search-hint {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--overlay0);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    /* ---- SECTIONS ---- */
+    section {
+      margin-bottom: 48px;
+    }
+
+    section h2 {
+      font-size: 22px;
+      color: var(--mauve);
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface0);
+    }
+
+    section h3 {
+      font-size: 15px;
+      color: var(--blue);
+      margin: 24px 0 12px;
+    }
+
+    section p {
+      color: var(--subtext1);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* ---- SHORTCUT CARDS ---- */
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 8px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--mantle);
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .shortcut-row:hover {
+      border-color: var(--surface1);
+      background: var(--surface0);
+    }
+
+    .shortcut-row.highlight {
+      border-color: var(--mauve);
+      background: var(--surface0);
+    }
+
+    .shortcut-keys {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 2px 0 var(--surface1);
+    }
+
+    .shortcut-row:hover .key {
+      background: var(--surface1);
+    }
+
+    .key-sep {
+      color: var(--overlay0);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+    }
+
+    .shortcut-desc {
+      color: var(--subtext1);
+      font-size: 13px;
+      margin-left: 16px;
+      text-align: right;
+      flex: 1;
+    }
+
+    /* ---- TIPS ---- */
+    .tip-card {
+      padding: 16px;
+      background: var(--mantle);
+      border-radius: 10px;
+      border-left: 3px solid var(--green);
+      margin-bottom: 10px;
+    }
+
+    .tip-card.warning { border-left-color: var(--yellow); }
+
+    .tip-card .tip-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+
+    .tip-card.warning .tip-title { color: var(--yellow); }
+
+    .tip-card .tip-body {
+      font-size: 13px;
+      color: var(--subtext1);
+    }
+
+    .tip-card .tip-body code {
+      background: var(--surface0);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--peach);
+    }
+
+    /* ---- FLOW CARDS ---- */
+    .flow-card {
+      padding: 16px;
+      background: var(--mantle);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .flow-card .flow-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--peach);
+      margin-bottom: 10px;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flow-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      background: var(--surface0);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .flow-arrow {
+      color: var(--overlay0);
+      font-size: 14px;
+    }
+
+    /* ---- MONITOR MAP ---- */
+    .monitor-map {
+      display: flex;
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .monitor {
+      flex: 1;
+      background: var(--mantle);
+      border: 1px solid var(--surface1);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .monitor.primary { border-color: var(--blue); }
+    .monitor.secondary { border-color: var(--mauve); }
+
+    .monitor-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .monitor.primary .monitor-label { color: var(--blue); }
+    .monitor.secondary .monitor-label { color: var(--mauve); }
+
+    .workspace-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--surface0);
+      border-radius: 6px;
+      margin: 3px;
+      font-size: 12px;
+    }
+
+    .workspace-tag .ws-key {
+      font-weight: 700;
+      color: var(--mauve);
+    }
+
+    .workspace-tag .ws-app {
+      color: var(--subtext0);
+    }
+
+    /* ---- QUIZ MODE ---- */
+    .quiz-area {
+      background: var(--mantle);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .quiz-prompt {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .quiz-context {
+      font-size: 13px;
+      color: var(--overlay0);
+      margin-bottom: 24px;
+    }
+
+    .quiz-input {
+      padding: 12px 20px;
+      background: var(--surface0);
+      border: 2px solid var(--surface1);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      width: 300px;
+      max-width: 100%;
+    }
+
+    .quiz-input:focus { border-color: var(--mauve); }
+    .quiz-input.correct { border-color: var(--green); background: #1e3a2c; }
+    .quiz-input.wrong { border-color: var(--red); background: #3a1e2c; }
+
+    .quiz-result {
+      margin-top: 16px;
+      font-size: 14px;
+      min-height: 24px;
+    }
+
+    .quiz-score {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--subtext0);
+    }
+
+    .quiz-score span { color: var(--text); font-weight: 600; }
+
+    .quiz-btn {
+      margin-top: 16px;
+      padding: 8px 20px;
+      background: var(--mauve);
+      color: var(--base);
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .quiz-btn:hover { opacity: 0.85; }
+
+    .quiz-category-filters {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-filter {
+      padding: 5px 12px;
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 6px;
+      color: var(--subtext0);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-filter:hover { border-color: var(--overlay0); color: var(--text); }
+    .quiz-filter.active { border-color: var(--mauve); color: var(--mauve); background: var(--surface1); }
+
+    /* ---- HIDDEN ---- */
+    .hidden { display: none !important; }
+
+    /* ---- NO RESULTS ---- */
+    .no-results {
+      text-align: center;
+      padding: 48px;
+      color: var(--overlay0);
+      font-size: 14px;
+    }
+
+    /* ---- SCROLLBAR ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--surface2); }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 16px; }
+      .shortcut-grid { grid-template-columns: 1fr; }
+      .monitor-map { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <h2>Workflow</h2>
+
+  <div class="nav-group">
+    <div class="nav-group-title">AeroSpace</div>
+    <a href="#aerospace-workspaces">Workspaces</a>
+    <a href="#aerospace-move">Move Windows</a>
+    <a href="#aerospace-focus">Focus / Navigate</a>
+    <a href="#aerospace-layout">Layout</a>
+    <a href="#aerospace-service">Service Mode</a>
+    <a href="#aerospace-monitors">Monitor Map</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">tmux</div>
+    <a href="#tmux-panes">Panes</a>
+    <a href="#tmux-windows">Windows / Sessions</a>
+    <a href="#tmux-sessionizer">Sessionizer</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Zsh</div>
+    <a href="#zsh-nav">Navigation (Zoxide)</a>
+    <a href="#zsh-projects">Projects</a>
+    <a href="#zsh-files">File Listing</a>
+    <a href="#zsh-git">Git</a>
+    <a href="#zsh-fzf">fzf</a>
+    <a href="#zsh-util">Utilities</a>
+    <a href="#zsh-clipboard">Clipboard</a>
+    <a href="#zsh-apps">App Launchers</a>
+    <a href="#zsh-claude">Claude Code</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Learn</div>
+    <a href="#flows">Common Flows</a>
+    <a href="#tips">Tips</a>
+    <a href="#quiz">Practice Quiz</a>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="inner">
+      <span class="search-icon">&#8981;</span>
+      <input class="search-box" type="text" id="search" placeholder="Search shortcuts, commands, actions..." autocomplete="off" />
+      <span class="search-hint">/</span>
+    </div>
+  </div>
+
+  <div id="no-results" class="no-results hidden">No matches found.</div>
+
+  <!-- ==================== AEROSPACE ==================== -->
+  <section id="aerospace-workspaces" data-section>
+    <h2>AeroSpace - Workspaces</h2>
+    <p>Switch workspaces with CapsLock + key. CapsLock is remapped to Meh (Cmd+Ctrl+Alt) via Karabiner.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="capslock 1" data-search="workspace 1 browser arc left monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">1</span></div>
+        <span class="shortcut-desc">Workspace 1 - Browser</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock 2" data-search="workspace 2 ghostty terminal left monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">2</span></div>
+        <span class="shortcut-desc">Workspace 2 - Terminal</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock 3" data-search="workspace 3 code zed rider editor left monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">3</span></div>
+        <span class="shortcut-desc">Workspace 3 - Code</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock 4" data-search="workspace 4 obs editing streaming left monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">4</span></div>
+        <span class="shortcut-desc">Workspace 4 - Editing</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock a" data-search="workspace a media spotify vlc right monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">A</span></div>
+        <span class="shortcut-desc">Workspace A - Media</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock b" data-search="workspace b docs obsidian notion apple notes right monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">B</span></div>
+        <span class="shortcut-desc">Workspace B - Docs</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock c" data-search="workspace c comms discord whatsapp telegram zoom teams right monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Workspace C - Comms</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock d" data-search="workspace d misc figma right monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Workspace D - Misc</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock r" data-search="workspace r roam right monitor">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Workspace R - Roam</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock tab" data-search="toggle previous last workspace back forth">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Tab</span></div>
+        <span class="shortcut-desc">Previous workspace</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="aerospace-move" data-section>
+    <h2>AeroSpace - Move Windows</h2>
+    <p>Move windows between workspaces with CapsLock + Shift + key.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="capslock shift 1-9" data-search="move window workspace number">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">1-9</span></div>
+        <span class="shortcut-desc">Move to workspace 1-9</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift a" data-search="move window workspace a media">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">A</span></div>
+        <span class="shortcut-desc">Move to Media</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift b" data-search="move window workspace b docs">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">B</span></div>
+        <span class="shortcut-desc">Move to Docs</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift c" data-search="move window workspace c comms">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Move to Comms</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift d" data-search="move window workspace d misc">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Move to Misc</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift r" data-search="move window workspace r roam">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Move to Roam</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift tab" data-search="move workspace monitor swap other screen">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">Tab</span></div>
+        <span class="shortcut-desc">Move workspace to other monitor</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="aerospace-focus" data-section>
+    <h2>AeroSpace - Focus / Navigate</h2>
+    <p>Navigate between windows and panes using Vim-style keys.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="capslock h" data-search="focus left window navigate">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">H</span></div>
+        <span class="shortcut-desc">Focus left</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock j" data-search="focus down window navigate">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">J</span></div>
+        <span class="shortcut-desc">Focus down</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock k" data-search="focus up window navigate">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">K</span></div>
+        <span class="shortcut-desc">Focus up</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock l" data-search="focus right window navigate">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">L</span></div>
+        <span class="shortcut-desc">Focus right</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift h" data-search="move window left">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">H</span></div>
+        <span class="shortcut-desc">Move window left</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift j" data-search="move window down">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">J</span></div>
+        <span class="shortcut-desc">Move window down</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift k" data-search="move window up">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">K</span></div>
+        <span class="shortcut-desc">Move window up</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift l" data-search="move window right">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">L</span></div>
+        <span class="shortcut-desc">Move window right</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock m" data-search="focus monitor next screen switch display">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">M</span></div>
+        <span class="shortcut-desc">Focus next monitor</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="aerospace-layout" data-section>
+    <h2>AeroSpace - Layout</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="capslock /" data-search="layout tiles toggle horizontal vertical">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">/</span></div>
+        <span class="shortcut-desc">Toggle tiles H/V</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock ," data-search="layout accordion toggle horizontal vertical">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">,</span></div>
+        <span class="shortcut-desc">Toggle accordion H/V</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock s" data-search="layout vertical accordion stack">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">S</span></div>
+        <span class="shortcut-desc">Vertical accordion</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock w" data-search="layout horizontal accordion">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">W</span></div>
+        <span class="shortcut-desc">Horizontal accordion</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock e" data-search="layout tiling default reset">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">E</span></div>
+        <span class="shortcut-desc">Tiling layout</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock f" data-search="fullscreen native macos maximize">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">F</span></div>
+        <span class="shortcut-desc">Native fullscreen</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift space" data-search="float floating tiling toggle">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">Space</span></div>
+        <span class="shortcut-desc">Toggle floating / tiling</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift -" data-search="resize shrink smaller window">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">-</span></div>
+        <span class="shortcut-desc">Shrink window</span>
+      </div>
+      <div class="shortcut-row" data-keys="capslock shift =" data-search="resize grow larger window expand">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">=</span></div>
+        <span class="shortcut-desc">Grow window</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="aerospace-service" data-section>
+    <h2>AeroSpace - Service Mode</h2>
+    <p>Enter with <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">CapsLock + Shift + ;</code> then press a key below. Press Esc to exit.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="esc" data-search="service reload config exit">
+        <div class="shortcut-keys"><span class="key">Esc</span></div>
+        <span class="shortcut-desc">Reload config + exit</span>
+      </div>
+      <div class="shortcut-row" data-keys="r" data-search="service reset flatten workspace layout">
+        <div class="shortcut-keys"><span class="key">R</span></div>
+        <span class="shortcut-desc">Reset workspace layout</span>
+      </div>
+      <div class="shortcut-row" data-keys="f" data-search="service float tiling toggle">
+        <div class="shortcut-keys"><span class="key">F</span></div>
+        <span class="shortcut-desc">Toggle float / tile</span>
+      </div>
+      <div class="shortcut-row" data-keys="h" data-search="service split horizontal">
+        <div class="shortcut-keys"><span class="key">H</span></div>
+        <span class="shortcut-desc">Split horizontal</span>
+      </div>
+      <div class="shortcut-row" data-keys="v" data-search="service split vertical">
+        <div class="shortcut-keys"><span class="key">V</span></div>
+        <span class="shortcut-desc">Split vertical</span>
+      </div>
+      <div class="shortcut-row" data-keys="c" data-search="service launch coding setup zed ghostty arc">
+        <div class="shortcut-keys"><span class="key">C</span></div>
+        <span class="shortcut-desc">Launch coding setup</span>
+      </div>
+      <div class="shortcut-row" data-keys="d" data-search="service launch docs setup obsidian notion">
+        <div class="shortcut-keys"><span class="key">D</span></div>
+        <span class="shortcut-desc">Launch docs setup</span>
+      </div>
+      <div class="shortcut-row" data-keys="m" data-search="service launch comms setup discord whatsapp teams">
+        <div class="shortcut-keys"><span class="key">M</span></div>
+        <span class="shortcut-desc">Launch comms setup</span>
+      </div>
+      <div class="shortcut-row" data-keys="backspace" data-search="service close all windows except current">
+        <div class="shortcut-keys"><span class="key">Backspace</span></div>
+        <span class="shortcut-desc">Close all except current</span>
+      </div>
+      <div class="shortcut-row" data-keys="shift backspace" data-search="service close all windows workspace kill">
+        <div class="shortcut-keys"><span class="key">Shift</span><span class="key-sep">+</span><span class="key">Backspace</span></div>
+        <span class="shortcut-desc">Close ALL on workspace</span>
+      </div>
+      <div class="shortcut-row" data-keys="up down" data-search="service volume up down">
+        <div class="shortcut-keys"><span class="key">Up</span><span class="key-sep">/</span><span class="key">Down</span></div>
+        <span class="shortcut-desc">Volume up / down</span>
+      </div>
+      <div class="shortcut-row" data-keys="shift down" data-search="service mute volume">
+        <div class="shortcut-keys"><span class="key">Shift</span><span class="key-sep">+</span><span class="key">Down</span></div>
+        <span class="shortcut-desc">Mute</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="aerospace-monitors" data-section>
+    <h2>AeroSpace - Monitor Map</h2>
+    <div class="monitor-map">
+      <div class="monitor primary">
+        <div class="monitor-label">DELL SE2725H (left, primary)</div>
+        <div>
+          <span class="workspace-tag"><span class="ws-key">1</span><span class="ws-app">Browser / Arc</span></span>
+          <span class="workspace-tag"><span class="ws-key">2</span><span class="ws-app">Ghostty</span></span>
+          <span class="workspace-tag"><span class="ws-key">3</span><span class="ws-app">Code / Zed</span></span>
+          <span class="workspace-tag"><span class="ws-key">4</span><span class="ws-app">OBS</span></span>
+        </div>
+      </div>
+      <div class="monitor secondary">
+        <div class="monitor-label">DELL S2721HS (right, vertical)</div>
+        <div>
+          <span class="workspace-tag"><span class="ws-key">A</span><span class="ws-app">Media</span></span>
+          <span class="workspace-tag"><span class="ws-key">B</span><span class="ws-app">Docs</span></span>
+          <span class="workspace-tag"><span class="ws-key">C</span><span class="ws-app">Comms</span></span>
+          <span class="workspace-tag"><span class="ws-key">D</span><span class="ws-app">Misc</span></span>
+          <span class="workspace-tag"><span class="ws-key">R</span><span class="ws-app">Roam</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TMUX ==================== -->
+  <section id="tmux-panes" data-section>
+    <h2>tmux - Panes</h2>
+    <p>Prefix is <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">Ctrl + S</code></p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ctrl-s v" data-search="tmux split vertical side pane">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">V</span></div>
+        <span class="shortcut-desc">Split side by side</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s s" data-search="tmux split horizontal top bottom pane">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">S</span></div>
+        <span class="shortcut-desc">Split top / bottom</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s h j k l" data-search="tmux navigate pane focus left down up right">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">H/J/K/L</span></div>
+        <span class="shortcut-desc">Navigate panes</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tmux-windows" data-section>
+    <h2>tmux - Windows / Sessions</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ctrl-s c" data-search="tmux new window create">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">C</span></div>
+        <span class="shortcut-desc">New window (same dir)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s 1-9" data-search="tmux switch window number">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">1-9</span></div>
+        <span class="shortcut-desc">Switch to window #</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s n p" data-search="tmux next previous window cycle">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">N / P</span></div>
+        <span class="shortcut-desc">Next / prev window</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s shift-s" data-search="tmux session switcher tree choose list">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">Shift+S</span></div>
+        <span class="shortcut-desc">Session tree</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s r" data-search="tmux reload config refresh">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Reload tmux config</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s f" data-search="tmux sessionizer project picker fzf">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">F</span></div>
+        <span class="shortcut-desc">Sessionizer (project picker)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tmux-sessionizer" data-section>
+    <h2>tmux - Sessionizer + Persistence</h2>
+    <p>The sessionizer fuzzy-finds your project directories and creates/attaches a tmux session. Sessions auto-save every 10 minutes and restore on reboot.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ctrl-s f" data-search="tmux sessionizer project fzf popup">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">F</span></div>
+        <span class="shortcut-desc">Open sessionizer (inside tmux)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ts" data-search="tmux sessionizer terminal shell outside">
+        <div class="shortcut-keys"><span class="key">ts</span></div>
+        <span class="shortcut-desc">Open sessionizer (from shell)</span>
+      </div>
+    </div>
+
+    <div class="tip-card" style="margin-top:16px">
+      <div class="tip-title">Session Persistence</div>
+      <div class="tip-body">
+        <code>tmux-resurrect</code> saves sessions on demand. <code>tmux-continuum</code> auto-saves every 10 min and restores on tmux start. Your panes, layout, and working directories survive reboots.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ZSH ==================== -->
+  <section id="zsh-nav" data-section>
+    <h2>Zsh - Navigation (Zoxide)</h2>
+    <p>Zoxide learns your most-visited directories. Use <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">z</code> instead of <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">cd</code> for smart jumping.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="z" data-search="zoxide smart cd jump directory frecent">
+        <div class="shortcut-keys"><span class="key">z</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">term</span></div>
+        <span class="shortcut-desc">Jump to matching dir</span>
+      </div>
+      <div class="shortcut-row" data-keys="zi" data-search="zoxide interactive fzf directory picker">
+        <div class="shortcut-keys"><span class="key">zi</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">term</span></div>
+        <span class="shortcut-desc">Interactive dir picker</span>
+      </div>
+      <div class="shortcut-row" data-keys="1d 2d 3d 4d 5d" data-search="zsh cd parent directory up navigate">
+        <div class="shortcut-keys"><span class="key">1d</span><span class="key-sep">-</span><span class="key">5d</span></div>
+        <span class="shortcut-desc">Go up 1-5 directories</span>
+      </div>
+      <div class="shortcut-row" data-keys="dotfiles" data-search="zsh cd dotfiles directory">
+        <div class="shortcut-keys"><span class="key">dotfiles</span></div>
+        <span class="shortcut-desc">cd ~/dotfiles</span>
+      </div>
+      <div class="shortcut-row" data-keys="onedrive" data-search="zsh cd onedrive cloud storage">
+        <div class="shortcut-keys"><span class="key">onedrive</span></div>
+        <span class="shortcut-desc">cd to OneDrive</span>
+      </div>
+      <div class="shortcut-row" data-keys="github" data-search="zsh cd github projects repos">
+        <div class="shortcut-keys"><span class="key">github</span></div>
+        <span class="shortcut-desc">cd to GitHub folder</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-projects" data-section>
+    <h2>Zsh - Projects</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="rb" data-search="zsh cd roasberry root project">
+        <div class="shortcut-keys"><span class="key">rb</span></div>
+        <span class="shortcut-desc">cd to Roasberry</span>
+      </div>
+      <div class="shortcut-row" data-keys="rfe" data-search="zsh cd roasberry frontend react project">
+        <div class="shortcut-keys"><span class="key">rfe</span></div>
+        <span class="shortcut-desc">cd to Roasberry frontend</span>
+      </div>
+      <div class="shortcut-row" data-keys="rbe" data-search="zsh cd roasberry backend services project">
+        <div class="shortcut-keys"><span class="key">rbe</span></div>
+        <span class="shortcut-desc">cd to Roasberry backend</span>
+      </div>
+      <div class="shortcut-row" data-keys="halo" data-search="zsh cd roasberry halo project">
+        <div class="shortcut-keys"><span class="key">halo</span></div>
+        <span class="shortcut-desc">cd to halo</span>
+      </div>
+      <div class="shortcut-row" data-keys="projects" data-search="zsh cd projects folder all">
+        <div class="shortcut-keys"><span class="key">projects</span></div>
+        <span class="shortcut-desc">cd to projects folder</span>
+      </div>
+      <div class="shortcut-row" data-keys="qc" data-search="zsh cd quickchina project">
+        <div class="shortcut-keys"><span class="key">qc</span></div>
+        <span class="shortcut-desc">cd to quickchina</span>
+      </div>
+      <div class="shortcut-row" data-keys="ts" data-search="tmux sessionizer project picker fzf switch">
+        <div class="shortcut-keys"><span class="key">ts</span></div>
+        <span class="shortcut-desc">tmux sessionizer</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-files" data-section>
+    <h2>Zsh - File Listing</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ll" data-search="zsh list files long detailed permissions">
+        <div class="shortcut-keys"><span class="key">ll</span></div>
+        <span class="shortcut-desc">Detailed list</span>
+      </div>
+      <div class="shortcut-row" data-keys="la" data-search="zsh list all hidden files dotfiles">
+        <div class="shortcut-keys"><span class="key">la</span></div>
+        <span class="shortcut-desc">List all (incl. hidden)</span>
+      </div>
+      <div class="shortcut-row" data-keys="lt" data-search="zsh list time sorted recent modified">
+        <div class="shortcut-keys"><span class="key">lt</span></div>
+        <span class="shortcut-desc">Sorted by time</span>
+      </div>
+      <div class="shortcut-row" data-keys="lu" data-search="zsh list size disk usage sorted">
+        <div class="shortcut-keys"><span class="key">lu</span></div>
+        <span class="shortcut-desc">Sorted by size</span>
+      </div>
+      <div class="shortcut-row" data-keys="lc" data-search="zsh count files number total">
+        <div class="shortcut-keys"><span class="key">lc</span></div>
+        <span class="shortcut-desc">Count files</span>
+      </div>
+      <div class="shortcut-row" data-keys="ld" data-search="zsh list directories only folders">
+        <div class="shortcut-keys"><span class="key">ld</span></div>
+        <span class="shortcut-desc">Directories only</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-git" data-section>
+    <h2>Zsh - Git</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="gs" data-search="zsh git status">
+        <div class="shortcut-keys"><span class="key">gs</span></div>
+        <span class="shortcut-desc">git status</span>
+      </div>
+      <div class="shortcut-row" data-keys="gb" data-search="zsh git branch list">
+        <div class="shortcut-keys"><span class="key">gb</span></div>
+        <span class="shortcut-desc">git branch</span>
+      </div>
+      <div class="shortcut-row" data-keys="gl" data-search="zsh git log oneline history">
+        <div class="shortcut-keys"><span class="key">gl</span></div>
+        <span class="shortcut-desc">git log (oneline)</span>
+      </div>
+      <div class="shortcut-row" data-keys="gd" data-search="zsh git diff changes">
+        <div class="shortcut-keys"><span class="key">gd</span></div>
+        <span class="shortcut-desc">git diff</span>
+      </div>
+      <div class="shortcut-row" data-keys="gds" data-search="zsh git diff staged cached">
+        <div class="shortcut-keys"><span class="key">gds</span></div>
+        <span class="shortcut-desc">git diff --staged</span>
+      </div>
+      <div class="shortcut-row" data-keys="gca" data-search="zsh git add all commit">
+        <div class="shortcut-keys"><span class="key">gca</span></div>
+        <span class="shortcut-desc">git add all + commit</span>
+      </div>
+      <div class="shortcut-row" data-keys="gcm" data-search="zsh git commit message">
+        <div class="shortcut-keys"><span class="key">gcm</span></div>
+        <span class="shortcut-desc">git commit -m</span>
+      </div>
+      <div class="shortcut-row" data-keys="gco" data-search="zsh git checkout switch">
+        <div class="shortcut-keys"><span class="key">gco</span></div>
+        <span class="shortcut-desc">git checkout</span>
+      </div>
+      <div class="shortcut-row" data-keys="gcb" data-search="zsh git checkout new branch create">
+        <div class="shortcut-keys"><span class="key">gcb</span></div>
+        <span class="shortcut-desc">git checkout -b (new branch)</span>
+      </div>
+      <div class="shortcut-row" data-keys="gp" data-search="zsh git push remote">
+        <div class="shortcut-keys"><span class="key">gp</span></div>
+        <span class="shortcut-desc">git push</span>
+      </div>
+      <div class="shortcut-row" data-keys="gpl" data-search="zsh git pull fetch merge">
+        <div class="shortcut-keys"><span class="key">gpl</span></div>
+        <span class="shortcut-desc">git pull</span>
+      </div>
+      <div class="shortcut-row" data-keys="gpom" data-search="zsh git push origin main remote">
+        <div class="shortcut-keys"><span class="key">gpom</span></div>
+        <span class="shortcut-desc">git push origin main</span>
+      </div>
+      <div class="shortcut-row" data-keys="gst" data-search="zsh git stash save">
+        <div class="shortcut-keys"><span class="key">gst</span></div>
+        <span class="shortcut-desc">git stash</span>
+      </div>
+      <div class="shortcut-row" data-keys="gstp" data-search="zsh git stash pop apply restore">
+        <div class="shortcut-keys"><span class="key">gstp</span></div>
+        <span class="shortcut-desc">git stash pop</span>
+      </div>
+      <div class="shortcut-row" data-keys="lg" data-search="zsh lazygit tui interactive git gui">
+        <div class="shortcut-keys"><span class="key">lg</span></div>
+        <span class="shortcut-desc">lazygit (full TUI)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-fzf" data-section>
+    <h2>Zsh - fzf (Fuzzy Finder)</h2>
+    <p>Powered by <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">fd</code> for speed and <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">bat</code> for file preview. Respects .gitignore.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ctrl-r" data-search="fzf fuzzy find history reverse search commands">
+        <div class="shortcut-keys"><span class="key">Ctrl</span><span class="key-sep">+</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Fuzzy search history</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-t" data-search="fzf fuzzy find files bat preview insert">
+        <div class="shortcut-keys"><span class="key">Ctrl</span><span class="key-sep">+</span><span class="key">T</span></div>
+        <span class="shortcut-desc">Find files (with preview)</span>
+      </div>
+      <div class="shortcut-row" data-keys="alt-c" data-search="fzf fuzzy cd directory change navigate">
+        <div class="shortcut-keys"><span class="key">Alt</span><span class="key-sep">+</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Fuzzy cd into directory</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-util" data-section>
+    <h2>Zsh - Utilities</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="c" data-search="zsh clear terminal screen">
+        <div class="shortcut-keys"><span class="key">c</span></div>
+        <span class="shortcut-desc">Clear terminal</span>
+      </div>
+      <div class="shortcut-row" data-keys="h" data-search="zsh history show commands past">
+        <div class="shortcut-keys"><span class="key">h</span></div>
+        <span class="shortcut-desc">Show history</span>
+      </div>
+      <div class="shortcut-row" data-keys="hg" data-search="zsh history grep search find command">
+        <div class="shortcut-keys"><span class="key">hg</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">term</span></div>
+        <span class="shortcut-desc">Search history</span>
+      </div>
+      <div class="shortcut-row" data-keys="brewup" data-search="zsh brew update upgrade homebrew packages">
+        <div class="shortcut-keys"><span class="key">brewup</span></div>
+        <span class="shortcut-desc">Update Homebrew</span>
+      </div>
+      <div class="shortcut-row" data-keys="take" data-search="zsh mkdir cd create directory enter">
+        <div class="shortcut-keys"><span class="key">take</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">dir</span></div>
+        <span class="shortcut-desc">mkdir + cd in one</span>
+      </div>
+      <div class="shortcut-row" data-keys="cheat" data-search="zsh cheatsheet workflow reference open browser">
+        <div class="shortcut-keys"><span class="key">cheat</span></div>
+        <span class="shortcut-desc">Open this cheatsheet</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-clipboard" data-section>
+    <h2>Zsh - Clipboard</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="copy" data-search="zsh clipboard pbcopy pipe copy">
+        <div class="shortcut-keys"><span class="key">copy</span></div>
+        <span class="shortcut-desc">Pipe into clipboard</span>
+      </div>
+      <div class="shortcut-row" data-keys="paste" data-search="zsh clipboard pbpaste output">
+        <div class="shortcut-keys"><span class="key">paste</span></div>
+        <span class="shortcut-desc">Paste clipboard contents</span>
+      </div>
+      <div class="shortcut-row" data-keys="copypath" data-search="zsh clipboard copy current directory path pwd">
+        <div class="shortcut-keys"><span class="key">copypath</span></div>
+        <span class="shortcut-desc">Copy current dir path</span>
+      </div>
+      <div class="shortcut-row" data-keys="copyfile" data-search="zsh clipboard copy file contents">
+        <div class="shortcut-keys"><span class="key">copyfile</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">file</span></div>
+        <span class="shortcut-desc">Copy file to clipboard</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="zsh-apps" data-section>
+    <h2>Zsh - App Launchers</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="mrdp" data-search="zsh app launch remote desktop rdp microsoft">
+        <div class="shortcut-keys"><span class="key">mrdp</span></div>
+        <span class="shortcut-desc">Remote Desktop</span>
+      </div>
+      <div class="shortcut-row" data-keys="notion" data-search="zsh app launch notion notes">
+        <div class="shortcut-keys"><span class="key">notion</span></div>
+        <span class="shortcut-desc">Notion</span>
+      </div>
+      <div class="shortcut-row" data-keys="postman" data-search="zsh app launch postman api">
+        <div class="shortcut-keys"><span class="key">postman</span></div>
+        <span class="shortcut-desc">Postman</span>
+      </div>
+      <div class="shortcut-row" data-keys="zoom" data-search="zsh app launch zoom video call meeting">
+        <div class="shortcut-keys"><span class="key">zoom</span></div>
+        <span class="shortcut-desc">Zoom</span>
+      </div>
+      <div class="shortcut-row" data-keys="burp" data-search="zsh app launch burp suite security proxy">
+        <div class="shortcut-keys"><span class="key">burp</span></div>
+        <span class="shortcut-desc">Burp Suite</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CLAUDE CODE ==================== -->
+  <section id="zsh-claude" data-section>
+    <h2>Claude Code</h2>
+    <p>Quick launchers for Claude Code in specific directories with pre-configured permissions.</p>
+
+    <h3>Launchers</h3>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="cc" data-search="claude code current directory launch">
+        <div class="shortcut-keys"><span class="key">cc</span></div>
+        <span class="shortcut-desc">Claude in current dir</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccc" data-search="claude code continue last conversation resume">
+        <div class="shortcut-keys"><span class="key">ccc</span></div>
+        <span class="shortcut-desc">Continue last conversation</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccr" data-search="claude code roasberry root project">
+        <div class="shortcut-keys"><span class="key">ccr</span></div>
+        <span class="shortcut-desc">Claude in Roasberry</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccrf" data-search="claude code roasberry frontend file tools allowed">
+        <div class="shortcut-keys"><span class="key">ccrf</span></div>
+        <span class="shortcut-desc">Claude in Roasberry frontend</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccrb" data-search="claude code roasberry backend services file tools allowed">
+        <div class="shortcut-keys"><span class="key">ccrb</span></div>
+        <span class="shortcut-desc">Claude in Roasberry backend</span>
+      </div>
+      <div class="shortcut-row" data-keys="cch" data-search="claude code halo project">
+        <div class="shortcut-keys"><span class="key">cch</span></div>
+        <span class="shortcut-desc">Claude in halo</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccqc" data-search="claude code quickchina project">
+        <div class="shortcut-keys"><span class="key">ccqc</span></div>
+        <span class="shortcut-desc">Claude in quickchina</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccd" data-search="claude code dotfiles config">
+        <div class="shortcut-keys"><span class="key">ccd</span></div>
+        <span class="shortcut-desc">Claude in dotfiles</span>
+      </div>
+    </div>
+
+    <h3>Modes</h3>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ccplan" data-search="claude code plan mode read only no edits">
+        <div class="shortcut-keys"><span class="key">ccplan</span></div>
+        <span class="shortcut-desc">Plan mode (read-only)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccauto" data-search="claude code auto mode accept actions autonomous">
+        <div class="shortcut-keys"><span class="key">ccauto</span></div>
+        <span class="shortcut-desc">Auto mode (accepts most)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccfast" data-search="claude code sonnet fast model speed">
+        <div class="shortcut-keys"><span class="key">ccfast</span></div>
+        <span class="shortcut-desc">Use Sonnet (faster)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ccup" data-search="claude code update upgrade install latest">
+        <div class="shortcut-keys"><span class="key">ccup</span></div>
+        <span class="shortcut-desc">Update Claude Code</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FLOWS ==================== -->
+  <section id="flows" data-section>
+    <h2>Common Flows</h2>
+
+    <div class="flow-card">
+      <div class="flow-title">Start Coding (one key)</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Shift+;</span> Service</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">C</span> Launches Zed + Ghostty + Arc</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Jump to Any Project</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">ts</span> or <span class="key" style="height:auto;min-width:auto;box-shadow:none">Ctrl+S, F</span></span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Pick project with fzf</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">tmux session ready</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Navigate Without Paths</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">z roas</span> jumps to Roasberry</span>
+        <span class="flow-arrow">|</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">z front</span> jumps to frontend</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Quick Comms Check</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+C</span> Comms</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Check messages</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Tab</span> Back</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Research While Coding</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+1</span> Browser</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Look it up</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Tab</span> Back</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Move a Window</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Shift+D</span> Send to Misc</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Clean Up a Workspace</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Shift+;</span> Service</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">Shift+Backspace</span> Close all</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TIPS ==================== -->
+  <section id="tips" data-section>
+    <h2>Tips</h2>
+
+    <div class="tip-card">
+      <div class="tip-title">Fastest Workspace Toggle</div>
+      <div class="tip-body"><code>CapsLock + Tab</code> switches between your last two workspaces instantly. Use this instead of remembering workspace numbers when you're bouncing between two tasks.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Monitor Hopping</div>
+      <div class="tip-body"><code>CapsLock + M</code> jumps focus between monitors. No need to remember which workspaces are on which screen.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">CapsLock = Escape</div>
+      <div class="tip-body">Tapping CapsLock alone sends Escape. Great for Vi mode in the shell and Vim/Neovim. No more reaching for the corner key.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">fzf Over History Grep</div>
+      <div class="tip-body"><code>Ctrl + R</code> (fzf) is faster and more interactive than <code>hg</code> for finding old commands. It fuzzy-matches as you type.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Sessionizer = Fastest Project Switch</div>
+      <div class="tip-body"><code>Ctrl+S, F</code> (in tmux) or <code>ts</code> (from shell) opens a fuzzy picker of all your projects. Picks create/attach a tmux session instantly.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Zoxide Replaces cd</div>
+      <div class="tip-body"><code>z roas</code> jumps to Roasberry, <code>z front</code> to frontend. It learns from your usage. Use <code>zi</code> for an interactive fzf picker.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Lazygit for Complex Git</div>
+      <div class="tip-body"><code>lg</code> opens a full TUI for staging, committing, branching, and conflict resolution. Faster than chaining git aliases for multi-step operations.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Sessions Survive Reboots</div>
+      <div class="tip-body">tmux-resurrect + continuum auto-save sessions every 10 minutes. Reboot, open tmux, and all your panes, layouts, and directories are restored.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Service Mode App Combos</div>
+      <div class="tip-body"><code>CapsLock+Shift+;</code> then <code>C</code> launches your full coding setup (Zed + Ghostty + Arc). <code>D</code> for docs, <code>M</code> for comms. One key per workflow.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Apps Auto-Place</div>
+      <div class="tip-body">AeroSpace auto-assigns apps to workspaces when they open. Just launch an app and it lands in the right spot -- no manual moving needed.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">fzf File Preview</div>
+      <div class="tip-body"><code>Ctrl+T</code> finds files with a bat-powered preview panel. <code>Alt+C</code> fuzzy-navigates into directories. Both use fd so they're fast and respect .gitignore.</div>
+    </div>
+
+    <div class="tip-card warning">
+      <div class="tip-title">Service Mode</div>
+      <div class="tip-body">Remember to press <code>Esc</code> to exit service mode. While in service mode, your regular shortcuts won't work. The config also auto-reloads on exit.</div>
+    </div>
+  </section>
+
+  <!-- ==================== QUIZ ==================== -->
+  <section id="quiz" data-section>
+    <h2>Practice Quiz</h2>
+    <p>Test your muscle memory. Type the shortcut for each prompt.</p>
+
+    <div class="quiz-area">
+      <div class="quiz-category-filters">
+        <button class="quiz-filter active" data-cat="all">All</button>
+        <button class="quiz-filter" data-cat="aerospace">AeroSpace</button>
+        <button class="quiz-filter" data-cat="tmux">tmux</button>
+        <button class="quiz-filter" data-cat="zsh">Zsh</button>
+        <button class="quiz-filter" data-cat="claude">Claude Code</button>
+      </div>
+      <div class="quiz-prompt" id="quiz-prompt">Press "Start" to begin</div>
+      <div class="quiz-context" id="quiz-context">&nbsp;</div>
+      <input class="quiz-input" id="quiz-input" type="text" placeholder="Type the shortcut..." disabled autocomplete="off" />
+      <div class="quiz-result" id="quiz-result">&nbsp;</div>
+      <div>
+        <button class="quiz-btn" id="quiz-btn">Start</button>
+        <button class="quiz-btn" id="quiz-skip" style="background:var(--surface1);color:var(--text);display:none;">Skip</button>
+      </div>
+      <div class="quiz-score">
+        Correct: <span id="quiz-correct">0</span> &nbsp;|&nbsp; Skipped: <span id="quiz-skipped">0</span> &nbsp;|&nbsp; Total: <span id="quiz-total">0</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ---- SEARCH ----
+  const searchBox = document.getElementById('search');
+  const sections = document.querySelectorAll('section[data-section]');
+  const noResults = document.getElementById('no-results');
+
+  searchBox.addEventListener('input', () => {
+    const q = searchBox.value.toLowerCase().trim();
+    let anyVisible = false;
+
+    sections.forEach(sec => {
+      const rows = sec.querySelectorAll('.shortcut-row');
+      let sectionMatch = false;
+
+      if (rows.length === 0) {
+        // Non-shortcut sections (flows, tips, quiz)
+        const text = sec.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        sec.classList.toggle('hidden', !match);
+        if (match) anyVisible = true;
+        return;
+      }
+
+      rows.forEach(row => {
+        const searchText = (row.dataset.search + ' ' + row.dataset.keys + ' ' + row.querySelector('.shortcut-desc').textContent).toLowerCase();
+        const match = !q || q.split(' ').every(term => searchText.includes(term));
+        row.classList.toggle('hidden', !match);
+        row.classList.toggle('highlight', !!(q && match));
+        if (match) sectionMatch = true;
+      });
+
+      sec.classList.toggle('hidden', !sectionMatch);
+      if (sectionMatch) anyVisible = true;
+    });
+
+    noResults.classList.toggle('hidden', anyVisible);
+  });
+
+  // Focus search with /
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== searchBox && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      searchBox.focus();
+    }
+    if (e.key === 'Escape' && document.activeElement === searchBox) {
+      searchBox.value = '';
+      searchBox.dispatchEvent(new Event('input'));
+      searchBox.blur();
+    }
+  });
+
+  // ---- NAV ACTIVE STATE ----
+  const navLinks = document.querySelectorAll('.sidebar a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`.sidebar a[href="#${entry.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(sec => observer.observe(sec));
+
+  // ---- QUIZ ----
+  const quizQuestions = [
+    // AeroSpace
+    { q: 'Switch to workspace 1 (Browser)', a: ['capslock+1', 'capslock 1'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Switch to workspace 3 (Code)', a: ['capslock+3', 'capslock 3'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Switch to Comms workspace', a: ['capslock+c', 'capslock c'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Switch to Media workspace', a: ['capslock+a', 'capslock a'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Switch to Notes workspace', a: ['capslock+b', 'capslock b'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Toggle to previous workspace', a: ['capslock+tab', 'capslock tab'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Focus the window to the left', a: ['capslock+h', 'capslock h'], cat: 'aerospace', hint: 'CapsLock + vim key' },
+    { q: 'Focus the window below', a: ['capslock+j', 'capslock j'], cat: 'aerospace', hint: 'CapsLock + vim key' },
+    { q: 'Move window to Misc workspace', a: ['capslock+shift+d', 'capslock shift d'], cat: 'aerospace', hint: 'CapsLock + Shift + ?' },
+    { q: 'Focus next monitor', a: ['capslock+m', 'capslock m'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Toggle fullscreen', a: ['capslock+f', 'capslock f'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    { q: 'Toggle floating / tiling', a: ['capslock+shift+space', 'capslock shift space'], cat: 'aerospace', hint: 'CapsLock + Shift + ?' },
+    { q: 'Enter service mode', a: ['capslock+shift+;', 'capslock shift ;', 'capslock+shift+semicolon'], cat: 'aerospace', hint: 'CapsLock + Shift + ?' },
+    { q: 'Move workspace to other monitor', a: ['capslock+shift+tab', 'capslock shift tab'], cat: 'aerospace', hint: 'CapsLock + Shift + ?' },
+    // tmux
+    { q: 'Split pane side by side', a: ['ctrl+s,v', 'ctrl-s v', 'ctrl+s v', 'prefix v'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Split pane top/bottom', a: ['ctrl+s,s', 'ctrl-s s', 'ctrl+s s', 'prefix s'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Create new tmux window', a: ['ctrl+s,c', 'ctrl-s c', 'ctrl+s c', 'prefix c'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Open tmux session tree', a: ['ctrl+s,shift+s', 'ctrl-s shift-s', 'ctrl+s shift+s', 'prefix shift+s', 'prefix shift s'], cat: 'tmux', hint: 'Prefix, Shift+?' },
+    { q: 'Reload tmux config', a: ['ctrl+s,r', 'ctrl-s r', 'ctrl+s r', 'prefix r'], cat: 'tmux', hint: 'Prefix, ?' },
+    // Zsh
+    { q: 'Go up 2 directories', a: ['2d'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Check git status', a: ['gs'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'View git log (oneline)', a: ['gl'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'List files with details', a: ['ll'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Clear the terminal', a: ['c'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Search command history for a term', a: ['hg', 'ctrl+r'], cat: 'zsh', hint: 'Type an alias or shortcut' },
+    { q: 'Update Homebrew packages', a: ['brewup'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Fuzzy search command history', a: ['ctrl+r', 'ctrl r'], cat: 'zsh', hint: 'fzf shortcut' },
+    { q: 'Push to origin main', a: ['gpom'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'cd to Roasberry frontend', a: ['rfe'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'cd to Roasberry backend', a: ['rbe'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'cd to quickchina', a: ['qc'], cat: 'zsh', hint: 'Type an alias' },
+    // Claude Code
+    { q: 'Open Claude in current directory', a: ['cc'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Continue last Claude conversation', a: ['ccc'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude in Roasberry frontend', a: ['ccrf'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude in Roasberry backend', a: ['ccrb'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude in dotfiles', a: ['ccd'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude in plan mode', a: ['ccplan'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude with faster model', a: ['ccfast'], cat: 'claude', hint: 'Type an alias' },
+    { q: 'Open Claude in auto mode', a: ['ccauto'], cat: 'claude', hint: 'Type an alias' },
+    // New features
+    { q: 'Open lazygit', a: ['lg'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Git diff staged changes', a: ['gds'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Git add all and commit', a: ['gca'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Create new git branch', a: ['gcb'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Git stash current changes', a: ['gst'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Git stash pop', a: ['gstp'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Jump to a directory with zoxide', a: ['z'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Interactive directory picker (zoxide)', a: ['zi'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Open tmux sessionizer', a: ['ts', 'ctrl+s f', 'ctrl-s f', 'prefix f'], cat: 'tmux', hint: 'Type an alias or shortcut' },
+    { q: 'mkdir + cd in one command', a: ['take'], cat: 'zsh', hint: 'Type a function name' },
+    { q: 'Copy current directory path to clipboard', a: ['copypath'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Pipe output to clipboard', a: ['copy'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Find files with preview (fzf)', a: ['ctrl+t', 'ctrl t', 'ctrl-t'], cat: 'zsh', hint: 'Key combo' },
+    { q: 'Launch coding setup (service mode)', a: ['c'], cat: 'aerospace', hint: 'Which key in service mode?' },
+    { q: 'Open the workflow cheatsheet', a: ['cheat'], cat: 'zsh', hint: 'Type an alias' },
+  ];
+
+  let quizPool = [];
+  let currentQ = null;
+  let correct = 0, skipped = 0, total = 0;
+  let activeCat = 'all';
+
+  const quizPrompt = document.getElementById('quiz-prompt');
+  const quizContext = document.getElementById('quiz-context');
+  const quizInput = document.getElementById('quiz-input');
+  const quizResult = document.getElementById('quiz-result');
+  const quizBtn = document.getElementById('quiz-btn');
+  const quizSkip = document.getElementById('quiz-skip');
+
+  function shufflePool() {
+    quizPool = quizQuestions
+      .filter(q => activeCat === 'all' || q.cat === activeCat)
+      .sort(() => Math.random() - 0.5);
+  }
+
+  function nextQuestion() {
+    if (quizPool.length === 0) shufflePool();
+    currentQ = quizPool.pop();
+    quizPrompt.textContent = currentQ.q;
+    quizContext.textContent = currentQ.hint;
+    quizInput.value = '';
+    quizInput.className = 'quiz-input';
+    quizInput.disabled = false;
+    quizInput.focus();
+    quizResult.innerHTML = '&nbsp;';
+    quizSkip.style.display = 'inline-block';
+    quizBtn.textContent = 'Next';
+    quizBtn.style.display = 'none';
+  }
+
+  quizBtn.addEventListener('click', () => {
+    if (quizBtn.textContent === 'Start' || quizBtn.textContent === 'Next') {
+      nextQuestion();
+    }
+  });
+
+  quizSkip.addEventListener('click', () => {
+    skipped++;
+    total++;
+    quizResult.innerHTML = `Answer: <span style="color:var(--peach)">${currentQ.a[0]}</span>`;
+    quizInput.disabled = true;
+    quizInput.className = 'quiz-input wrong';
+    quizSkip.style.display = 'none';
+    quizBtn.style.display = 'inline-block';
+    updateScore();
+  });
+
+  quizInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const val = quizInput.value.trim().toLowerCase();
+      total++;
+      if (currentQ.a.some(a => val === a)) {
+        correct++;
+        quizInput.className = 'quiz-input correct';
+        quizResult.innerHTML = '<span style="color:var(--green)">Correct!</span>';
+      } else {
+        quizInput.className = 'quiz-input wrong';
+        quizResult.innerHTML = `<span style="color:var(--red)">Answer: <span style="color:var(--peach)">${currentQ.a[0]}</span></span>`;
+      }
+      quizInput.disabled = true;
+      quizSkip.style.display = 'none';
+      quizBtn.style.display = 'inline-block';
+      updateScore();
+    }
+  });
+
+  function updateScore() {
+    document.getElementById('quiz-correct').textContent = correct;
+    document.getElementById('quiz-skipped').textContent = skipped;
+    document.getElementById('quiz-total').textContent = total;
+  }
+
+  // Quiz category filters
+  document.querySelectorAll('.quiz-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.quiz-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      shufflePool();
+      // Reset
+      correct = 0; skipped = 0; total = 0;
+      updateScore();
+      quizPrompt.textContent = 'Press "Start" to begin';
+      quizContext.innerHTML = '&nbsp;';
+      quizInput.value = '';
+      quizInput.className = 'quiz-input';
+      quizInput.disabled = true;
+      quizResult.innerHTML = '&nbsp;';
+      quizBtn.textContent = 'Start';
+      quizBtn.style.display = 'inline-block';
+      quizSkip.style.display = 'none';
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+# You can use it to add commands that run after login to macOS user session.
+# 'start-at-login' needs to be 'true' for 'after-login-command' to work
+after-login-command = []
+
+# TODO: Customize these commands to launch your own status bar or other startup applications.
+# NOTE: 'exec-and-forget' runs a command in the background without waiting for it to finish.
+after-startup-command = [
+  "exec-and-forget sketchybar"
+]
+
+# 'after-startup-command' is run after 'after-login-command'
+exec-on-workspace-change = [
+  "/bin/bash",
+  "-c",
+  "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE",
+]
+
+# Start AeroSpace at login
+start-at-login = true
+
+# Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+# The 'accordion-padding' specifies the size of accordion padding
+# You can set 0 to disable the padding feature
+accordion-padding = 30
+
+# Possible values: tiles|accordion
+default-root-container-layout = 'tiles'
+
+# Possible values: horizontal|vertical|auto
+# 'auto' means: wide monitor (anything wider than high) gets horizontal orientation,
+#               tall monitor (anything higher than wide) gets vertical orientation
+default-root-container-orientation = 'auto'
+
+# NOTE: These settings automatically center the mouse cursor on the focused window or monitor.
+# This is a personal preference. Comment out or remove these lines if you don't like this behavior.
+
+# Fallback value (if you omit the key): on-focused-monitor-changed = []
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+on-focus-changed = "move-mouse window-lazy-center"
+
+# You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
+# Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
+automatically-unhide-macos-hidden-apps = false
+
+# Possible values: (qwerty|dvorak)
+[key-mapping]
+preset = 'qwerty'
+
+# TODO: Customize your gaps and monitor names here.
+# To find your monitor names, run the command: aerospace list-monitors
+# NOTE: The last value in each list (e.g., '5') is the fallback for any monitor not explicitly named.
+
+[gaps]
+inner.horizontal = [
+  { monitor."DELL SE2725H" = 7 },
+  { monitor."DELL S2721HS" = 7 },
+  5,
+]
+inner.vertical = [
+  { monitor."DELL SE2725H" = 5 },
+  { monitor."DELL S2721HS" = 5 },
+  5,
+]
+outer.left = [
+  { monitor."DELL SE2725H" = 5 },
+  { monitor."DELL S2721HS" = 5 },
+  5,
+]
+outer.bottom = [
+  { monitor."DELL SE2725H" = 5 },
+  { monitor."DELL S2721HS" = 5 },
+  5,
+]
+outer.top = [
+  { monitor."DELL SE2725H" = 40 },
+  { monitor."DELL S2721HS" = 40 },
+  5,
+]
+outer.right = [
+  { monitor."DELL SE2725H" = 5 },
+  { monitor."DELL S2721HS" = 5 },
+  5,
+]
+
+# 'main' binding mode declaration
+# 'main' binding mode must be always presented
+# Fallback value (if you omit the key): mode.main.binding = {}
+# NOTE: This config uses Caps Lock (remapped to Meh: Cmd+Ctrl+Alt via Karabiner) as the modifier.
+#       In AeroSpace, Meh = cmd-ctrl-alt. Adding Shift on top gives cmd-ctrl-alt-shift.
+
+[mode.main.binding]
+cmd-ctrl-alt-a = 'workspace A'
+cmd-ctrl-alt-b = 'workspace B'
+cmd-ctrl-alt-c = 'workspace C'
+cmd-ctrl-alt-d = 'workspace D'
+cmd-ctrl-alt-shift-a = ['move-node-to-workspace A', 'workspace A']
+cmd-ctrl-alt-shift-b = ['move-node-to-workspace B', 'workspace B']
+cmd-ctrl-alt-shift-c = ['move-node-to-workspace C', 'workspace C']
+cmd-ctrl-alt-shift-d = ['move-node-to-workspace D', 'workspace D']
+cmd-ctrl-alt-r = 'workspace R'
+cmd-ctrl-alt-shift-r = ['move-node-to-workspace R', 'workspace R']
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#layout
+cmd-ctrl-alt-slash = 'layout tiles horizontal vertical'
+cmd-ctrl-alt-comma = 'layout accordion horizontal vertical'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#focus
+cmd-ctrl-alt-h = 'focus left'
+cmd-ctrl-alt-j = 'focus down'
+cmd-ctrl-alt-k = 'focus up'
+cmd-ctrl-alt-l = 'focus right'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#move
+cmd-ctrl-alt-shift-h = 'move left'
+cmd-ctrl-alt-shift-j = 'move down'
+cmd-ctrl-alt-shift-k = 'move up'
+cmd-ctrl-alt-shift-l = 'move right'
+
+# Layout controls
+cmd-ctrl-alt-f = 'macos-native-fullscreen'
+cmd-ctrl-alt-s = 'layout v_accordion'
+cmd-ctrl-alt-w = 'layout h_accordion'
+cmd-ctrl-alt-e = 'layout tiles horizontal vertical'
+cmd-ctrl-alt-shift-space = 'layout floating tiling'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#resize
+cmd-ctrl-alt-shift-minus = 'resize smart -50'
+cmd-ctrl-alt-shift-equal = 'resize smart +50'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#workspace
+cmd-ctrl-alt-1 = 'workspace 1'
+cmd-ctrl-alt-2 = 'workspace 2'
+cmd-ctrl-alt-3 = 'workspace 3'
+cmd-ctrl-alt-4 = 'workspace 4'
+cmd-ctrl-alt-5 = 'workspace 5'
+cmd-ctrl-alt-6 = 'workspace 6'
+cmd-ctrl-alt-7 = 'workspace 7'
+cmd-ctrl-alt-8 = 'workspace 8'
+cmd-ctrl-alt-9 = 'workspace 9'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
+cmd-ctrl-alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1']
+cmd-ctrl-alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2']
+cmd-ctrl-alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3']
+cmd-ctrl-alt-shift-4 = ['move-node-to-workspace 4', 'workspace 4']
+cmd-ctrl-alt-shift-5 = ['move-node-to-workspace 5', 'workspace 5']
+cmd-ctrl-alt-shift-6 = ['move-node-to-workspace 6', 'workspace 6']
+cmd-ctrl-alt-shift-7 = ['move-node-to-workspace 7', 'workspace 7']
+cmd-ctrl-alt-shift-8 = ['move-node-to-workspace 8', 'workspace 8']
+cmd-ctrl-alt-shift-9 = ['move-node-to-workspace 9', 'workspace 9']
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
+cmd-ctrl-alt-tab = 'workspace-back-and-forth'
+# See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
+cmd-ctrl-alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+# Focus next monitor
+cmd-ctrl-alt-m = 'focus-monitor --wrap-around next'
+
+# See: https://nikitabobko.github.io/AeroSpace/commands#mode
+cmd-ctrl-alt-shift-semicolon = 'mode service'
+
+# TODO: Change or Delete 'LEN T2424zA' to your primary or secondary monitor name if you want to pin workspaces.
+# Run 'aerospace list-monitors' to find the name.
+# NOTE: This forces workspaces A, B, C, and D to always appear on a specific monitor.
+
+# See: https://nikitabobko.github.io/AeroSpace/guide#assign-to-workspaces-to-monitors
+[workspace-to-monitor-force-assignment]
+1 = 'DELL SE2725H'
+2 = 'DELL SE2725H'
+3 = 'DELL SE2725H'
+4 = 'DELL SE2725H'
+A = 'DELL S2721HS'
+B = 'DELL S2721HS'
+C = 'DELL S2721HS'
+D = 'DELL S2721HS'
+R = 'DELL S2721HS'
+
+# 'service' binding mode declaration.
+# NOTE: This mode is activated by pressing 'CapsLock+Shift+;'. It contains less common commands.
+# Press 'esc' to return to 'main' mode.
+
+# See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
+[mode.service.binding]
+esc = ['reload-config', 'mode main']
+r = ['flatten-workspace-tree', 'mode main'] # reset layout
+f = [
+  'layout floating tiling',
+  'mode main',
+] # Toggle between floating and tiling layout
+backspace = ['close-all-windows-but-current', 'mode main']
+shift-backspace = ['close-all-windows-but-current', 'close', 'mode main'] # close ALL windows on workspace
+
+# sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
+#s = ['layout sticky tiling', 'mode main']
+
+h = ['split horizontal', 'mode main']
+v = ['split vertical', 'mode main']
+alt-shift-h = ['join-with left', 'mode main']
+alt-shift-j = ['join-with down', 'mode main']
+alt-shift-k = ['join-with up', 'mode main']
+alt-shift-l = ['join-with right', 'mode main']
+
+# App launch combos
+# 'c' = coding setup: open Zed, Ghostty, Arc
+c = [
+  'exec-and-forget open -a Zed',
+  'exec-and-forget open -a Ghostty',
+  'exec-and-forget open -a Arc',
+  'mode main',
+]
+# 'd' = docs setup: open Obsidian, Notion
+d = [
+  'exec-and-forget open -a Obsidian',
+  'exec-and-forget open -a Notion',
+  'mode main',
+]
+# 'm' = comms setup: open Discord, WhatsApp, Teams
+m = [
+  'exec-and-forget open -a Discord',
+  'exec-and-forget open -a WhatsApp',
+  'exec-and-forget open -a "Microsoft Teams"',
+  'mode main',
+]
+
+down = 'volume down'
+up = 'volume up'
+shift-down = ['volume set 0', 'mode main']
+
+# Move applications to specific workspace
+# NOTE: The following rules automatically move apps to workspaces or make them float when they open.
+# Use 'aerospace list-apps' to find the 'app-id' and 'app-name' for your own applications.
+# Format of 'aerospace list-apps': Process ID | App ID | App Name
+
+# TODO: Add your own utility apps here that you always want to float.
+# Floating apps
+[[on-window-detected]]
+if.app-name-regex-substring = 'SFSymbols|Finder|Microsoft AutoUpdate|Activity Monitor|ImageOptim|AppCleaner|Raycast'
+run = ['layout floating']
+
+[[on-window-detected]]
+if.app-id = "com.mitchellh.ghostty"
+run = ["layout tiling", "move-node-to-workspace 2"]
+
+# Monitor 1 (DELL SE2725H - horizontal, primary)
+
+# Workspace 1 - Browser
+[[on-window-detected]]
+if.app-name-regex-substring = 'Arc'
+run = ['move-node-to-workspace 1']
+
+# Workspace 3 - Code
+[[on-window-detected]]
+if.app-name-regex-substring = 'Code|Zed|Rider'
+run = ['move-node-to-workspace 3']
+
+# Workspace 4 - Editing
+[[on-window-detected]]
+if.app-id = 'com.obsproject.obs-studio'
+run = ['move-node-to-workspace 4']
+
+# Monitor 2 (DELL S2721HS - vertical, right)
+
+# Workspace A - Media
+[[on-window-detected]]
+if.app-name-regex-substring = 'Spotify|VLC'
+run = ['move-node-to-workspace A']
+
+# Workspace B - Docs
+[[on-window-detected]]
+if.app-name-regex-substring = 'Obsidian|Notion|Notes'
+run = ['move-node-to-workspace B']
+
+# Workspace C - Comms
+[[on-window-detected]]
+if.app-name-regex-substring = 'Discord|WhatsApp|Telegram|Zoom|Microsoft Teams'
+run = ['move-node-to-workspace C']
+
+# Workspace D - Misc
+[[on-window-detected]]
+if.app-name-regex-substring = 'Figma'
+run = ['move-node-to-workspace D']
+
+# Workspace R - Roam
+[[on-window-detected]]
+if.app-name-regex-substring = 'Roam'
+run = ['move-node-to-workspace R']
