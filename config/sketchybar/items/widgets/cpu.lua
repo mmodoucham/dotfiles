@@ -10,6 +10,7 @@ sbar.exec("killall cpu_load >/dev/null; $CONFIG_DIR/helpers/event_providers/cpu_
 
 local cpu = sbar.add("graph", "widgets.cpu", 42, {
 	position = "right",
+	associated_display = 1,
 	graph = { color = colors.blue },
 	background = {
 		height = 22,
@@ -56,16 +57,18 @@ cpu:subscribe("cpu_update", function(env)
 end)
 
 cpu:subscribe("mouse.clicked", function()
-	sbar.exec("open -a 'Activity Monitor'")
+	sbar.exec("open -a Ghostty -n --args -e btop")
 end)
 
 -- Background around the cpu item
 sbar.add("bracket", "widgets.cpu.bracket", { cpu.name }, {
 	background = { color = colors.bg1 },
+	associated_display = 1,
 })
 
 -- Background around the cpu item
 sbar.add("item", "widgets.cpu.padding", {
 	position = "right",
 	width = settings.group_paddings,
+	associated_display = 1,
 })

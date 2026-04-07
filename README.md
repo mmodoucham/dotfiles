@@ -28,7 +28,7 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 - **tmux Session Persistence** -- Sessions auto-save every 10 minutes and restore on reboot. Sessionizer fuzzy-picks projects and creates/attaches sessions.
 - **Smart Navigation** -- Zoxide learns your directories, fzf fuzzy-finds everything with bat previews.
 - **Claude Code Integration** -- Pre-configured aliases to launch Claude in specific project directories with tool permissions.
-- **Catppuccin Mocha** -- Consistent color theme across terminal, tmux, sketchybar, and borders.
+- **Catppuccin Macchiato** -- Consistent color theme across terminal, tmux, sketchybar, and borders.
 - **Interactive Cheatsheet** -- A searchable HTML reference with a practice quiz (`cheat` to open).
 
 ---
@@ -160,8 +160,8 @@ brew install zoxide bat
 
 | Monitor | Workspaces |
 |---------|------------|
-| DELL SE2725H (left, primary) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (OBS) |
-| DELL S2721HS (right, vertical) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
+| DELL S2721HS (primary) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
+| DELL SE2725H (secondary) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
 
 ### Key Shortcuts
 

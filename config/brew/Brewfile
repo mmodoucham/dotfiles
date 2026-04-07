@@ -52,12 +52,15 @@ brew "fzf"                     # A command-line fuzzy finder
 # brew "codex"                   # Text search and replacement utility
 brew "bat"                     # A cat clone with syntax highlighting
 brew "colordiff"               # Colorized `diff` output
+brew "git-delta"               # Beautiful git diffs with syntax highlighting
 brew "zoxide"                  # Smarter cd that learns your habits
 # brew "gemini-cli"              # Command-line tool for Gemini protocol
 # brew "iproute2mac"             # Shows IP and network info (like Linux `ip`)
 brew "jq"                      # Command-line JSON processor
 brew "neofetch"                # Displays system information in the terminal
-# brew "tlrc"                    # Command-line tool for searching `tldr` pages
+brew "tlrc"                      # Command-line tool for searching `tldr` pages
+brew "eza"                       # Modern replacement for ls with icons and git integration
+brew "trash-cli"                 # Move files to trash instead of permanent deletion
 
 # ==========================
 #   Tapped Formulas
@@ -96,6 +99,9 @@ cask "font-sketchybar-app-font"    # Font for sketchybar icons
 # cask "windows-app"             # Tool for Windows applications on macOS
 cask "zoom"                    # Video conferencing tool
 cask "visual-studio-code"      # A popular code editor
+cask "alt-tab"                 # Windows-style Alt+Tab with window previews
+cask "stats"                   # Lightweight menubar system monitor
+cask "topnotch"                # Hides MacBook notch with black menubar
 
 # Other Tools
 # brew "minicom"                 # Serial communication program
@@ -105,7 +111,8 @@ cask "visual-studio-code"      # A popular code editor
 # brew "telnet"                  # Remote connection protocol
 # brew "wakeonlan"               # Wakes up devices on your network
 # brew "wireshark"               # Network protocol analyzer
-# brew "yazi"                    # A modern terminal file manager
+brew "yazi"                      # A modern terminal file manager
+brew "nowplaying-cli"            # CLI to control and query media playback (used by sketchybar)
 brew "yq"                      # Command-line YAML, XML, and JSON processor
 # brew "certbot"                 # Tool for getting SSL certificates from Let's Encrypt
 

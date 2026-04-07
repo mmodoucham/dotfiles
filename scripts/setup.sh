@@ -58,28 +58,28 @@ else
 fi
 
 # -------- Brew Bundle --------
-# info "--- INSTALLING BREW BUNDLE PACKAGES ---"
-# echo "==============================================================================================================="
-# warn "Some casks (e.g. Password Manager, VPNs, fonts, browsers) may trigger macOS password prompts."
-# warn "This happens because certain apps install into /Applications or /Library/Fonts and require elevated privileges."
-# warn "You may also see prompts for helper tools or Keychain access — this is normal."
-# echo "==============================================================================================================="
-# BREWFILE="$REPO_ROOT/config/brew/Brewfile"
-# [ -r "$BREWFILE" ] || {
-#   err "Brewfile not found at '$BREWFILE'."
-#   exit 1
-# }
+info "--- INSTALLING BREW BUNDLE PACKAGES ---"
+echo "==============================================================================================================="
+warn "Some casks (e.g. Password Manager, VPNs, fonts, browsers) may trigger macOS password prompts."
+warn "This happens because certain apps install into /Applications or /Library/Fonts and require elevated privileges."
+warn "You may also see prompts for helper tools or Keychain access — this is normal."
+echo "==============================================================================================================="
+BREWFILE="$REPO_ROOT/config/brew/Brewfile"
+[ -r "$BREWFILE" ] || {
+  err "Brewfile not found at '$BREWFILE'."
+  exit 1
+}
 
-# set +e
-# brew bundle install --file="$BREWFILE" 2>&1 | tee -a "$HOME/setup.brew.log"
-# BUNDLE_RC=${PIPESTATUS[0]}
-# set -e
+set +e
+brew bundle install --file="$BREWFILE" 2>&1 | tee -a "$HOME/setup.brew.log"
+BUNDLE_RC=${PIPESTATUS[0]}
+set -e
 
-# if [ "$BUNDLE_RC" -ne 0 ]; then
-#   warn "brew bundle reported failures (exit $BUNDLE_RC). Check ~/setup.brew.log. Continuing..."
-# else
-#   ok "Brewfile installed. (Details: ~/setup.brew.log)"
-# fi
+if [ "$BUNDLE_RC" -ne 0 ]; then
+  warn "brew bundle reported failures (exit $BUNDLE_RC). Check ~/setup.brew.log. Continuing..."
+else
+  ok "Brewfile installed. (Details: ~/setup.brew.log)"
+fi
 
 # -------- Install SbarLua --------
 info "Installing Sbarlua"
@@ -185,6 +185,26 @@ tmux new-session -d
 tmux source-file ~/.config/tmux/tmux.conf
 tmux kill-server
 ok "Tmux configuration loaded and verified"
+
+# -------- macOS Defaults --------
+info "Applying macOS defaults..."
+DEFAULTS_SCRIPT="$SCRIPT_DIR/macos-defaults.sh"
+if [ -r "$DEFAULTS_SCRIPT" ]; then
+  source "$DEFAULTS_SCRIPT"
+  ok "macOS defaults applied."
+else
+  warn "macOS defaults script not found: $DEFAULTS_SCRIPT"
+fi
+
+# -------- Git config migration --------
+info "Setting up git config..."
+if [ -f "$HOME/.gitconfig" ]; then
+  warn "Migrating ~/.gitconfig to ~/.config/git/config (stow-managed)"
+  # Backup and remove so stow's config/git/config takes over
+  cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
+  rm -f "$HOME/.gitconfig"
+  ok "Old .gitconfig backed up to ~/.gitconfig.backup"
+fi
 
 # -------- Aerospace setup --------
 info "Running Aerospace setup..."

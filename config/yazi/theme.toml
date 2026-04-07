@@ -1,0 +1,150 @@
+# Catppuccin Macchiato theme for yazi
+# https://github.com/catppuccin/yazi
+
+[flavor]
+use = ""
+
+[manager]
+cwd = { fg = "#8bd5ca" }
+
+hovered = { reversed = true }
+preview_hovered = { underline = true }
+
+find_keyword = { fg = "#eed49f", bold = true, italic = true, underline = true }
+find_position = { fg = "#f5a97f", bg = "reset", bold = true, italic = true }
+
+marker_copied = { fg = "#a6da95", bg = "#a6da95" }
+marker_cut = { fg = "#ed8796", bg = "#ed8796" }
+marker_marked = { fg = "#8bd5ca", bg = "#8bd5ca" }
+marker_selected = { fg = "#8aadf4", bg = "#8aadf4" }
+
+tab_active = { reversed = true }
+tab_inactive = {}
+tab_width = 1
+
+count_copied = { fg = "#24273a", bg = "#a6da95" }
+count_cut = { fg = "#24273a", bg = "#ed8796" }
+count_selected = { fg = "#24273a", bg = "#8aadf4" }
+
+border_symbol = "│"
+border_style = { fg = "#6e738d" }
+
+[status]
+separator_open = ""
+separator_close = ""
+separator_style = { fg = "#363a4f", bg = "#363a4f" }
+
+mode_normal = { fg = "#24273a", bg = "#8aadf4", bold = true }
+mode_select = { fg = "#24273a", bg = "#a6da95", bold = true }
+mode_unset = { fg = "#24273a", bg = "#f5a97f", bold = true }
+
+progress_label = { bold = true }
+progress_normal = { fg = "#8aadf4", bg = "#363a4f" }
+progress_error = { fg = "#ed8796", bg = "#363a4f" }
+
+permissions_t = { fg = "#8aadf4" }
+permissions_r = { fg = "#eed49f" }
+permissions_w = { fg = "#ed8796" }
+permissions_x = { fg = "#a6da95" }
+permissions_s = { fg = "#6e738d" }
+
+[input]
+border = { fg = "#8aadf4" }
+title = {}
+value = {}
+selected = { reversed = true }
+
+[select]
+border = { fg = "#8aadf4" }
+active = { fg = "#f5a97f", bold = true }
+inactive = {}
+
+[completion]
+border = { fg = "#8aadf4" }
+active = { reversed = true }
+inactive = {}
+
+icon_file = ""
+icon_folder = ""
+icon_command = ""
+
+[tasks]
+border = { fg = "#8aadf4" }
+title = {}
+hovered = { fg = "#f5a97f" }
+
+[which]
+cols = 3
+mask = { bg = "#363a4f" }
+cand = { fg = "#8bd5ca" }
+rest = { fg = "#6e738d" }
+desc = { fg = "#f5a97f" }
+separator = "  "
+separator_style = { fg = "#494d64" }
+
+[help]
+on = { fg = "#8bd5ca" }
+run = { fg = "#f5a97f" }
+desc = {}
+hovered = { reversed = true, bold = true }
+footer = { fg = "#cad3f5", bg = "#363a4f" }
+
+[notify]
+title_info = { fg = "#a6da95" }
+title_warn = { fg = "#eed49f" }
+title_error = { fg = "#ed8796" }
+
+[filetype]
+rules = [
+  { name = "*/", fg = "#8aadf4", bold = true },
+
+  { name = "*.rs", fg = "#f5a97f" },
+  { name = "*.toml", fg = "#f5a97f" },
+  { name = "*.lua", fg = "#8aadf4" },
+  { name = "*.sh", fg = "#a6da95" },
+  { name = "*.zsh", fg = "#a6da95" },
+  { name = "*.bash", fg = "#a6da95" },
+  { name = "*.fish", fg = "#a6da95" },
+
+  { name = "*.js", fg = "#eed49f" },
+  { name = "*.ts", fg = "#8aadf4" },
+  { name = "*.jsx", fg = "#91d7e3" },
+  { name = "*.tsx", fg = "#91d7e3" },
+  { name = "*.json", fg = "#eed49f" },
+  { name = "*.css", fg = "#c6a0f6" },
+  { name = "*.scss", fg = "#f5bde6" },
+  { name = "*.html", fg = "#f5a97f" },
+
+  { name = "*.py", fg = "#eed49f" },
+  { name = "*.go", fg = "#91d7e3" },
+  { name = "*.cs", fg = "#c6a0f6" },
+  { name = "*.java", fg = "#ed8796" },
+
+  { name = "*.md", fg = "#cad3f5" },
+  { name = "*.txt", fg = "#cad3f5" },
+  { name = "*.yml", fg = "#ed8796" },
+  { name = "*.yaml", fg = "#ed8796" },
+
+  { name = "*.png", fg = "#c6a0f6" },
+  { name = "*.jpg", fg = "#c6a0f6" },
+  { name = "*.jpeg", fg = "#c6a0f6" },
+  { name = "*.gif", fg = "#c6a0f6" },
+  { name = "*.svg", fg = "#c6a0f6" },
+  { name = "*.webp", fg = "#c6a0f6" },
+
+  { name = "*.mp3", fg = "#f5bde6" },
+  { name = "*.mp4", fg = "#f5bde6" },
+  { name = "*.mkv", fg = "#f5bde6" },
+  { name = "*.mov", fg = "#f5bde6" },
+
+  { name = "*.zip", fg = "#f5a97f" },
+  { name = "*.tar", fg = "#f5a97f" },
+  { name = "*.gz", fg = "#f5a97f" },
+  { name = "*.7z", fg = "#f5a97f" },
+
+  { name = ".git*", fg = "#f5a97f", italic = true },
+  { name = ".env*", fg = "#eed49f", italic = true },
+  { name = "Dockerfile*", fg = "#91d7e3" },
+  { name = "Makefile", fg = "#cad3f5" },
+  { name = "*.lock", fg = "#6e738d" },
+]

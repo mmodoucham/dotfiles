@@ -506,6 +506,16 @@
   </div>
 
   <div class="nav-group">
+    <div class="nav-group-title">Neovim</div>
+    <a href="#nvim-nav">Navigation</a>
+    <a href="#nvim-telescope">Telescope</a>
+    <a href="#nvim-lsp">LSP</a>
+    <a href="#nvim-git">Git</a>
+    <a href="#nvim-editing">Editing</a>
+    <a href="#nvim-claude">Claude Code</a>
+  </div>
+
+  <div class="nav-group">
     <div class="nav-group-title">Zsh</div>
     <a href="#zsh-nav">Navigation (Zoxide)</a>
     <a href="#zsh-projects">Projects</a>
@@ -515,7 +525,13 @@
     <a href="#zsh-util">Utilities</a>
     <a href="#zsh-clipboard">Clipboard</a>
     <a href="#zsh-apps">App Launchers</a>
+    <a href="#zsh-scripts">Custom Scripts</a>
     <a href="#zsh-claude">Claude Code</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Raycast</div>
+    <a href="#raycast-scripts">Scripts</a>
   </div>
 
   <div class="nav-group">
@@ -739,9 +755,17 @@
         <div class="shortcut-keys"><span class="key">D</span></div>
         <span class="shortcut-desc">Launch docs setup</span>
       </div>
-      <div class="shortcut-row" data-keys="m" data-search="service launch comms setup discord whatsapp teams">
+      <div class="shortcut-row" data-keys="m" data-search="service launch comms setup discord whatsapp teams slack">
         <div class="shortcut-keys"><span class="key">M</span></div>
         <span class="shortcut-desc">Launch comms setup</span>
+      </div>
+      <div class="shortcut-row" data-keys="e" data-search="service launch creative editing setup photoshop premiere obs adobe">
+        <div class="shortcut-keys"><span class="key">E</span></div>
+        <span class="shortcut-desc">Launch creative setup</span>
+      </div>
+      <div class="shortcut-row" data-keys="t" data-search="service launch dev tools setup postman mongodb docker database">
+        <div class="shortcut-keys"><span class="key">T</span></div>
+        <span class="shortcut-desc">Launch dev tools setup</span>
       </div>
       <div class="shortcut-row" data-keys="backspace" data-search="service close all windows except current">
         <div class="shortcut-keys"><span class="key">Backspace</span></div>
@@ -766,16 +790,18 @@
     <h2>AeroSpace - Monitor Map</h2>
     <div class="monitor-map">
       <div class="monitor primary">
-        <div class="monitor-label">DELL SE2725H (left, primary)</div>
+        <div class="monitor-label">DELL S2721HS (primary)</div>
         <div>
-          <span class="workspace-tag"><span class="ws-key">1</span><span class="ws-app">Browser / Arc</span></span>
-          <span class="workspace-tag"><span class="ws-key">2</span><span class="ws-app">Ghostty</span></span>
-          <span class="workspace-tag"><span class="ws-key">3</span><span class="ws-app">Code / Zed</span></span>
-          <span class="workspace-tag"><span class="ws-key">4</span><span class="ws-app">OBS</span></span>
+          <span class="workspace-tag"><span class="ws-key">1</span><span class="ws-app">Browser</span></span>
+          <span class="workspace-tag"><span class="ws-key">2</span><span class="ws-app">Terminal</span></span>
+          <span class="workspace-tag"><span class="ws-key">3</span><span class="ws-app">Code</span></span>
+          <span class="workspace-tag"><span class="ws-key">4</span><span class="ws-app">Creative</span></span>
+          <span class="workspace-tag"><span class="ws-key">5</span><span class="ws-app">Dev Tools</span></span>
+          <span class="workspace-tag"><span class="ws-key">6-9</span><span class="ws-app">Extra</span></span>
         </div>
       </div>
       <div class="monitor secondary">
-        <div class="monitor-label">DELL S2721HS (right, vertical)</div>
+        <div class="monitor-label">DELL SE2725H (secondary)</div>
         <div>
           <span class="workspace-tag"><span class="ws-key">A</span><span class="ws-app">Media</span></span>
           <span class="workspace-tag"><span class="ws-key">B</span><span class="ws-app">Docs</span></span>
@@ -800,9 +826,25 @@
         <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">S</span></div>
         <span class="shortcut-desc">Split top / bottom</span>
       </div>
-      <div class="shortcut-row" data-keys="ctrl-s h j k l" data-search="tmux navigate pane focus left down up right">
-        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">H/J/K/L</span></div>
-        <span class="shortcut-desc">Navigate panes</span>
+      <div class="shortcut-row" data-keys="ctrl h j k l" data-search="tmux nvim navigate pane split focus left down up right seamless">
+        <div class="shortcut-keys"><span class="key">Ctrl</span><span class="key-sep">+</span><span class="key">H/J/K/L</span></div>
+        <span class="shortcut-desc">Navigate panes + nvim splits</span>
+      </div>
+      <div class="shortcut-row" data-keys="alt h j k l" data-search="tmux resize pane grow shrink left down up right">
+        <div class="shortcut-keys"><span class="key">Alt</span><span class="key-sep">+</span><span class="key">H/J/K/L</span></div>
+        <span class="shortcut-desc">Resize pane (no prefix)</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s `" data-search="tmux scratch popup floating terminal throwaway quick">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">`</span></div>
+        <span class="shortcut-desc">Scratch popup terminal</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s g" data-search="tmux claude code ai popup assistant">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">G</span></div>
+        <span class="shortcut-desc">Claude Code popup</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-s shift-g" data-search="tmux claude code continue conversation resume">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">Shift+G</span></div>
+        <span class="shortcut-desc">Claude continue conversation</span>
       </div>
     </div>
   </section>
@@ -834,6 +876,10 @@
         <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">F</span></div>
         <span class="shortcut-desc">Sessionizer (project picker)</span>
       </div>
+      <div class="shortcut-row" data-keys="ctrl-s x" data-search="tmux kill session close destroy remove">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">X</span></div>
+        <span class="shortcut-desc">Kill current session</span>
+      </div>
     </div>
   </section>
 
@@ -855,6 +901,198 @@
       <div class="tip-title">Session Persistence</div>
       <div class="tip-body">
         <code>tmux-resurrect</code> saves sessions on demand. <code>tmux-continuum</code> auto-saves every 10 min and restores on tmux start. Your panes, layout, and working directories survive reboots.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NEOVIM ==================== -->
+  <section id="nvim-nav" data-section>
+    <h2>Neovim - Navigation</h2>
+    <p>Leader is <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">Space</code>. Seamless pane movement with tmux via vim-tmux-navigator.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="ctrl h j k l" data-search="nvim navigate split pane tmux seamless">
+        <div class="shortcut-keys"><span class="key">Ctrl</span><span class="key-sep">+</span><span class="key">H/J/K/L</span></div>
+        <span class="shortcut-desc">Move between splits + tmux panes</span>
+      </div>
+      <div class="shortcut-row" data-keys="shift h l" data-search="nvim buffer previous next cycle">
+        <div class="shortcut-keys"><span class="key">Shift+H</span><span class="key-sep">/</span><span class="key">Shift+L</span></div>
+        <span class="shortcut-desc">Prev / next buffer</span>
+      </div>
+      <div class="shortcut-row" data-keys="- leader e" data-search="nvim oil file explorer browse directory parent">
+        <div class="shortcut-keys"><span class="key">-</span> <span class="key-sep">or</span> <span class="key">Space+E</span></div>
+        <span class="shortcut-desc">File explorer (oil.nvim)</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader bd" data-search="nvim buffer delete close">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">B</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Delete buffer</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader wv ws wc" data-search="nvim window split vertical horizontal close">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">W</span><span class="key">V/S/C</span></div>
+        <span class="shortcut-desc">Split V / Split H / Close</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader w" data-search="nvim save write file">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">W</span></div>
+        <span class="shortcut-desc">Save file</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="nvim-telescope" data-section>
+    <h2>Neovim - Telescope</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="leader ff" data-search="nvim telescope find files search">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">F</span></div>
+        <span class="shortcut-desc">Find files</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader fg" data-search="nvim telescope live grep search text content">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">G</span></div>
+        <span class="shortcut-desc">Live grep</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader fb" data-search="nvim telescope buffers open switch">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">B</span></div>
+        <span class="shortcut-desc">Open buffers</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader fr" data-search="nvim telescope recent files old">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Recent files</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader fw" data-search="nvim telescope grep word cursor">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">W</span></div>
+        <span class="shortcut-desc">Grep word under cursor</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader ft" data-search="nvim telescope todo fixme hack comments">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">T</span></div>
+        <span class="shortcut-desc">Find TODOs</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader fd" data-search="nvim telescope diagnostics errors warnings">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">F</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Find diagnostics</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="nvim-lsp" data-section>
+    <h2>Neovim - LSP</h2>
+    <p>LSP keymaps activate when a language server attaches. Completion via blink.cmp: <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">Tab</code> to cycle, <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">Enter</code> to accept.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="gd" data-search="nvim lsp go definition jump">
+        <div class="shortcut-keys"><span class="key">G</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Go to definition</span>
+      </div>
+      <div class="shortcut-row" data-keys="gr" data-search="nvim lsp go references find usages">
+        <div class="shortcut-keys"><span class="key">G</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Go to references</span>
+      </div>
+      <div class="shortcut-row" data-keys="K" data-search="nvim lsp hover documentation info">
+        <div class="shortcut-keys"><span class="key">K</span></div>
+        <span class="shortcut-desc">Hover documentation</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader ca" data-search="nvim lsp code action fix quickfix">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">A</span></div>
+        <span class="shortcut-desc">Code action</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader cr" data-search="nvim lsp rename symbol refactor">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Rename symbol</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader cd" data-search="nvim lsp diagnostic line error warning">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Line diagnostics</span>
+      </div>
+      <div class="shortcut-row" data-keys="[ d ] d" data-search="nvim lsp diagnostic prev next navigate">
+        <div class="shortcut-keys"><span class="key">[D</span><span class="key-sep">/</span><span class="key">]D</span></div>
+        <span class="shortcut-desc">Prev / next diagnostic</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="nvim-git" data-section>
+    <h2>Neovim - Git (gitsigns)</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="] h [ h" data-search="nvim git hunk next prev navigate">
+        <div class="shortcut-keys"><span class="key">]H</span><span class="key-sep">/</span><span class="key">[H</span></div>
+        <span class="shortcut-desc">Next / prev hunk</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gs" data-search="nvim git stage hunk add">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">S</span></div>
+        <span class="shortcut-desc">Stage hunk</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gr" data-search="nvim git reset hunk undo">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">R</span></div>
+        <span class="shortcut-desc">Reset hunk</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gb" data-search="nvim git blame line who author">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">B</span></div>
+        <span class="shortcut-desc">Blame line</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gB" data-search="nvim git blame toggle inline">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">Shift+B</span></div>
+        <span class="shortcut-desc">Toggle inline blame</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gd" data-search="nvim git diff this file">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Diff this</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gp" data-search="nvim git preview hunk popup">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">P</span></div>
+        <span class="shortcut-desc">Preview hunk</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader gc" data-search="nvim git commits log telescope history">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">G</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Git commits (Telescope)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="nvim-editing" data-section>
+    <h2>Neovim - Editing</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="gcc" data-search="nvim comment toggle line">
+        <div class="shortcut-keys"><span class="key">G</span><span class="key">C</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Toggle line comment</span>
+      </div>
+      <div class="shortcut-row" data-keys="gc" data-search="nvim comment toggle visual selection">
+        <div class="shortcut-keys"><span class="key">G</span><span class="key">C</span> <span class="key-sep">(visual)</span></div>
+        <span class="shortcut-desc">Toggle comment selection</span>
+      </div>
+      <div class="shortcut-row" data-keys="ys ds cs" data-search="nvim surround add delete change wrap quotes brackets">
+        <div class="shortcut-keys"><span class="key">YS</span><span class="key-sep">/</span><span class="key">DS</span><span class="key-sep">/</span><span class="key">CS</span></div>
+        <span class="shortcut-desc">Add / delete / change surround</span>
+      </div>
+      <div class="shortcut-row" data-keys="alt j k" data-search="nvim move line up down rearrange">
+        <div class="shortcut-keys"><span class="key">Alt</span><span class="key-sep">+</span><span class="key">J/K</span></div>
+        <span class="shortcut-desc">Move line(s) up/down</span>
+      </div>
+      <div class="shortcut-row" data-keys="] t [ t" data-search="nvim todo next prev navigate fixme hack">
+        <div class="shortcut-keys"><span class="key">]T</span><span class="key-sep">/</span><span class="key">[T</span></div>
+        <span class="shortcut-desc">Next / prev TODO</span>
+      </div>
+      <div class="shortcut-row" data-keys="tab shift-tab" data-search="nvim completion blink cmp cycle accept">
+        <div class="shortcut-keys"><span class="key">Tab</span><span class="key-sep">/</span><span class="key">S-Tab</span></div>
+        <span class="shortcut-desc">Cycle completions</span>
+      </div>
+      <div class="shortcut-row" data-keys="enter" data-search="nvim completion accept confirm">
+        <div class="shortcut-keys"><span class="key">Enter</span></div>
+        <span class="shortcut-desc">Accept completion</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="nvim-claude" data-section>
+    <h2>Neovim - Claude Code</h2>
+    <p>Open Claude Code directly from Neovim. All commands scope to the current working directory.</p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="leader cc" data-search="nvim claude code open pane split ai assistant">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">C</span></div>
+        <span class="shortcut-desc">Claude in tmux pane (right)</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader cC" data-search="nvim claude code popup floating ai">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">Shift+C</span></div>
+        <span class="shortcut-desc">Claude in tmux popup</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader cR" data-search="nvim claude code continue resume conversation">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">C</span><span class="key">Shift+R</span></div>
+        <span class="shortcut-desc">Continue Claude conversation</span>
       </div>
     </div>
   </section>
@@ -926,19 +1164,32 @@
   </section>
 
   <section id="zsh-files" data-section>
-    <h2>Zsh - File Listing</h2>
+    <h2>Zsh - File Listing (eza)</h2>
+    <p>Powered by <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">eza</code> with icons, git status, and directory grouping. Falls back to plain ls if eza is not installed.</p>
     <div class="shortcut-grid">
-      <div class="shortcut-row" data-keys="ll" data-search="zsh list files long detailed permissions">
-        <div class="shortcut-keys"><span class="key">ll</span></div>
-        <span class="shortcut-desc">Detailed list</span>
+      <div class="shortcut-row" data-keys="ls" data-search="zsh eza list files icons directories">
+        <div class="shortcut-keys"><span class="key">ls</span></div>
+        <span class="shortcut-desc">List with icons, dirs first</span>
       </div>
-      <div class="shortcut-row" data-keys="la" data-search="zsh list all hidden files dotfiles">
+      <div class="shortcut-row" data-keys="ll" data-search="zsh eza list files long detailed permissions git status">
+        <div class="shortcut-keys"><span class="key">ll</span></div>
+        <span class="shortcut-desc">Detailed list + git status</span>
+      </div>
+      <div class="shortcut-row" data-keys="la" data-search="zsh eza list all hidden files dotfiles">
         <div class="shortcut-keys"><span class="key">la</span></div>
         <span class="shortcut-desc">List all (incl. hidden)</span>
       </div>
-      <div class="shortcut-row" data-keys="lt" data-search="zsh list time sorted recent modified">
+      <div class="shortcut-row" data-keys="lt" data-search="zsh eza list time sorted recent modified">
         <div class="shortcut-keys"><span class="key">lt</span></div>
-        <span class="shortcut-desc">Sorted by time</span>
+        <span class="shortcut-desc">Sorted by modification time</span>
+      </div>
+      <div class="shortcut-row" data-keys="ld" data-search="zsh eza list directories only folders">
+        <div class="shortcut-keys"><span class="key">ld</span></div>
+        <span class="shortcut-desc">Directories only</span>
+      </div>
+      <div class="shortcut-row" data-keys="tree" data-search="zsh eza tree directory structure recursive levels">
+        <div class="shortcut-keys"><span class="key">tree</span></div>
+        <span class="shortcut-desc">Tree view (3 levels)</span>
       </div>
       <div class="shortcut-row" data-keys="lu" data-search="zsh list size disk usage sorted">
         <div class="shortcut-keys"><span class="key">lu</span></div>
@@ -947,10 +1198,6 @@
       <div class="shortcut-row" data-keys="lc" data-search="zsh count files number total">
         <div class="shortcut-keys"><span class="key">lc</span></div>
         <span class="shortcut-desc">Count files</span>
-      </div>
-      <div class="shortcut-row" data-keys="ld" data-search="zsh list directories only folders">
-        <div class="shortcut-keys"><span class="key">ld</span></div>
-        <span class="shortcut-desc">Directories only</span>
       </div>
     </div>
   </section>
@@ -1067,6 +1314,22 @@
         <div class="shortcut-keys"><span class="key">cheat</span></div>
         <span class="shortcut-desc">Open this cheatsheet</span>
       </div>
+      <div class="shortcut-row" data-keys="y" data-search="zsh yazi file manager browse navigate cd quit">
+        <div class="shortcut-keys"><span class="key">y</span></div>
+        <span class="shortcut-desc">yazi file manager (cd on quit)</span>
+      </div>
+      <div class="shortcut-row" data-keys="macos-defaults" data-search="zsh macos defaults system preferences configure">
+        <div class="shortcut-keys"><span class="key">macos-defaults</span></div>
+        <span class="shortcut-desc">Apply macOS system defaults</span>
+      </div>
+      <div class="shortcut-row" data-keys="rm" data-search="zsh trash delete remove file safe recoverable finder">
+        <div class="shortcut-keys"><span class="key">rm</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">file</span></div>
+        <span class="shortcut-desc">Move to Trash (recoverable)</span>
+      </div>
+      <div class="shortcut-row" data-keys="tldr" data-search="zsh tldr man help examples command reference manual">
+        <div class="shortcut-keys"><span class="key">tldr</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">cmd</span></div>
+        <span class="shortcut-desc">Quick command examples</span>
+      </div>
     </div>
   </section>
 
@@ -1114,6 +1377,89 @@
       <div class="shortcut-row" data-keys="burp" data-search="zsh app launch burp suite security proxy">
         <div class="shortcut-keys"><span class="key">burp</span></div>
         <span class="shortcut-desc">Burp Suite</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CUSTOM SCRIPTS ==================== -->
+  <section id="zsh-scripts" data-section>
+    <h2>Zsh - Custom Scripts</h2>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="dotfiles-sync" data-search="zsh dotfiles sync commit push git auto">
+        <div class="shortcut-keys"><span class="key">dotfiles-sync</span></div>
+        <span class="shortcut-desc">Commit + push dotfiles</span>
+      </div>
+      <div class="shortcut-row" data-keys="extract" data-search="zsh extract archive unzip tar 7z rar bz2 gz">
+        <div class="shortcut-keys"><span class="key">extract</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">file</span></div>
+        <span class="shortcut-desc">Universal archive extractor</span>
+      </div>
+      <div class="shortcut-row" data-keys="mkproject" data-search="zsh create new project scaffold git tmux session init">
+        <div class="shortcut-keys"><span class="key">mkproject</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">name</span></div>
+        <span class="shortcut-desc">Scaffold project + git + tmux</span>
+      </div>
+      <div class="shortcut-row" data-keys="port" data-search="zsh port check process lsof listen network">
+        <div class="shortcut-keys"><span class="key">port</span><span class="key-sep"> </span><span class="key" style="min-width:50px;color:var(--overlay0)">num</span></div>
+        <span class="shortcut-desc">Check what's on a port</span>
+      </div>
+      <div class="shortcut-row" data-keys="weather" data-search="zsh weather forecast temperature wttr curl">
+        <div class="shortcut-keys"><span class="key">weather</span></div>
+        <span class="shortcut-desc">Quick weather in terminal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RAYCAST ==================== -->
+  <section id="raycast-scripts" data-section>
+    <h2>Raycast Scripts</h2>
+    <p>Available via Raycast command palette. Add script directory: <code style="background:var(--surface0);padding:2px 6px;border-radius:4px;color:var(--peach)">~/.config/raycast/scripts</code></p>
+    <div class="shortcut-grid">
+      <div class="shortcut-row" data-keys="toggle dark mode" data-search="raycast dark mode light theme toggle appearance switch">
+        <div class="shortcut-keys"><span class="key">Toggle Dark Mode</span></div>
+        <span class="shortcut-desc">Switch appearance + reload bar</span>
+      </div>
+      <div class="shortcut-row" data-keys="quick note" data-search="raycast quick note obsidian inbox capture">
+        <div class="shortcut-keys"><span class="key">Quick Note</span></div>
+        <span class="shortcut-desc">Timestamped note to Obsidian</span>
+      </div>
+      <div class="shortcut-row" data-keys="kill port" data-search="raycast kill port process stop lsof">
+        <div class="shortcut-keys"><span class="key">Kill Port</span></div>
+        <span class="shortcut-desc">Kill process on a port</span>
+      </div>
+      <div class="shortcut-row" data-keys="ip info" data-search="raycast ip address local public network info">
+        <div class="shortcut-keys"><span class="key">IP Info</span></div>
+        <span class="shortcut-desc">Local + public IP</span>
+      </div>
+      <div class="shortcut-row" data-keys="brew cleanup" data-search="raycast brew cleanup cache autoremove homebrew">
+        <div class="shortcut-keys"><span class="key">Brew Cleanup</span></div>
+        <span class="shortcut-desc">Clean cache + autoremove</span>
+      </div>
+      <div class="shortcut-row" data-keys="git status all" data-search="raycast git status all projects dirty uncommitted scan">
+        <div class="shortcut-keys"><span class="key">Git Status All</span></div>
+        <span class="shortcut-desc">Scan projects for changes</span>
+      </div>
+      <div class="shortcut-row" data-keys="coding setup" data-search="raycast launch coding setup zed ghostty arc">
+        <div class="shortcut-keys"><span class="key">Launch Coding Setup</span></div>
+        <span class="shortcut-desc">Open Zed + Ghostty + Arc</span>
+      </div>
+      <div class="shortcut-row" data-keys="creative setup" data-search="raycast launch creative editing photoshop premiere obs adobe">
+        <div class="shortcut-keys"><span class="key">Launch Creative Setup</span></div>
+        <span class="shortcut-desc">Open Photoshop + Premiere + OBS</span>
+      </div>
+      <div class="shortcut-row" data-keys="devtools setup" data-search="raycast launch dev tools postman mongodb docker">
+        <div class="shortcut-keys"><span class="key">Launch Dev Tools</span></div>
+        <span class="shortcut-desc">Open Postman + MongoDB + Docker</span>
+      </div>
+      <div class="shortcut-row" data-keys="focus coding" data-search="raycast focus coding dnd do not disturb notifications">
+        <div class="shortcut-keys"><span class="key">Focus: Coding</span></div>
+        <span class="shortcut-desc">Enable coding Focus (DND)</span>
+      </div>
+      <div class="shortcut-row" data-keys="focus off" data-search="raycast focus off disable notifications dnd">
+        <div class="shortcut-keys"><span class="key">Focus: Off</span></div>
+        <span class="shortcut-desc">Disable all Focus modes</span>
+      </div>
+      <div class="shortcut-row" data-keys="open cheatsheet" data-search="raycast cheatsheet workflow reference">
+        <div class="shortcut-keys"><span class="key">Open Cheatsheet</span></div>
+        <span class="shortcut-desc">Open this page</span>
       </div>
     </div>
   </section>
@@ -1243,6 +1589,37 @@
     </div>
 
     <div class="flow-card">
+      <div class="flow-title">Start a New Project</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">mkproject myapp</span></span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Creates dir + git init</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Lands in tmux session</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Scratch Command</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">Ctrl+S, `</span> Popup</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Run quick command</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Exit to close</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
+      <div class="flow-title">Sync Dotfiles</div>
+      <div class="flow-steps">
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">dotfiles-sync</span></span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-step">Auto commit + push</span>
+      </div>
+    </div>
+
+    <div class="flow-card">
       <div class="flow-title">Clean Up a Workspace</div>
       <div class="flow-steps">
         <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Shift+;</span> Service</span>
@@ -1311,6 +1688,96 @@
       <div class="tip-body"><code>Ctrl+T</code> finds files with a bat-powered preview panel. <code>Alt+C</code> fuzzy-navigates into directories. Both use fd so they're fast and respect .gitignore.</div>
     </div>
 
+    <div class="tip-card">
+      <div class="tip-title">Safe Deletion</div>
+      <div class="tip-body"><code>rm</code> now moves files to Trash instead of permanently deleting them. Recover anything from Finder. No more accidental data loss.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Resize Panes Without Prefix</div>
+      <div class="tip-body"><code>Alt + H/J/K/L</code> resizes tmux panes instantly -- no prefix key needed. Great for adjusting splits on the fly while coding.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Kill Stale Sessions</div>
+      <div class="tip-body"><code>Ctrl+S, X</code> kills the current tmux session (with confirmation) and switches you to the next one. Use this to clean up old sessions without leaving tmux.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">eza Replaces ls</div>
+      <div class="tip-body"><code>ls</code>, <code>ll</code>, <code>la</code> now use eza with icons, git status, and directory grouping. Use <code>tree</code> for a 3-level tree view with icons.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">tldr Over man</div>
+      <div class="tip-body"><code>tldr tar</code> shows practical examples instantly. Much faster than reading through <code>man</code> pages when you just need the common usage patterns.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Fast Shell Startup</div>
+      <div class="tip-body">NVM, Azure CLI, and Google Cloud SDK are lazy-loaded -- they only initialize when you first run <code>node</code>, <code>az</code>, or <code>gcloud</code>. Shell opens instantly.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Scratch Popup</div>
+      <div class="tip-body"><code>Ctrl+S, `</code> opens a floating popup terminal for quick throwaway commands. Closes cleanly without adding panes to your layout.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Scaffold Projects Fast</div>
+      <div class="tip-body"><code>mkproject myapp</code> creates the directory, inits git, commits a scaffold, and drops you into a tmux session. One command from idea to coding.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Sync Dotfiles</div>
+      <div class="tip-body"><code>dotfiles-sync</code> commits all dotfiles changes and pushes in one command. Add a custom message: <code>dotfiles-sync "added tmux bindings"</code>.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Prompt Shows Git Branch</div>
+      <div class="tip-body">Starship now displays the current git branch and status inline in your prompt. No need to type <code>gb</code> to check which branch you're on.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Jump Between Prompts</div>
+      <div class="tip-body">Ghostty shell integration enables <code>Cmd+Up/Down</code> to jump between shell prompts in scrollback. Great for finding where a command's output started.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Auto Node Version</div>
+      <div class="tip-body">When you <code>cd</code> into a project with a <code>.nvmrc</code> file, NVM automatically switches to the correct Node version. No manual <code>nvm use</code> needed.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Now Playing in Bar</div>
+      <div class="tip-body">Sketchybar shows the current track from Spotify or Apple Music in the center of the bar. Click it to toggle play/pause.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">yazi File Manager</div>
+      <div class="tip-body"><code>y</code> opens yazi with Catppuccin theme. Navigate with vim keys, press <code>q</code> to quit and your shell <code>cd</code>'s into the directory you were browsing. Quick jumps: <code>gh</code> home, <code>gd</code> dotfiles, <code>gp</code> projects, <code>gr</code> Roasberry.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Beautiful Git Diffs</div>
+      <div class="tip-body"><code>git d</code> and <code>git ds</code> show side-by-side syntax-highlighted diffs via delta. <code>git undo</code> soft-resets the last commit. <code>git l</code> shows a compact graph log. All managed in <code>~/.config/git/config</code>.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Clipboard History</div>
+      <div class="tip-body">Maccy runs in the background and keeps clipboard history. Press <code>Cmd+Shift+V</code> (default) to search and paste any previous copy. It floats over tiling windows.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">macOS Defaults</div>
+      <div class="tip-body">Run <code>macos-defaults</code> after a fresh setup. It configures fast key repeat, dock auto-hide, no animations, Finder tweaks, screenshot location, and disables Spaces rearranging. One command, instant feel.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Focus Modes</div>
+      <div class="tip-body">Use Raycast to toggle Focus modes: "Focus: Coding" enables DND, "Focus: Off" restores notifications. Set up Shortcuts.app with automations named "Focus Coding" and "Focus Off" for these to work.</div>
+    </div>
+
     <div class="tip-card warning">
       <div class="tip-title">Service Mode</div>
       <div class="tip-body">Remember to press <code>Esc</code> to exit service mode. While in service mode, your regular shortcuts won't work. The config also auto-reloads on exit.</div>
@@ -1327,6 +1794,7 @@
         <button class="quiz-filter active" data-cat="all">All</button>
         <button class="quiz-filter" data-cat="aerospace">AeroSpace</button>
         <button class="quiz-filter" data-cat="tmux">tmux</button>
+        <button class="quiz-filter" data-cat="nvim">Neovim</button>
         <button class="quiz-filter" data-cat="zsh">Zsh</button>
         <button class="quiz-filter" data-cat="claude">Claude Code</button>
       </div>
@@ -1472,6 +1940,40 @@
     { q: 'Find files with preview (fzf)', a: ['ctrl+t', 'ctrl t', 'ctrl-t'], cat: 'zsh', hint: 'Key combo' },
     { q: 'Launch coding setup (service mode)', a: ['c'], cat: 'aerospace', hint: 'Which key in service mode?' },
     { q: 'Open the workflow cheatsheet', a: ['cheat'], cat: 'zsh', hint: 'Type an alias' },
+    // New QOL enhancements
+    { q: 'Resize tmux pane left (no prefix)', a: ['alt+h', 'alt h', 'alt-h'], cat: 'tmux', hint: 'Alt + vim key' },
+    { q: 'Resize tmux pane down (no prefix)', a: ['alt+j', 'alt j', 'alt-j'], cat: 'tmux', hint: 'Alt + vim key' },
+    { q: 'Kill current tmux session', a: ['ctrl+s,x', 'ctrl-s x', 'ctrl+s x', 'prefix x'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Show directory tree (3 levels)', a: ['tree'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Get quick examples for a command', a: ['tldr'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Safely delete a file (to Trash)', a: ['rm'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'List files with icons and git status', a: ['ll'], cat: 'zsh', hint: 'Type an alias' },
+    // Custom scripts & new features
+    { q: 'Commit and push dotfiles', a: ['dotfiles-sync'], cat: 'zsh', hint: 'Type an alias' },
+    { q: 'Extract any archive format', a: ['extract'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Scaffold a new project', a: ['mkproject'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Check what process is on port 3000', a: ['port 3000', 'port'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Get the weather in terminal', a: ['weather'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Open scratch popup terminal', a: ['ctrl+s,`', 'ctrl-s `', 'ctrl+s `', 'prefix `'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Launch creative setup (service mode)', a: ['e'], cat: 'aerospace', hint: 'Which key in service mode?' },
+    { q: 'Launch dev tools setup (service mode)', a: ['t'], cat: 'aerospace', hint: 'Which key in service mode?' },
+    { q: 'Switch to Dev Tools workspace', a: ['capslock+5', 'capslock 5'], cat: 'aerospace', hint: 'CapsLock + ?' },
+    // S-tier additions
+    { q: 'Open yazi file manager', a: ['y'], cat: 'zsh', hint: 'Type a command' },
+    { q: 'Undo the last git commit (keep changes)', a: ['git undo'], cat: 'zsh', hint: 'Type a git alias' },
+    { q: 'Show compact git graph log', a: ['git l', 'gl'], cat: 'zsh', hint: 'Type a git alias' },
+    { q: 'Apply macOS system defaults', a: ['macos-defaults'], cat: 'zsh', hint: 'Type an alias' },
+    // Neovim
+    { q: 'Find files in Neovim', a: ['space ff', 'leader ff', '<leader>ff'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Go to definition (Neovim LSP)', a: ['gd'], cat: 'nvim', hint: 'Two keys' },
+    { q: 'Stage a git hunk in Neovim', a: ['space gs', 'leader gs', '<leader>gs'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Toggle line comment in Neovim', a: ['gcc'], cat: 'nvim', hint: 'Three keys' },
+    { q: 'Open file explorer in Neovim', a: ['-', 'space e', 'leader e'], cat: 'nvim', hint: 'One key or Space + ?' },
+    { q: 'Open Claude Code from Neovim', a: ['space cc', 'leader cc', '<leader>cc'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Open Claude popup from tmux', a: ['ctrl+s,g', 'ctrl-s g', 'prefix g'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Rename symbol (Neovim LSP)', a: ['space cr', 'leader cr', '<leader>cr'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Live grep in Neovim', a: ['space fg', 'leader fg', '<leader>fg'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Blame line in Neovim', a: ['space gb', 'leader gb', '<leader>gb'], cat: 'nvim', hint: 'Space + ?' },
   ];
 
   let quizPool = [];

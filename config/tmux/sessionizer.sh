@@ -7,12 +7,12 @@ PROJECT_DIRS=(
   "$HOME/dotfiles-public"
 )
 
-# Collect directories (depth 1) from project roots, plus the roots themselves
+# Collect directories (depth 2) from project roots, plus the roots themselves
 selected=$(
   (
     for dir in "${PROJECT_DIRS[@]}"; do
       [[ -d "$dir" ]] && echo "$dir"
-      [[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth 1 -type d 2>/dev/null
+      [[ -d "$dir" ]] && find "$dir" -mindepth 1 -maxdepth 2 -type d -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/vendor/*' 2>/dev/null
     done
   ) | sort -u | fzf --prompt="  Project > " --height=100% --layout=reverse --border=rounded
 )

@@ -22,7 +22,7 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 
 | Keys | Action |
 |------|--------|
-| `CapsLock + 1-4` | Switch to workspace 1-4 (left monitor) |
+| `CapsLock + 1-9` | Switch to workspace 1-9 (primary monitor) |
 | `CapsLock + A` | Workspace A - Media (Spotify, VLC) |
 | `CapsLock + B` | Workspace B - Docs (Obsidian, Notion, Apple Notes) |
 | `CapsLock + C` | Workspace C - Comms (Discord, WhatsApp, Telegram, Zoom, Teams) |
@@ -34,7 +34,7 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 
 | Keys | Action |
 |------|--------|
-| `CapsLock + Shift + 1-4` | Move window to workspace 1-4 |
+| `CapsLock + Shift + 1-9` | Move window to workspace 1-9 |
 | `CapsLock + Shift + A/B/C/D/R` | Move window to named workspace |
 | `CapsLock + Shift + Tab` | Move workspace to other monitor |
 
@@ -71,7 +71,9 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 | `V` | Split vertical |
 | `C` | Launch coding setup (Zed + Ghostty + Arc) |
 | `D` | Launch docs setup (Obsidian + Notion) |
-| `M` | Launch comms setup (Discord + WhatsApp + Teams) |
+| `M` | Launch comms setup (Discord + WhatsApp + Teams + Slack) |
+| `E` | Launch creative setup (Photoshop + Premiere + OBS) |
+| `T` | Launch dev tools setup (Postman + MongoDB + Docker) |
 | `Backspace` | Close all windows except current |
 | `Shift + Backspace` | Close ALL windows on workspace |
 | `Up/Down` | Volume up/down |
@@ -81,8 +83,8 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 
 | Monitor | Workspaces |
 |---------|------------|
-| DELL SE2725H (left, primary) | 1 (Browser/Arc), 2 (Ghostty), 3 (Code/Zed), 4 (OBS) |
-| DELL S2721HS (right, vertical) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
+| DELL S2721HS (primary) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
+| DELL SE2725H (secondary) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
 
 ---
 
@@ -96,7 +98,9 @@ The prefix key is **Ctrl + S**.
 |------|--------|
 | `Prefix + V` | Split vertical (side by side) |
 | `Prefix + S` | Split horizontal (top/bottom) |
-| `Prefix + H/J/K/L` | Navigate panes left/down/up/right |
+| `Ctrl + H/J/K/L` | Navigate panes (seamless with nvim splits) |
+| `Prefix + H/J/K/L` | Navigate panes (fallback) |
+| `Alt + H/J/K/L` | Resize pane left/down/up/right (no prefix) |
 
 ### Windows and Sessions
 
@@ -107,6 +111,10 @@ The prefix key is **Ctrl + S**.
 | `Prefix + N / P` | Next / previous window |
 | `Prefix + Shift + S` | Session switcher (tree view) |
 | `Prefix + F` | Sessionizer (fzf project picker) |
+| `Prefix + X` | Kill current session (with confirmation) |
+| `Prefix + \`` | Scratch popup terminal (throwaway shell) |
+| `Prefix + G` | Claude Code popup (current directory) |
+| `Prefix + Shift + G` | Claude Code continue conversation |
 | `Prefix + R` | Reload tmux config |
 
 ### Session Persistence
@@ -119,7 +127,126 @@ The prefix key is **Ctrl + S**.
 
 - Mouse support is enabled (scroll, click to focus panes)
 - Windows start numbering at 1
-- Status bar is at the top (Catppuccin Mocha theme)
+- Status bar is at the top (Catppuccin Macchiato theme)
+
+---
+
+## Neovim
+
+Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
+
+### Navigation
+
+| Keys | Action |
+|------|--------|
+| `Ctrl + H/J/K/L` | Move between splits AND tmux panes seamlessly |
+| `Shift + H` | Previous buffer |
+| `Shift + L` | Next buffer |
+| `<leader>bd` | Delete buffer |
+| `-` or `<leader>e` | Open file explorer (oil.nvim) |
+| `<C-d>` / `<C-u>` | Scroll down/up (centered) |
+
+### File Finding (Telescope)
+
+| Keys | Action |
+|------|--------|
+| `<leader>ff` | Find files |
+| `<leader>fg` | Live grep |
+| `<leader>fb` | Buffers |
+| `<leader>fh` | Help tags |
+| `<leader>fr` | Recent files |
+| `<leader>fw` | Grep word under cursor |
+| `<leader>fd` | Find diagnostics |
+| `<leader>ft` | Find TODOs |
+
+### LSP
+
+| Keys | Action |
+|------|--------|
+| `gd` | Go to definition |
+| `gr` | Go to references |
+| `gI` | Go to implementation |
+| `gy` | Go to type definition |
+| `K` | Hover documentation |
+| `<leader>ca` | Code action |
+| `<leader>cr` | Rename symbol |
+| `<leader>cd` | Line diagnostics |
+| `[d` / `]d` | Prev/next diagnostic |
+
+### Git (gitsigns)
+
+| Keys | Action |
+|------|--------|
+| `]h` / `[h` | Next/prev hunk |
+| `<leader>gs` | Stage hunk |
+| `<leader>gr` | Reset hunk |
+| `<leader>gS` | Stage buffer |
+| `<leader>gu` | Undo stage hunk |
+| `<leader>gp` | Preview hunk |
+| `<leader>gb` | Blame line |
+| `<leader>gB` | Toggle inline blame |
+| `<leader>gd` | Diff this |
+| `<leader>gc` | Git commits (Telescope) |
+| `<leader>gf` | Git changed files (Telescope) |
+
+### Editing
+
+| Keys | Action |
+|------|--------|
+| `gcc` | Toggle line comment |
+| `gc` (visual) | Toggle comment selection |
+| `ys{motion}{char}` | Add surround (e.g. `ysiw"`) |
+| `ds{char}` | Delete surround |
+| `cs{old}{new}` | Change surround |
+| `Alt + J/K` | Move line(s) up/down |
+| `<` / `>` (visual) | Indent and stay in visual mode |
+| `<leader>p` (visual) | Paste without yanking |
+
+### Windows
+
+| Keys | Action |
+|------|--------|
+| `<leader>wv` | Split vertical |
+| `<leader>ws` | Split horizontal |
+| `<leader>wc` | Close split |
+| `<leader>wo` | Close other splits |
+| `<leader>w` | Save file |
+
+### Claude Code (from Neovim)
+
+| Keys | Action |
+|------|--------|
+| `<leader>cc` | Open Claude in tmux pane (right split) |
+| `<leader>cC` | Open Claude in tmux popup (85%) |
+| `<leader>cR` | Continue last Claude conversation |
+
+### Completion (blink.cmp)
+
+| Keys | Action |
+|------|--------|
+| `Tab` / `Shift+Tab` | Cycle completions |
+| `Enter` | Accept completion |
+| `Ctrl + Space` | Trigger completion menu |
+| `Ctrl + E` | Dismiss completion |
+| `Ctrl + B/F` | Scroll documentation |
+
+### Plugins Summary
+
+| Plugin | Purpose |
+|--------|---------|
+| blink.cmp | LSP completion + snippets |
+| gitsigns | Inline git hunks, blame, staging |
+| oil.nvim | File explorer as editable buffer |
+| vim-tmux-navigator | Seamless nvim/tmux pane navigation |
+| nvim-autopairs | Auto-close brackets and quotes |
+| nvim-surround | Add/change/delete surroundings |
+| Comment.nvim | Toggle comments |
+| indent-blankline | Vertical indent guides |
+| todo-comments | Highlight and find TODOs |
+| Telescope | Fuzzy finder for everything |
+| Treesitter | Syntax highlighting |
+| Trouble | Diagnostics panel |
+| which-key | Keymap discovery |
 
 ---
 
@@ -148,16 +275,18 @@ The prefix key is **Ctrl + S**.
 | `qc` | cd to quickchina |
 | `ts` | tmux sessionizer (fzf project picker) |
 
-### File Listing
+### File Listing (eza)
 
 | Command | Action |
 |---------|--------|
-| `ll` | Detailed list (long format) |
+| `ls` | List with icons, directories first |
+| `ll` | Detailed list with git status |
 | `la` | List all including hidden |
-| `lt` | List sorted by time |
+| `lt` | List sorted by modification time |
+| `ld` | List directories only |
+| `tree` | Tree view (3 levels deep) |
 | `lu` | List sorted by size (disk usage) |
 | `lc` | Count files in current directory |
-| `ld` | List directories only |
 
 ### Git
 
@@ -190,6 +319,15 @@ The prefix key is **Ctrl + S**.
 | `take <dir>` | mkdir + cd in one command |
 | `untar <file>` | Extract a .tar.gz |
 | `mktar <files>` | Create a .tar.gz |
+| `rm <file>` | Move to Trash (recoverable via Finder) |
+| `tldr <cmd>` | Quick practical examples for a command |
+| `extract <archive>` | Universal archive extractor (zip, tar, 7z, rar, etc.) |
+| `mkproject <name>` | Scaffold new project + git init + tmux session |
+| `dotfiles-sync` | Commit and push dotfiles changes |
+| `macos-defaults` | Apply all macOS system defaults |
+| `port <number>` | Check what's running on a port |
+| `weather` | Quick weather in terminal |
+| `y` | yazi file manager (cd into dir on quit) |
 
 ### Clipboard
 
@@ -236,14 +374,43 @@ The prefix key is **Ctrl + S**.
 | `ccfast` | Use Sonnet (faster model) |
 | `ccup` | Update Claude Code |
 
+### Raycast Scripts
+
+| Command | Action |
+|---------|--------|
+| Launch Creative Setup | Open Photoshop + Premiere + OBS |
+| Launch Dev Tools | Open Postman + MongoDB Compass + Docker |
+| Toggle Dark Mode | Switch macOS light/dark + reload sketchybar/borders |
+| Quick Note | Create timestamped note in Obsidian Inbox |
+| Kill Port | Kill process on a given port |
+| IP Info | Show local + public IP |
+| Brew Cleanup | Clean brew cache and autoremove |
+| Git Status All | Scan all projects for uncommitted changes |
+| Focus: Coding | Enable coding Focus mode (DND) |
+| Focus: Off | Disable all Focus modes |
+
 ### Shell Features
 
 - **Vi mode** is enabled (`bindkey -v`) -- use `Esc` to enter normal mode, `i` to insert
 - **fzf** uses `fd` for speed and respects `.gitignore`, `bat` for file preview
 - **Zoxide** replaces `cd` -- learns your habits, `z` jumps anywhere
-- **Starship** prompt is active
+- **Starship** prompt shows git branch and status in-line
 - **zsh-autosuggestions** -- right arrow to accept suggestion
 - **zsh-syntax-highlighting** -- commands highlight as you type
+- **eza** replaces `ls` -- adds icons, git status, and tree view
+- **trash** replaces `rm` -- files go to Trash instead of being deleted
+- **tldr** (`tldr <cmd>`) -- practical command examples, faster than `man`
+- **NVM/az/gcloud lazy-loaded** -- shell starts fast, tools load on first use
+- **Auto .nvmrc** -- NVM auto-switches node version when you cd into a project
+- **Ghostty shell integration** -- Cmd+Up/Down jumps between prompts
+- **Now Playing** -- sketchybar shows current Spotify/Music track in the bar
+- **yazi** -- terminal file manager with Catppuccin theme (`y` to launch, cd on quit)
+- **delta** -- beautiful side-by-side git diffs with syntax highlighting
+- **Maccy** -- clipboard manager (floats over tiling windows)
+- **macOS defaults** -- dock auto-hide, fast key repeat, no animations, Finder tweaks
+- **Git config** -- rebase by default, auto-stash, histogram diff, delta pager, useful aliases
+- **Focus modes** -- Raycast scripts to toggle coding DND on/off
+- **History prefix search** -- type a prefix then Up/Down to cycle matching commands
 
 ---
 
@@ -278,6 +445,15 @@ Service mode (`CapsLock+Shift+;`) --> `Shift+Backspace` closes all windows
 **Quick terminal split:**
 `Ctrl+S, V` for side-by-side or `Ctrl+S, S` for top/bottom
 
+**Scratch popup for quick command:**
+`Ctrl+S, `` ` opens a floating popup shell -- runs a command and closes, no pane clutter
+
+**Start a new project:**
+`mkproject myapp` creates the dir, inits git, and drops you into a tmux session
+
+**Sync your dotfiles:**
+`dotfiles-sync "updated zshrc"` commits and pushes in one command
+
 ---
 
 ## Tips
@@ -293,3 +469,16 @@ Service mode (`CapsLock+Shift+;`) --> `Shift+Backspace` closes all windows
 9. Tapping **CapsLock alone** sends Escape -- useful for Vi mode in Zsh and Vim
 10. tmux sessions **persist across reboots** thanks to resurrect + continuum
 11. **Service mode combos** (`C`, `D`, `M`) launch full app setups with one key
+12. **`rm` is safe** -- files go to Trash, recoverable from Finder
+13. **`Alt+H/J/K/L`** resizes tmux panes without needing the prefix key
+14. **`tree`** shows a 3-level directory tree with icons (via eza)
+15. **`Ctrl+S, `` `** opens a scratch popup terminal for quick throwaway commands
+16. **`mkproject`** scaffolds a new project with git + tmux session in one command
+17. **`dotfiles-sync`** commits and pushes dotfiles changes without leaving the terminal
+18. **`port 3000`** instantly shows what's using a port
+19. **Starship** now shows the git branch in your prompt -- no need for `gb`
+20. **Cmd+Up/Down** in Ghostty jumps between shell prompts (shell integration)
+21. **`y`** opens yazi file manager and cd's into the directory when you quit
+22. **`git undo`** soft-resets the last commit -- keeps changes staged
+23. **`git d`** / **`git ds`** shows beautiful side-by-side diffs via delta
+24. **Maccy** (`Cmd+Shift+V` by default) gives you clipboard history -- search and paste any previous copy

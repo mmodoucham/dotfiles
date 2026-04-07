@@ -4,8 +4,8 @@ export ZSH_COMPDUMP="$HOME/.zcompdump"
 export ZSH_SESSION_DIR="$HOME/.zsh_sessions"
 
 # History
-SAVEHIST=1000
-HISTSIZE=999
+SAVEHIST=50000
+HISTSIZE=50000
 setopt share_history
 setopt hist_expire_dups_first
 setopt hist_ignore_dups
@@ -19,9 +19,6 @@ export SUDO_EDITOR="$EDITOR"
 DISABLE_AUTO_TITLE="true"
 ZSH_DISABLE_SESSIONS="true"
 
-# Reload Kitty
-alias kitty-reload='[[ -n "$KITTY_PID" ]] && sudo kill -SIGUSR1 "$KITTY_PID"'
-
 # --- Homebrew env (Apple Silicon) ---
 if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -34,30 +31,51 @@ if [[ -z "${__COMPINIT_DONE:-}" ]]; then
   __COMPINIT_DONE=1
 fi
 
-# --- Azure CLI completion (Homebrew completion via zsh) ---
-if command -v az >/dev/null 2>&1; then
+# --- Azure CLI completion (lazy-loaded) ---
+az() {
+  unset -f az
   autoload -U +X bashcompinit && bashcompinit
   AZ_COMPLETION="$(brew --prefix)/etc/bash_completion.d/az"
   [[ -r "$AZ_COMPLETION" ]] && source "$AZ_COMPLETION"
-fi
+  az "$@"
+}
 
 # --- Docker CLI completions ---
 if [[ -d "$HOME/.docker/completions" ]]; then
   fpath=($HOME/.docker/completions $fpath)
 fi
 
-# --- NVM ---
+# --- NVM (lazy-loaded for fast shell startup) ---
 export NVM_DIR="$HOME/.nvm"
-[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-[ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+_load_nvm() {
+  unset -f nvm node npm npx
+  [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+  [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+}
+nvm()  { _load_nvm; nvm "$@"; }
+node() { _load_nvm; node "$@"; }
+npm()  { _load_nvm; npm "$@"; }
+npx()  { _load_nvm; npx "$@"; }
 
-# --- Google Cloud SDK ---
-if [ -f "$HOME/Downloads/google-cloud-sdk/path.zsh.inc" ]; then
-  . "$HOME/Downloads/google-cloud-sdk/path.zsh.inc"
-fi
-if [ -f "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc" ]; then
-  . "$HOME/Downloads/google-cloud-sdk/completion.zsh.inc"
-fi
+# Auto-switch node version when entering a directory with .nvmrc
+_nvmrc_hook() {
+  if [ -f ".nvmrc" ]; then
+    _load_nvm
+    nvm use 2>/dev/null
+  fi
+}
+autoload -U add-zsh-hook
+add-zsh-hook chpwd _nvmrc_hook
+
+# --- Google Cloud SDK (lazy-loaded) ---
+gcloud() {
+  unset -f gcloud gsutil bq
+  [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && . "$HOME/google-cloud-sdk/path.zsh.inc"
+  [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && . "$HOME/google-cloud-sdk/completion.zsh.inc"
+  gcloud "$@"
+}
+gsutil() { unset -f gcloud gsutil bq; gcloud --help >/dev/null 2>&1; gsutil "$@"; }
+bq() { unset -f gcloud gsutil bq; gcloud --help >/dev/null 2>&1; bq "$@"; }
 
 # PATH
 export PATH="/opt/homebrew/sbin:$PATH"
@@ -78,11 +96,18 @@ alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
 alias notion="open /Applications/Notion.app"
 alias burp="open /Applications/Burp\ Suite\ Community\ Edition.app"
 alias postman="open /Applications/Postman.app"
-alias fusion="open /Applications/VMware\ Fusion.app"
-alias vnc="open /Applications/VNC\ Viewer.app"
 alias zoom="open /Applications/zoom.us.app"
 alias py="python3"
 alias cu="cursor ."
+alias rider="open ~/Applications/Rider.app"
+alias webstorm="open ~/Applications/WebStorm.app"
+alias datagrip="open ~/Applications/DataGrip.app"
+alias mongosh="open /Applications/MongoDB\ Compass.app"
+alias redis="open /Applications/Redis\ Insight.app"
+alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 2026.app"
+alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
+alias figma="open /Applications/Figma.app"
+alias obsidian="open /Applications/Obsidian.app"
 
 # Claude Code
 alias cc="claude"
@@ -114,18 +139,31 @@ alias fgrep='fgrep --color=auto'
 command -v colordiff >/dev/null 2>&1 && alias diff='colordiff'
 alias path='tr ":" "\n" <<< "$PATH"'
 alias wget='wget -c'
-alias rm='rm -I'
+if command -v trash >/dev/null 2>&1; then
+  alias rm='trash'
+else
+  alias rm='rm -I'
+fi
 alias nvim-kickstart='NVIM_APPNAME="nvim-kickstart" nvim'
 alias lazy='NVIM_APPNAME="nvim-lazy" nvim'
 
-# Information
-alias ll='ls -laG'
-alias la='ls -AG'
-alias ls='ls -GFh'
+# Information (use eza if available, fallback to ls)
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -la --icons --group-directories-first --git'
+  alias la='eza -a --icons --group-directories-first'
+  alias lt='eza -la --icons --sort=modified'
+  alias ld='eza -D --icons'
+  alias tree='eza --tree --icons --level=3'
+else
+  alias ll='ls -laG'
+  alias la='ls -AG'
+  alias ls='ls -GFh'
+  alias lt='ls -ltG'
+  alias ld='ls -d -G -- */(N)'
+fi
 alias lu='du -sh * | sort -h'
-alias lt='ls -ltG'
 alias lc='find . -type f | wc -l'
-alias ld='ls -d -G -- */(N)'
 
 # Folders
 alias 1d='cd ..'
@@ -135,6 +173,8 @@ alias 4d='cd ..;cd ..;cd ..;cd ..'
 alias 5d='cd ..;cd ..;cd ..;cd ..;cd ..'
 untar() { tar -zxvf "$1"; }
 mktar() { tar -czvf "$1.tar.gz" "$@"; }
+extract() { ~/dotfiles-public/scripts/extract.sh "$@"; }
+mkproject() { ~/dotfiles-public/scripts/mkproject.sh "$@"; }
 alias mkdir='mkdir -pv'
 take() { mkdir -p "$1" && cd "$1"; }
 
@@ -157,7 +197,7 @@ alias lg='lazygit'
 
 # Navigation
 alias onedrive="cd $HOME/Library/CloudStorage/OneDrive-Personal"
-alias dotfiles="cd $HOME/dotfiles"
+alias dotfiles="cd $HOME/dotfiles-public"
 alias github="cd $HOME/Library/CloudStorage/OneDrive-Personal/GitHub/"
 
 # Projects
@@ -177,9 +217,32 @@ alias copyfile='pbcopy <'
 # tmux sessionizer (also works outside tmux)
 ts() { ~/.config/tmux/sessionizer.sh; }
 
+# Custom scripts
+alias dotfiles-sync='~/dotfiles-public/scripts/dotfiles-sync.sh'
+alias macos-defaults='~/dotfiles-public/scripts/macos-defaults.sh'
+port() { lsof -i :"$1"; }
+weather() { curl -s "wttr.in/${1:-}?format=3"; }
+
+# Yazi: cd into the directory when you quit
+y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
+
 # Vi mode
 bindkey -v
 export KEYTIMEOUT=1
+
+# Up/Down arrow searches history matching current input
+bindkey '^[[A' history-beginning-search-backward
+bindkey '^[[B' history-beginning-search-forward
+# Also bind for vi mode
+bindkey -a 'k' history-beginning-search-backward
+bindkey -a 'j' history-beginning-search-forward
 
 # Fzf (use fd for speed + respect .gitignore, bat for preview)
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
@@ -194,6 +257,17 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # Starship
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+
+# pnpm completions
+if command -v pnpm >/dev/null 2>&1; then
+  _pnpm_completion() {
+    local IFS=$'\n'
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    local completions=$(pnpm completion zsh 2>/dev/null)
+    COMPREPLY=($(compgen -W "$completions" -- "$cur"))
+  }
+  eval "$(pnpm completion zsh 2>/dev/null)" 2>/dev/null
+fi
 
 # ZSH plugins
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh

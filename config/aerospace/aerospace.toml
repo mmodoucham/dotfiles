@@ -2,8 +2,7 @@
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 after-login-command = []
 
-# TODO: Customize these commands to launch your own status bar or other startup applications.
-# NOTE: 'exec-and-forget' runs a command in the background without waiting for it to finish.
+# Launch sketchybar on startup
 after-startup-command = [
   "exec-and-forget sketchybar"
 ]
@@ -49,39 +48,37 @@ automatically-unhide-macos-hidden-apps = false
 [key-mapping]
 preset = 'qwerty'
 
-# TODO: Customize your gaps and monitor names here.
-# To find your monitor names, run the command: aerospace list-monitors
-# NOTE: The last value in each list (e.g., '5') is the fallback for any monitor not explicitly named.
+# Gaps per monitor (last value is fallback for unnamed monitors)
 
 [gaps]
 inner.horizontal = [
-  { monitor."DELL SE2725H" = 7 },
   { monitor."DELL S2721HS" = 7 },
+  { monitor."DELL SE2725H" = 7 },
   5,
 ]
 inner.vertical = [
-  { monitor."DELL SE2725H" = 5 },
   { monitor."DELL S2721HS" = 5 },
+  { monitor."DELL SE2725H" = 5 },
   5,
 ]
 outer.left = [
-  { monitor."DELL SE2725H" = 5 },
   { monitor."DELL S2721HS" = 5 },
+  { monitor."DELL SE2725H" = 5 },
   5,
 ]
 outer.bottom = [
-  { monitor."DELL SE2725H" = 5 },
   { monitor."DELL S2721HS" = 5 },
+  { monitor."DELL SE2725H" = 5 },
   5,
 ]
 outer.top = [
-  { monitor."DELL SE2725H" = 40 },
   { monitor."DELL S2721HS" = 40 },
+  { monitor."DELL SE2725H" = 40 },
   5,
 ]
 outer.right = [
-  { monitor."DELL SE2725H" = 5 },
   { monitor."DELL S2721HS" = 5 },
+  { monitor."DELL SE2725H" = 5 },
   5,
 ]
 
@@ -163,21 +160,24 @@ cmd-ctrl-alt-m = 'focus-monitor --wrap-around next'
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 cmd-ctrl-alt-shift-semicolon = 'mode service'
 
-# TODO: Change or Delete 'LEN T2424zA' to your primary or secondary monitor name if you want to pin workspaces.
-# Run 'aerospace list-monitors' to find the name.
-# NOTE: This forces workspaces A, B, C, and D to always appear on a specific monitor.
+# Pin workspaces to specific monitors (run 'aerospace list-monitors' to find names)
 
 # See: https://nikitabobko.github.io/AeroSpace/guide#assign-to-workspaces-to-monitors
 [workspace-to-monitor-force-assignment]
-1 = 'DELL SE2725H'
-2 = 'DELL SE2725H'
-3 = 'DELL SE2725H'
-4 = 'DELL SE2725H'
-A = 'DELL S2721HS'
-B = 'DELL S2721HS'
-C = 'DELL S2721HS'
-D = 'DELL S2721HS'
-R = 'DELL S2721HS'
+1 = 'DELL S2721HS'
+2 = 'DELL S2721HS'
+3 = 'DELL S2721HS'
+4 = 'DELL S2721HS'
+5 = 'DELL S2721HS'
+6 = 'DELL S2721HS'
+7 = 'DELL S2721HS'
+8 = 'DELL S2721HS'
+9 = 'DELL S2721HS'
+A = 'DELL SE2725H'
+B = 'DELL SE2725H'
+C = 'DELL SE2725H'
+D = 'DELL SE2725H'
+R = 'DELL SE2725H'
 
 # 'service' binding mode declaration.
 # NOTE: This mode is activated by pressing 'CapsLock+Shift+;'. It contains less common commands.
@@ -223,6 +223,22 @@ m = [
   'exec-and-forget open -a Discord',
   'exec-and-forget open -a WhatsApp',
   'exec-and-forget open -a "Microsoft Teams"',
+  'exec-and-forget open -a "Slack"',
+  'mode main',
+]
+
+# 'e' = editing/creative setup: open Photoshop, Premiere, OBS
+e = [
+  'exec-and-forget open -a "Adobe Photoshop 2026"',
+  'exec-and-forget open -a "Adobe Premiere Pro 2026"',
+  'exec-and-forget open -a OBS',
+  'mode main',
+]
+# 't' = dev tools setup: open Postman, MongoDB Compass, Docker
+t = [
+  'exec-and-forget open -a Postman',
+  'exec-and-forget open -a "MongoDB Compass"',
+  'exec-and-forget open -a Docker',
   'mode main',
 ]
 
@@ -235,34 +251,46 @@ shift-down = ['volume set 0', 'mode main']
 # Use 'aerospace list-apps' to find the 'app-id' and 'app-name' for your own applications.
 # Format of 'aerospace list-apps': Process ID | App ID | App Name
 
-# TODO: Add your own utility apps here that you always want to float.
-# Floating apps
+# Floating apps (always float these)
 [[on-window-detected]]
-if.app-name-regex-substring = 'SFSymbols|Finder|Microsoft AutoUpdate|Activity Monitor|ImageOptim|AppCleaner|Raycast'
+if.app-name-regex-substring = 'SFSymbols|Finder|Microsoft AutoUpdate|Activity Monitor|ImageOptim|AppCleaner|Raycast|DevToys|PortKiller|Stats|AltTab|TopNotch|Amphetamine|Maccy|AnyDesk|3uTools|Logi|Arduino|Calculator|System Settings'
 run = ['layout floating']
 
 [[on-window-detected]]
 if.app-id = "com.mitchellh.ghostty"
 run = ["layout tiling", "move-node-to-workspace 2"]
 
-# Monitor 1 (DELL SE2725H - horizontal, primary)
+# Monitor 1 (DELL S2721HS - primary)
 
 # Workspace 1 - Browser
 [[on-window-detected]]
-if.app-name-regex-substring = 'Arc'
+if.app-name-regex-substring = 'Arc|Google Chrome|Firefox|Safari|Zen'
 run = ['move-node-to-workspace 1']
 
 # Workspace 3 - Code
 [[on-window-detected]]
-if.app-name-regex-substring = 'Code|Zed|Rider'
+if.app-name-regex-substring = 'Zed|Rider|WebStorm|DataGrip|Cursor|GitHub Desktop|Gitify'
 run = ['move-node-to-workspace 3']
 
-# Workspace 4 - Editing
+[[on-window-detected]]
+if.app-name-regex-substring = 'Visual Studio Code'
+run = ['move-node-to-workspace 3']
+
+# Workspace 4 - Creative
 [[on-window-detected]]
 if.app-id = 'com.obsproject.obs-studio'
 run = ['move-node-to-workspace 4']
 
-# Monitor 2 (DELL S2721HS - vertical, right)
+[[on-window-detected]]
+if.app-name-regex-substring = 'Photoshop|Premiere|Media Encoder|GIMP|Loom'
+run = ['move-node-to-workspace 4']
+
+# Workspace 5 - Dev Tools
+[[on-window-detected]]
+if.app-name-regex-substring = 'Postman|MongoDB Compass|Redis Insight|Docker|OrbStack'
+run = ['move-node-to-workspace 5']
+
+# Monitor 2 (DELL SE2725H - secondary)
 
 # Workspace A - Media
 [[on-window-detected]]
@@ -271,12 +299,12 @@ run = ['move-node-to-workspace A']
 
 # Workspace B - Docs
 [[on-window-detected]]
-if.app-name-regex-substring = 'Obsidian|Notion|Notes'
+if.app-name-regex-substring = 'Obsidian|Notion|Notes|Microsoft Excel|Microsoft Word|Microsoft PowerPoint|MarkText'
 run = ['move-node-to-workspace B']
 
 # Workspace C - Comms
 [[on-window-detected]]
-if.app-name-regex-substring = 'Discord|WhatsApp|Telegram|Zoom|Microsoft Teams'
+if.app-name-regex-substring = 'Discord|WhatsApp|Telegram|Zoom|Microsoft Teams|Slack|Microsoft Outlook|monday.com|Loom'
 run = ['move-node-to-workspace C']
 
 # Workspace D - Misc

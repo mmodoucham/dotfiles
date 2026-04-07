@@ -1,0 +1,17 @@
+[manager]
+prepend_keymap = [
+  # Navigation (vim-style)
+  { on = ["g", "h"], run = "cd ~", desc = "Go home" },
+  { on = ["g", "d"], run = "cd ~/dotfiles-public", desc = "Go to dotfiles" },
+  { on = ["g", "p"], run = "cd ~/Documents/projects", desc = "Go to projects" },
+  { on = ["g", "r"], run = "cd ~/Documents/Roasberry", desc = "Go to Roasberry" },
+  { on = ["g", "D"], run = "cd ~/Downloads", desc = "Go to Downloads" },
+  { on = ["g", "c"], run = "cd ~/.config", desc = "Go to .config" },
+
+  # Open in editor
+  { on = ["e"], run = "open --interactive", desc = "Open interactively" },
+
+  # Quit
+  { on = ["q"], run = "quit", desc = "Quit" },
+  { on = ["<Esc>"], run = "escape", desc = "Cancel" },
+]

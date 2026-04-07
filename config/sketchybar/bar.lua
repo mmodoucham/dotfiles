@@ -6,8 +6,8 @@ local sbar = require("sketchybar")
 sbar.bar({
 	color = colors.bg3,
 	height = settings.height,
-	padding_right = 6,
-	padding_left = 3,
+	padding_right = 10,
+	padding_left = 6,
 	sticky = "on",
 	topmost = "window",
 	y_offset = 0,

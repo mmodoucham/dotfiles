@@ -4,18 +4,22 @@ return {
 	priority = 1000,
 	config = function()
 		require("catppuccin").setup({
-			flavour = "auto",
-			background = {
-				light = "latte",
-				dark = "macchiato",
-			},
+			flavour = "macchiato",
 			transparent_background = false,
-      float = {
-        transparent = false,
-        solid = false,
-      },
-			auto_integrations = true,
-	})
+			no_italic = false,
+			no_bold = false,
+			integrations = {
+				gitsigns = true,
+				indent_blankline = { enabled = true },
+				mason = true,
+				telescope = { enabled = true },
+				which_key = true,
+				native_lsp = {
+					enabled = true,
+				},
+			},
+			compile_path = vim.fn.stdpath("cache") .. "/catppuccin",
+		})
 	vim.cmd.colorscheme "catppuccin"
 end,
 }

@@ -9,6 +9,7 @@ font-family = "FiraCode Nerd Font"
 font-size = 16
 
 macos-titlebar-style = hidden
+shell-integration = zsh
 
 window-padding-balance = true
 window-padding-x = 4

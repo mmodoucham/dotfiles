@@ -1,5 +1,7 @@
 require("items.apple")
 require("items.menus")
+require("items.front_app")
 require("items.spaces")
+require("items.media")
 require("items.calendar")
 require("items.widgets")
