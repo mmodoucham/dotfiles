@@ -249,7 +249,19 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {}'"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-export FZF_ALT_C_OPTS="--preview 'ls -la {}'"
+export FZF_ALT_C_OPTS="--preview 'eza -la --icons --color=always {}'"
+
+# Catppuccin Macchiato colors for fzf
+export FZF_DEFAULT_OPTS=" \
+  --color=bg+:#363a4f,bg:#24273a,spinner:#f4dbd6,hl:#ed8796 \
+  --color=fg:#cad3f5,header:#ed8796,info:#c6a0f6,pointer:#f4dbd6 \
+  --color=marker:#f4dbd6,fg+:#cad3f5,prompt:#c6a0f6,hl+:#ed8796 \
+  --color=border:#6e738d \
+  --border=rounded \
+  --prompt='  ' \
+  --pointer='▎' \
+  --marker='✓ '"
+
 command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 # Zoxide (smarter cd)
@@ -272,3 +284,8 @@ fi
 # ZSH plugins
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# Terminal greeting (only on first shell, not tmux panes)
+if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
+  fastfetch
+fi

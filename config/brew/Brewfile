@@ -57,7 +57,7 @@ brew "zoxide"                  # Smarter cd that learns your habits
 # brew "gemini-cli"              # Command-line tool for Gemini protocol
 # brew "iproute2mac"             # Shows IP and network info (like Linux `ip`)
 brew "jq"                      # Command-line JSON processor
-brew "neofetch"                # Displays system information in the terminal
+brew "fastfetch"               # Fast system information display (neofetch replacement)
 brew "tlrc"                      # Command-line tool for searching `tldr` pages
 brew "eza"                       # Modern replacement for ls with icons and git integration
 brew "trash-cli"                 # Move files to trash instead of permanent deletion

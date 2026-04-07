@@ -7,10 +7,25 @@ cursor-style-blink = true
 
 font-family = "FiraCode Nerd Font"
 font-size = 16
+font-feature = calt
+font-feature = liga
+font-feature = ss01
+font-feature = ss02
+font-feature = ss03
+font-feature = ss04
 
 macos-titlebar-style = hidden
 shell-integration = zsh
+shell-integration-features = cursor,sudo,title
 
 window-padding-balance = true
-window-padding-x = 4
-window-padding-y = 4
+window-padding-x = 8
+window-padding-y = 6
+window-save-state = always
+window-colorspace = display-p3
+
+confirm-close-surface = false
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+
+scrollback-limit = 10000

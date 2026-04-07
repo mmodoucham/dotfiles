@@ -13,11 +13,70 @@ error_symbol = "[[󰄛](red) ❯](peach)"
 vimcmd_symbol = "[󰄛 ❮](subtext1)" # For use with zsh-vi-mode
 
 [git_branch]
+symbol = " "
 style = "bold mauve"
+truncation_length = 30
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+style = "bold mauve"
+conflicted = " "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
+untracked = "?${count} "
+stashed = "📦 "
+modified = "!${count} "
+staged = "+${count} "
+renamed = "» "
+deleted = "✘${count} "
 
 [directory]
 truncation_length = 4
+truncation_symbol = ".../"
 style = "bold lavender"
+read_only = " 󰌾"
+
+[cmd_duration]
+min_time = 2_000
+format = '\[[⏱ $duration]($style)\]'
+style = "bold yellow"
+show_milliseconds = false
+
+[docker_context]
+format = '\[[$symbol$context]($style)\]'
+symbol = " "
+style = "blue"
+detect_files = ["docker-compose.yml", "docker-compose.yaml", "Dockerfile"]
+
+[nodejs]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+style = "green"
+
+[python]
+format = '\[[${symbol}${pyenv_prefix}(${version})(\($virtualenv\))]($style)\]'
+symbol = " "
+style = "yellow"
+
+[rust]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+style = "red"
+
+[golang]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+style = "teal"
+
+[lua]
+format = '\[[$symbol($version)]($style)\]'
+symbol = " "
+style = "blue"
+
+[package]
+format = '\[[$symbol$version]($style)\]'
+symbol = "📦 "
 
 # Palette definitions
 [palettes.catppuccin_latte]
