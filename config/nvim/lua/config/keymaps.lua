@@ -72,3 +72,31 @@ map("n", "<leader>cR", function()
   local cwd = vim.fn.getcwd()
   vim.fn.system("tmux split-window -h -l 80 -c " .. vim.fn.shellescape(cwd) .. " 'claude --continue'")
 end, { desc = "Continue Claude conversation" })
+
+-- Select all
+map("n", "<leader>a", "ggVG", { desc = "Select all" })
+
+-- Delete without yanking
+map({ "n", "v" }, "<leader>d", [["_d]], { desc = "Delete without yanking" })
+
+-- Quick quit
+map("n", "<leader>q", "<cmd>q<cr>", { desc = "Quit" })
+map("n", "<leader>Q", "<cmd>qa!<cr>", { desc = "Quit all (force)" })
+
+-- Resize splits with arrows
+map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Resize split up" })
+map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Resize split down" })
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Resize split left" })
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Resize split right" })
+
+-- Terminal mode escape
+map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+
+-- Replace word under cursor
+map("n", "<leader>rw", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
+
+-- Open lazy plugin manager
+map("n", "<leader>L", "<cmd>Lazy<cr>", { desc = "Lazy plugin manager" })
+
+-- Open mason
+map("n", "<leader>M", "<cmd>Mason<cr>", { desc = "Mason LSP manager" })

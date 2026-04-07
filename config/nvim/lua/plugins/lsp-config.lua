@@ -17,7 +17,7 @@ return {
   config = function()
     local servers = {
       "lua_ls",
-      "tsserver", -- JavaScript & TypeScript
+      "ts_ls", -- JavaScript & TypeScript
       "gopls", -- Go
       "html", -- HTML
       "cssls", -- CSS

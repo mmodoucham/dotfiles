@@ -143,8 +143,15 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `Shift + H` | Previous buffer |
 | `Shift + L` | Next buffer |
 | `<leader>bd` | Delete buffer |
-| `-` or `<leader>e` | Open file explorer (oil.nvim) |
-| `<C-d>` / `<C-u>` | Scroll down/up (centered) |
+| `-` | Open parent directory (oil.nvim inline) |
+| `<leader>e` | File explorer (oil.nvim float) |
+| `<leader>E` | File explorer (oil.nvim full) |
+| `<C-d>` / `<C-u>` | Scroll down/up (smooth, centered) |
+| `Ctrl + Arrow keys` | Resize splits |
+| `<leader>a` | Select all |
+| `<leader>q` | Quit |
+| `<leader>L` | Open Lazy plugin manager |
+| `<leader>M` | Open Mason LSP manager |
 
 ### File Finding (Telescope)
 
@@ -201,6 +208,9 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `Alt + J/K` | Move line(s) up/down |
 | `<` / `>` (visual) | Indent and stay in visual mode |
 | `<leader>p` (visual) | Paste without yanking |
+| `<leader>d` | Delete without yanking |
+| `<leader>rw` | Replace word under cursor (project-wide) |
+| `]t` / `[t` | Next/prev TODO comment |
 
 ### Windows
 
@@ -211,6 +221,21 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `<leader>wc` | Close split |
 | `<leader>wo` | Close other splits |
 | `<leader>w` | Save file |
+| `Esc Esc` (terminal) | Exit terminal mode |
+
+### File Explorer (oil.nvim)
+
+| Keys | Action |
+|------|--------|
+| `-` | Open parent directory |
+| `<CR>` | Open file/directory |
+| `Ctrl + V` | Open in vertical split |
+| `Ctrl + S` | Open in horizontal split |
+| `Ctrl + P` | Preview file |
+| `g.` | Toggle hidden files |
+| `g\` | Toggle trash view |
+| `gs` | Change sort |
+| `q` or `Esc` | Close explorer |
 
 ### Claude Code (from Neovim)
 
@@ -243,10 +268,25 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | Comment.nvim | Toggle comments |
 | indent-blankline | Vertical indent guides |
 | todo-comments | Highlight and find TODOs |
+| neoscroll | Smooth animated scrolling |
+| dressing.nvim | Better UI for prompts and selects |
+| nvim-colorizer | Inline hex color preview |
+| nvim-bqf | Enhanced quickfix list |
+| vim-illuminate | Highlight word under cursor |
 | Telescope | Fuzzy finder for everything |
 | Treesitter | Syntax highlighting |
 | Trouble | Diagnostics panel |
 | which-key | Keymap discovery |
+
+### Automatic Behaviors
+
+- Trailing whitespace stripped on save
+- Cursor position restored when reopening files
+- Splits auto-resize when terminal resizes
+- Help/quickfix/lspinfo close with `q`
+- Terminal buffers have no line numbers
+- Parent directories auto-created on save
+- Hex colors shown inline in CSS/JS/HTML/Lua
 
 ---
 

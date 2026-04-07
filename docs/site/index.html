@@ -918,9 +918,13 @@
         <div class="shortcut-keys"><span class="key">Shift+H</span><span class="key-sep">/</span><span class="key">Shift+L</span></div>
         <span class="shortcut-desc">Prev / next buffer</span>
       </div>
-      <div class="shortcut-row" data-keys="- leader e" data-search="nvim oil file explorer browse directory parent">
-        <div class="shortcut-keys"><span class="key">-</span> <span class="key-sep">or</span> <span class="key">Space+E</span></div>
-        <span class="shortcut-desc">File explorer (oil.nvim)</span>
+      <div class="shortcut-row" data-keys="-" data-search="nvim oil file explorer parent directory inline">
+        <div class="shortcut-keys"><span class="key">-</span></div>
+        <span class="shortcut-desc">File explorer (inline)</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader e" data-search="nvim oil file explorer float popup">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">E</span></div>
+        <span class="shortcut-desc">File explorer (float)</span>
       </div>
       <div class="shortcut-row" data-keys="leader bd" data-search="nvim buffer delete close">
         <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">B</span><span class="key">D</span></div>
@@ -933,6 +937,26 @@
       <div class="shortcut-row" data-keys="leader w" data-search="nvim save write file">
         <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">W</span></div>
         <span class="shortcut-desc">Save file</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader q" data-search="nvim quit exit close">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">Q</span></div>
+        <span class="shortcut-desc">Quit</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader a" data-search="nvim select all ggVG">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">A</span></div>
+        <span class="shortcut-desc">Select all</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl arrows" data-search="nvim resize split arrow up down left right">
+        <div class="shortcut-keys"><span class="key">Ctrl</span><span class="key-sep">+</span><span class="key">Arrows</span></div>
+        <span class="shortcut-desc">Resize splits</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader L" data-search="nvim lazy plugin manager dashboard">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">Shift+L</span></div>
+        <span class="shortcut-desc">Lazy plugin manager</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader M" data-search="nvim mason lsp manager install">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">Shift+M</span></div>
+        <span class="shortcut-desc">Mason LSP manager</span>
       </div>
     </div>
   </section>
@@ -1066,6 +1090,18 @@
       <div class="shortcut-row" data-keys="] t [ t" data-search="nvim todo next prev navigate fixme hack">
         <div class="shortcut-keys"><span class="key">]T</span><span class="key-sep">/</span><span class="key">[T</span></div>
         <span class="shortcut-desc">Next / prev TODO</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader d" data-search="nvim delete without yank black hole register">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">D</span></div>
+        <span class="shortcut-desc">Delete without yanking</span>
+      </div>
+      <div class="shortcut-row" data-keys="leader rw" data-search="nvim replace word cursor search substitute">
+        <div class="shortcut-keys"><span class="key">Space</span><span class="key-sep">+</span><span class="key">R</span><span class="key">W</span></div>
+        <span class="shortcut-desc">Replace word under cursor</span>
+      </div>
+      <div class="shortcut-row" data-keys="ctrl-v ctrl-s ctrl-p" data-search="nvim oil split preview file explorer">
+        <div class="shortcut-keys"><span class="key">Ctrl+V/S/P</span> <span class="key-sep">(in oil)</span></div>
+        <span class="shortcut-desc">Vsplit / Hsplit / Preview</span>
       </div>
       <div class="shortcut-row" data-keys="tab shift-tab" data-search="nvim completion blink cmp cycle accept">
         <div class="shortcut-keys"><span class="key">Tab</span><span class="key-sep">/</span><span class="key">S-Tab</span></div>
@@ -1759,6 +1795,21 @@
     </div>
 
     <div class="tip-card">
+      <div class="tip-title">Oil.nvim File Explorer</div>
+      <div class="tip-body"><code>Space+E</code> opens a floating file browser. Edit the buffer to rename/delete/create files, then <code>:w</code> to apply. <code>Ctrl+V</code> opens in a vsplit, <code>Ctrl+P</code> previews. Files delete to Trash, not permanently.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Neovim Auto-Behaviors</div>
+      <div class="tip-body">Trailing whitespace is stripped on save. Cursor position is restored when reopening files. Help/quickfix windows close with <code>q</code>. Parent directories are auto-created. Hex colors show inline in CSS/JS/Lua.</div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-title">Word Highlighting</div>
+      <div class="tip-body">vim-illuminate highlights every occurrence of the word under your cursor. Combined with <code>Space+RW</code> (replace word), you can quickly see and rename variables across a file.</div>
+    </div>
+
+    <div class="tip-card">
       <div class="tip-title">Beautiful Git Diffs</div>
       <div class="tip-body"><code>git d</code> and <code>git ds</code> show side-by-side syntax-highlighted diffs via delta. <code>git undo</code> soft-resets the last commit. <code>git l</code> shows a compact graph log. All managed in <code>~/.config/git/config</code>.</div>
     </div>
@@ -1974,6 +2025,12 @@
     { q: 'Rename symbol (Neovim LSP)', a: ['space cr', 'leader cr', '<leader>cr'], cat: 'nvim', hint: 'Space + ?' },
     { q: 'Live grep in Neovim', a: ['space fg', 'leader fg', '<leader>fg'], cat: 'nvim', hint: 'Space + ?' },
     { q: 'Blame line in Neovim', a: ['space gb', 'leader gb', '<leader>gb'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Open floating file explorer', a: ['space e', 'leader e', '<leader>e'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Replace word under cursor in Neovim', a: ['space rw', 'leader rw', '<leader>rw'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Select all text in Neovim', a: ['space a', 'leader a', '<leader>a'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Open Lazy plugin manager', a: ['space L', 'leader L', '<leader>L'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Delete without yanking in Neovim', a: ['space d', 'leader d', '<leader>d'], cat: 'nvim', hint: 'Space + ?' },
+    { q: 'Find recent files in Neovim', a: ['space fr', 'leader fr', '<leader>fr'], cat: 'nvim', hint: 'Space + ?' },
   ];
 
   let quizPool = [];
