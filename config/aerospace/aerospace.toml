@@ -91,10 +91,12 @@ outer.right = [
 [mode.main.binding]
 cmd-ctrl-alt-a = 'workspace A'
 cmd-ctrl-alt-b = 'workspace B'
+cmd-ctrl-alt-m = 'workspace M'
 cmd-ctrl-alt-c = 'workspace C'
 cmd-ctrl-alt-d = 'workspace D'
 cmd-ctrl-alt-shift-a = ['move-node-to-workspace A', 'workspace A']
 cmd-ctrl-alt-shift-b = ['move-node-to-workspace B', 'workspace B']
+cmd-ctrl-alt-shift-m = ['move-node-to-workspace M', 'workspace M']
 cmd-ctrl-alt-shift-c = ['move-node-to-workspace C', 'workspace C']
 cmd-ctrl-alt-shift-d = ['move-node-to-workspace D', 'workspace D']
 cmd-ctrl-alt-r = 'workspace R'
@@ -155,7 +157,7 @@ cmd-ctrl-alt-tab = 'workspace-back-and-forth'
 cmd-ctrl-alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
 # Focus next monitor
-cmd-ctrl-alt-m = 'focus-monitor --wrap-around next'
+cmd-ctrl-alt-n = 'focus-monitor --wrap-around next'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 cmd-ctrl-alt-shift-semicolon = 'mode service'
@@ -174,9 +176,9 @@ cmd-ctrl-alt-shift-semicolon = 'mode service'
 8 = 'DELL S2721HS'
 9 = 'DELL S2721HS'
 A = 'DELL SE2725H'
-B = 'DELL SE2725H'
 C = 'DELL SE2725H'
 D = 'DELL SE2725H'
+M = 'DELL SE2725H'
 R = 'DELL SE2725H'
 
 # 'service' binding mode declaration.
@@ -218,7 +220,7 @@ d = [
   'exec-and-forget open -a Notion',
   'mode main',
 ]
-# 'm' = comms setup: open Discord, WhatsApp, Teams
+# 'm' = media/comms setup: open Discord, WhatsApp, Teams
 m = [
   'exec-and-forget open -a Discord',
   'exec-and-forget open -a WhatsApp',
@@ -292,25 +294,25 @@ run = ['move-node-to-workspace 5']
 
 # Monitor 2 (DELL SE2725H - secondary)
 
-# Workspace A - Media
+# Workspace A - Misc
 [[on-window-detected]]
-if.app-name-regex-substring = 'Spotify|VLC'
+if.app-name-regex-substring = 'Figma'
 run = ['move-node-to-workspace A']
-
-# Workspace B - Docs
-[[on-window-detected]]
-if.app-name-regex-substring = 'Obsidian|Notion|Notes|Microsoft Excel|Microsoft Word|Microsoft PowerPoint|MarkText'
-run = ['move-node-to-workspace B']
 
 # Workspace C - Comms
 [[on-window-detected]]
 if.app-name-regex-substring = 'Discord|WhatsApp|Telegram|Zoom|Microsoft Teams|Slack|Microsoft Outlook|monday.com|Loom'
 run = ['move-node-to-workspace C']
 
-# Workspace D - Misc
+# Workspace D - Docs
 [[on-window-detected]]
-if.app-name-regex-substring = 'Figma'
+if.app-name-regex-substring = 'Obsidian|Notion|Notes|Microsoft Excel|Microsoft Word|Microsoft PowerPoint|MarkText'
 run = ['move-node-to-workspace D']
+
+# Workspace M - Media
+[[on-window-detected]]
+if.app-name-regex-substring = 'Spotify|VLC'
+run = ['move-node-to-workspace M']
 
 # Workspace R - Roam
 [[on-window-detected]]

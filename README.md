@@ -161,7 +161,7 @@ brew install zoxide bat
 | Monitor | Workspaces |
 |---------|------------|
 | DELL S2721HS (primary) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
-| DELL SE2725H (secondary) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
+| DELL SE2725H (secondary) | A (Misc), C (Comms), D (Docs), M (Media), R (Roam) |
 
 ### Key Shortcuts
 

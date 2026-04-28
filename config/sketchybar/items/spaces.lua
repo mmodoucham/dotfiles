@@ -12,10 +12,10 @@ local workspace_names = {
 	["7"] = "7",
 	["8"] = "8",
 	["9"] = "9",
-	["A"] = "Media",
-	["B"] = "Docs",
+	["A"] = "Misc",
 	["C"] = "Comms",
-	["D"] = "Misc",
+	["D"] = "Docs",
+	["M"] = "Media",
 	["R"] = "Roam",
 }
 
