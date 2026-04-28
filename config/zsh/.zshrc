@@ -108,6 +108,7 @@ alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 202
 alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
 alias figma="open /Applications/Figma.app"
 alias obsidian="open /Applications/Obsidian.app"
+alias z="zed ."
 
 # Claude Code
 alias cc="claude"
