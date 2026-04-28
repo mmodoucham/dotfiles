@@ -23,3 +23,6 @@ config/tmux/plugins/
 
 # Remove Apple Default files
 .DS_Store
+
+# Karabiner auto-backups
+config/karabiner/automatic_backups/
