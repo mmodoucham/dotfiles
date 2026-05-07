@@ -10,7 +10,7 @@ sbar.exec(
 	"killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_update 2.0"
 )
 
-local popup_width = 250
+local popup_width = settings.popup.width
 
 -- Single combined wifi item: icon + label showing both speeds
 local wifi = sbar.add("item", "widgets.wifi", {

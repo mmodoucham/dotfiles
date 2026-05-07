@@ -4,43 +4,16 @@ local fonts = require("fonts")
 
 local M = {}
 
-M.colors = {
-	default = 0x80ffffff,
-	black = 0xff181819,
-	white = 0xffffffff,
-	red = 0xfffc5d7c,
-	red_bright = 0xe0f38ba8,
-	green = 0xff9ed072,
-	blue = 0xff76cce0,
-	blue_bright = 0xe089b4fa,
-	yellow = 0xffe7c664,
-	orange = 0xfff39660,
-	magenta = 0xffb39df3,
-	grey = 0xff7f8490,
-	transparent = 0x00000000,
+local function with_alpha(color, alpha)
+	if alpha > 1.0 or alpha < 0.0 then
+		return color
+	end
+	return (color & 0x00ffffff) | (math.floor(alpha * 255.0) * 0x1000000)
+end
 
-	bar = {
-		bg = 0x80000000,
-		border = 0xff2c2e34,
-	},
-
-	popup = {
-		bg = 0xFF1d1b2d,
-		border = 0xff7f8490,
-	},
-
-	bg1 = 0xFF1d1b2d,
-	bg2 = 0xe0313436,
-	bg3 = 0x80000000,
-	bg4 = 0x33000000,
-
-	accent = 0xFFb482c2,
-	accent_bright = 0x00efc2fc,
-	accent_tbright = 0x33efc2fc,
-
-	spotify_green = 0xe040a02b,
-
-	-- Catppuccin Mocha Theme
+-- Catppuccin palettes (full base palette only; semantic aliases are derived
+-- in build_active so themes stay in lockstep).
+local catppuccin = {
 	mocha = {
 		rosewater = 0xfff5e0dc,
 		flamingo = 0xfff2cdcd,
@@ -57,12 +30,18 @@ M.colors = {
 		blue = 0xff89b4fa,
 		lavender = 0xffb4befe,
 		text = 0xffcdd6f4,
+		subtext1 = 0xffbac2de,
+		subtext0 = 0xffa6adc8,
+		overlay2 = 0xff9399b2,
+		overlay1 = 0xff7f849c,
+		overlay0 = 0xff6c7086,
+		surface2 = 0xff585b70,
+		surface1 = 0xff45475a,
+		surface0 = 0xff313244,
 		base = 0xff1e1e2e,
 		mantle = 0xff181825,
 		crust = 0xff11111b,
 	},
-
-	-- Catppuccin Macchiato Theme
 	macchiato = {
 		rosewater = 0xfff4dbd6,
 		flamingo = 0xfff0c6c6,
@@ -91,8 +70,6 @@ M.colors = {
 		mantle = 0xff1e2030,
 		crust = 0xff181926,
 	},
-
-	-- Catppuccin Latte Theme
 	latte = {
 		rosewater = 0xffdc8a78,
 		flamingo = 0xffdd7878,
@@ -109,36 +86,88 @@ M.colors = {
 		blue = 0xff1e66f5,
 		lavender = 0xff7287fd,
 		text = 0xff4c4f69,
+		subtext1 = 0xff5c5f77,
+		subtext0 = 0xff6c6f85,
+		overlay2 = 0xff7c7f93,
+		overlay1 = 0xff8c8fa1,
+		overlay0 = 0xff9ca0b0,
+		surface2 = 0xffacb0be,
+		surface1 = 0xffbcc0cc,
+		surface0 = 0xffccd0da,
 		base = 0xffeff1f5,
 		mantle = 0xffe6e9ef,
 		crust = 0xffdce0e8,
 	},
-
-	-- Utility Function
-
-	with_alpha = function(color, alpha)
-		if alpha > 1.0 or alpha < 0.0 then
-			return color
-		end
-		return (color & 0x00ffffff) | (math.floor(alpha * 255.0) * 0x1000000)
-	end,
 }
 
+-- Build the flat "active palette" used by every widget.
+-- Keep the full Catppuccin palette + add semantic aliases (white/red/green/...)
+-- and background tiers (bg1..bg4) so theme switches propagate everywhere.
+local function build_active(name)
+	local t = catppuccin[name]
+	local active = {}
+	for k, v in pairs(t) do
+		active[k] = v
+	end
+
+	-- Semantic aliases (theme-driven)
+	active.white = t.text
+	active.black = t.crust
+	active.grey = t.overlay1
+	active.orange = t.peach
+	active.magenta = t.mauve
+
+	-- Backgrounds derived from theme
+	active.bg1 = t.base
+	active.bg2 = t.surface0
+	active.bg3 = with_alpha(t.crust, 0.5)
+	active.bg4 = with_alpha(t.crust, 0.2)
+	active.bar_bg = with_alpha(t.crust, 0.5)
+	active.bar_border = t.surface0
+	active.popup_bg = t.mantle
+	active.popup_border = t.overlay1
+
+	-- Theme-invariant constants (kept stable across themes intentionally)
+	active.transparent = 0x00000000
+	active.default = 0x80ffffff
+	active.spotify_green = 0xe040a02b
+	active.accent = t.mauve
+	active.accent_bright = 0x00efc2fc -- intentionally translucent (workspace bg)
+	active.accent_tbright = 0x33efc2fc
+
+	return active
+end
+
+-- M.colors.<key> resolves to the active palette via metatable so existing
+-- callers like `colors.green` follow theme switches automatically.
+M.colors = setmetatable({
+	with_alpha = with_alpha,
+	themes = catppuccin,
+}, {
+	__index = function(self, k)
+		return rawget(self, "active") and self.active[k] or nil
+	end,
+})
+
+function M.set_theme(name)
+	assert(catppuccin[name], "unknown theme: " .. tostring(name))
+	M.colors.active = build_active(name)
+end
+
 -- Set the active theme
-M.colors.active = M.colors.macchiato
+M.set_theme("macchiato")
 
 -- Holds specific styles for different components, like workspaces.
 -- These are applied manually in their respective files.
 M.styles = {
-	-- Styles for the workspace items created in items/spaces.lua
 	workspace = {
 		background = {
 			color = M.colors.accent_bright,
 			drawing = true,
 		},
 		icon = {
-			color = M.colors.active.white,
-			highlight_color = M.colors.active.text,
+			color = M.colors.white,
+			highlight_color = M.colors.text,
 			font = {
 				family = fonts.font.text,
 				style = fonts.font.style_map["Bold"],
@@ -148,8 +177,8 @@ M.styles = {
 			padding_right = 2,
 		},
 		label = {
-			color = M.colors.active.mauve,
-			highlight_color = M.colors.active.peach,
+			color = M.colors.mauve,
+			highlight_color = M.colors.peach,
 			font = "sketchybar-app-font:Regular:16.0",
 			padding_left = 2,
 			padding_right = 12,
@@ -158,14 +187,11 @@ M.styles = {
 	},
 }
 
--- Sets the global default properties for all items in sketchybar.
--- Individual items can override these.
 sbar.default({
-	-- Default background properties for the main bar
 	background = {
-		border_color = M.colors.macchiato.surface0,
+		border_color = M.colors.bar_border,
 		border_width = 3,
-		color = M.colors.bg4, -- controls colors for icons
+		color = M.colors.bg4,
 		corner_radius = 0,
 		height = 32,
 		image = {
@@ -174,19 +200,17 @@ sbar.default({
 			border_width = 1,
 		},
 	},
-	-- Default properties for all icons (e.g., apple, calendar, widgets)
 	icon = {
 		font = {
 			family = fonts.font_icon.text,
 			style = fonts.font_icon.style_map["Bold"],
 			size = fonts.font_icon.size,
 		},
-		color = M.colors.macchiato.sapphire,
+		color = M.colors.sapphire,
 		highlight_color = M.colors.green,
 		padding_left = 0,
 		padding_right = 0,
 	},
-	-- Default properties for all text labels (e.g., volume, battery, time)
 	label = {
 		font = {
 			family = fonts.font.text,
@@ -197,17 +221,17 @@ sbar.default({
 		padding_left = settings.paddings,
 		padding_right = settings.paddings,
 	},
-	-- Default properties for popup menus
 	popup = {
 		align = "center",
 		background = {
 			border_width = 0,
 			corner_radius = 6,
-			color = M.colors.macchiato.subtext1,
+			color = M.colors.popup_bg,
+			border_color = M.colors.popup_border,
 			shadow = { drawing = true },
 		},
 		blur_radius = 50,
-		y_offset = 5,
+		y_offset = settings.popup.y_offset,
 	},
 	padding_left = 3,
 	padding_right = 3,

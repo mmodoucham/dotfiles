@@ -111,7 +111,7 @@ alias obsidian="open /Applications/Obsidian.app"
 alias z="zed ."
 
 # Claude Code
-alias cc="claude"
+# alias cc="claude"
 alias ccc="claude --continue"
 
 # Claude in specific project directories

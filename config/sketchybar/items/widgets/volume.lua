@@ -4,7 +4,7 @@ local settings = require("settings")
 local sbar = require("sketchybar")
 local fonts = require("fonts")
 
-local popup_width = 250
+local popup_width = settings.popup.width
 
 -- Volume percentage display
 local volume_percent = sbar.add("item", "widgets.volume1", {

@@ -2,6 +2,7 @@ local colors = require("appearance").colors
 local icons = require("icons")
 local sbar = require("sketchybar")
 local fonts = require("fonts")
+local settings = require("settings")
 
 local media = sbar.add("item", "media", {
 	position = "center",
@@ -23,7 +24,7 @@ local media = sbar.add("item", "media", {
 		padding_right = 8,
 	},
 	drawing = false,
-	update_freq = 3,
+	update_freq = settings.update_freq.media,
 	associated_display = 1,
 })
 

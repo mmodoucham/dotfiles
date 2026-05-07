@@ -1,15 +1,15 @@
-local colors = require("appearance")
+local colors = require("appearance").colors
 local settings = require("settings")
 local sbar = require("sketchybar")
 
--- Equivalent to the --bar domain
 sbar.bar({
-	color = colors.bg3,
+	color = colors.bar_bg,
+	border_color = colors.bar_border,
 	height = settings.height,
 	padding_right = 10,
 	padding_left = 6,
 	sticky = "on",
 	topmost = "window",
 	y_offset = 0,
-	blur_radius = 30,
+	blur_radius = settings.blur_radius,
 })

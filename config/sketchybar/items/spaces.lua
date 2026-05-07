@@ -1,128 +1,93 @@
 local appearance = require("appearance")
 local app_icons = require("helpers.app_icons")
+local settings = require("settings")
 local sbar = require("sketchybar")
 
-local workspace_names = {
-	["1"] = "Browser",
-	["2"] = "Terminal",
-	["3"] = "Code",
-	["4"] = "Editing",
-	["5"] = "Dev Tools",
-	["6"] = "6",
-	["7"] = "7",
-	["8"] = "8",
-	["9"] = "9",
-	["A"] = "Misc",
-	["C"] = "Comms",
-	["D"] = "Docs",
-	["M"] = "Media",
-	["R"] = "Roam",
-}
+local workspace_names = settings.workspace_names
 
 local query_workspaces =
 	"aerospace list-workspaces --all --format '%{workspace}%{monitor-appkit-nsscreen-screens-id}' --json"
+local query_visible_workspaces =
+	"aerospace list-workspaces --visible --monitor all --format '%{workspace}%{monitor-appkit-nsscreen-screens-id}' --json"
+local query_windows =
+	"aerospace list-windows --monitor all --format '%{workspace}%{app-name}%{window-id}' --json"
 
--- Root is used to handle event subscriptions
 local root = sbar.add("item", { drawing = false })
 local workspaces = {}
 
+-- Tracks the focused workspace; updated from aerospace_workspace_change events
+-- so we don't have to shell out to aerospace every refresh.
+local focused_workspace = nil
+
 local function withWindows(f)
-	local open_windows = {}
-	-- Include the window ID in the query so we can track unique windows
-	local get_windows = "aerospace list-windows --monitor all --format '%{workspace}%{app-name}%{window-id}' --json"
-	local query_visible_workspaces =
-		"aerospace list-workspaces --visible --monitor all --format '%{workspace}%{monitor-appkit-nsscreen-screens-id}' --json"
-	local get_focus_workspaces = "aerospace list-workspaces --focused"
-	sbar.exec(get_windows, function(workspace_and_windows)
-		-- Use a set to track unique window IDs
-		local processed_windows = {}
+	sbar.exec(query_windows, function(workspace_and_windows)
+		if not workspace_and_windows then
+			return
+		end
+
+		local open_windows = {}
+		local seen_apps = {}
+		local seen_windows = {}
 
 		for _, entry in ipairs(workspace_and_windows) do
-			local workspace_index = entry.workspace
+			local ws = entry.workspace
 			local app = entry["app-name"]
 			local window_id = entry["window-id"]
 
-			-- Only process each window ID once
-			if not processed_windows[window_id] then
-				processed_windows[window_id] = true
+			if not seen_windows[window_id] then
+				seen_windows[window_id] = true
 
-				if open_windows[workspace_index] == nil then
-					open_windows[workspace_index] = {}
+				if open_windows[ws] == nil then
+					open_windows[ws] = {}
+					seen_apps[ws] = {}
 				end
-
-				-- Check if this app is already in the list for this workspace
-				local app_exists = false
-				for _, existing_app in ipairs(open_windows[workspace_index]) do
-					if existing_app == app then
-						app_exists = true
-						break
-					end
-				end
-
-				-- Only add the app if it's not already in the list
-				if not app_exists then
-					table.insert(open_windows[workspace_index], app)
+				if not seen_apps[ws][app] then
+					seen_apps[ws][app] = true
+					table.insert(open_windows[ws], app)
 				end
 			end
 		end
 
-		sbar.exec(get_focus_workspaces, function(focused_workspaces)
-			sbar.exec(query_visible_workspaces, function(visible_workspaces)
-				local args = {
-					open_windows = open_windows,
-					focused_workspaces = focused_workspaces,
-					visible_workspaces = visible_workspaces,
-				}
-				f(args)
-			end)
+		sbar.exec(query_visible_workspaces, function(visible_workspaces)
+			f({
+				open_windows = open_windows,
+				visible_workspaces = visible_workspaces or {},
+			})
 		end)
 	end)
 end
 
 local function updateWindow(workspace_index, args)
-	local open_windows = args.open_windows[workspace_index]
-	local focused_workspaces = args.focused_workspaces
+	local open_windows = args.open_windows[workspace_index] or {}
 	local visible_workspaces = args.visible_workspaces
-
-	if open_windows == nil then
-		open_windows = {}
-	end
 
 	local icon_line = ""
 	local no_app = true
-	for _, open_window in ipairs(open_windows) do
+	for _, app in ipairs(open_windows) do
 		no_app = false
-		local app = open_window
 		local lookup = app_icons[app]
-		local icon = ((lookup == nil) and app_icons["Default"] or lookup)
+		local icon = (lookup == nil) and app_icons["Default"] or lookup
 		icon_line = icon_line .. "" .. icon
 	end
 
-	sbar.animate("tanh", 10, function()
+	sbar.animate("tanh", settings.animation.duration, function()
 		for _, visible_workspace in ipairs(visible_workspaces) do
 			if no_app and workspace_index == visible_workspace["workspace"] then
 				local monitor_id = visible_workspace["monitor-appkit-nsscreen-screens-id"]
-				icon_line = " —"
 				workspaces[workspace_index]:set({
 					drawing = true,
-					["label.string"] = icon_line,
+					["label.string"] = " —",
 					display = monitor_id,
 				})
 				return
 			end
 		end
-		if no_app and workspace_index ~= focused_workspaces then
-			workspaces[workspace_index]:set({
-				drawing = false,
-			})
+		if no_app and workspace_index ~= focused_workspace then
+			workspaces[workspace_index]:set({ drawing = false })
 			return
 		end
-		if no_app and workspace_index == focused_workspaces then
+		if no_app and workspace_index == focused_workspace then
 			icon_line = " —"
-			workspaces[workspace_index]:set({
-				drawing = true,
-				["label.string"] = icon_line,
-			})
 		end
 
 		workspaces[workspace_index]:set({
@@ -140,13 +105,28 @@ local function updateWindows()
 	end)
 end
 
+-- Coalesce rapid front_app_switched / workspace_change bursts so we don't
+-- shell out to aerospace once per event.
+local pending_update = false
+local function scheduleUpdate()
+	if pending_update then
+		return
+	end
+	pending_update = true
+	sbar.delay(settings.debounce_seconds, function()
+		pending_update = false
+		updateWindows()
+	end)
+end
+
 local function updateWorkspaceMonitor()
-	local workspace_monitor = {}
 	sbar.exec(query_workspaces, function(workspaces_and_monitors)
+		if not workspaces_and_monitors then
+			return
+		end
+		local workspace_monitor = {}
 		for _, entry in ipairs(workspaces_and_monitors) do
-			local space_index = entry.workspace
-			local monitor_id = math.floor(entry["monitor-appkit-nsscreen-screens-id"])
-			workspace_monitor[space_index] = monitor_id
+			workspace_monitor[entry.workspace] = math.floor(entry["monitor-appkit-nsscreen-screens-id"])
 		end
 		for workspace_index, _ in pairs(workspaces) do
 			workspaces[workspace_index]:set({
@@ -157,6 +137,9 @@ local function updateWorkspaceMonitor()
 end
 
 sbar.exec(query_workspaces, function(workspaces_and_monitors)
+	if not workspaces_and_monitors then
+		return
+	end
 	for _, entry in ipairs(workspaces_and_monitors) do
 		local workspace_index = entry.workspace
 		local style = appearance.styles.workspace
@@ -189,43 +172,46 @@ sbar.exec(query_workspaces, function(workspaces_and_monitors)
 		workspaces[workspace_index] = workspace
 
 		workspace:subscribe("aerospace_workspace_change", function(env)
-			local focused_workspace = env.FOCUSED_WORKSPACE
+			focused_workspace = env.FOCUSED_WORKSPACE
 			local is_focused = focused_workspace == workspace_index
 
-			sbar.animate("tanh", 10, function()
+			sbar.animate("tanh", settings.animation.duration, function()
 				workspace:set({
 					icon = { highlight = is_focused },
 					label = { highlight = is_focused },
-					blur_radius = 30,
+					blur_radius = settings.blur_radius,
 				})
 			end)
 		end)
 	end
 
-	-- Initial setup
 	updateWindows()
 	updateWorkspaceMonitor()
 
-	-- Subscribe to window creation/destruction events
-	root:subscribe("aerospace_workspace_change", function()
-		updateWindows()
+	root:subscribe("aerospace_workspace_change", function(env)
+		focused_workspace = env.FOCUSED_WORKSPACE
+		scheduleUpdate()
 	end)
 
-	-- Subscribe to front app changes too
 	root:subscribe("front_app_switched", function()
-		updateWindows()
+		scheduleUpdate()
 	end)
 
 	root:subscribe("display_change", function()
 		updateWorkspaceMonitor()
-		updateWindows()
+		scheduleUpdate()
 	end)
 
-	sbar.exec("aerospace list-workspaces --focused", function(focused_workspace)
-		focused_workspace = focused_workspace:match("^%s*(.-)%s*$")
-		workspaces[focused_workspace]:set({
-			icon = { highlight = true },
-			label = { highlight = true },
-		})
+	sbar.exec("aerospace list-workspaces --focused", function(initial_focused)
+		if not initial_focused then
+			return
+		end
+		focused_workspace = initial_focused:match("^%s*(.-)%s*$")
+		if workspaces[focused_workspace] then
+			workspaces[focused_workspace]:set({
+				icon = { highlight = true },
+				label = { highlight = true },
+			})
+		end
 	end)
 end)
