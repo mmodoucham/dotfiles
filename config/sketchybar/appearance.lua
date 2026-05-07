@@ -98,6 +98,35 @@ local catppuccin = {
 		mantle = 0xffe6e9ef,
 		crust = 0xffdce0e8,
 	},
+	rose_pine_moon = {
+		-- Rosé Pine Moon mapped onto Catppuccin slot names so build_active works unchanged.
+		rosewater = 0xffea9a97,
+		flamingo  = 0xffea9a97,
+		pink      = 0xffea9a97,
+		mauve     = 0xffc4a7e7,
+		red       = 0xffeb6f92,
+		maroon    = 0xffeb6f92,
+		peach     = 0xfff6c177,
+		yellow    = 0xfff6c177,
+		green     = 0xff3e8fb0,
+		teal      = 0xff9ccfd8,
+		sky       = 0xff9ccfd8,
+		sapphire  = 0xff3e8fb0,
+		blue      = 0xff3e8fb0,
+		lavender  = 0xffc4a7e7,
+		text      = 0xffe0def4,
+		subtext1  = 0xff908caa,
+		subtext0  = 0xff908caa,
+		overlay2  = 0xff6e6a86,
+		overlay1  = 0xff6e6a86,
+		overlay0  = 0xff56526e,
+		surface2  = 0xff44415a,
+		surface1  = 0xff393552,
+		surface0  = 0xff2a273f,
+		base      = 0xff232136,
+		mantle    = 0xff2a283e,
+		crust     = 0xff1f1d2e,
+	},
 }
 
 -- Build the flat "active palette" used by every widget.
@@ -155,7 +184,7 @@ function M.set_theme(name)
 end
 
 -- Set the active theme
-M.set_theme("macchiato")
+M.set_theme("rose_pine_moon")
 
 -- Holds specific styles for different components, like workspaces.
 -- These are applied manually in their respective files.
