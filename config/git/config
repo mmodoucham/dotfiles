@@ -50,7 +50,7 @@
 	navigate = true
 	side-by-side = true
 	line-numbers = true
-	syntax-theme = Catppuccin Macchiato
+	syntax-theme = rose-pine-moon
 	dark = true
 	file-style = bold yellow
 	hunk-header-style = line-number syntax
