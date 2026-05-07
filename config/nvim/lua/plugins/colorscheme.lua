@@ -1,18 +1,25 @@
 return {
-	"rose-pine/neovim",
-	name = "rose-pine",
-	lazy = false,
+	"catppuccin/nvim",
+	name = "catppuccin",
 	priority = 1000,
 	config = function()
-		require("rose-pine").setup({
-			variant = "moon",
-			dark_variant = "moon",
-			styles = {
-				bold = true,
-				italic = false,
-				transparency = false,
+		require("catppuccin").setup({
+			flavour = "macchiato",
+			transparent_background = false,
+			no_italic = false,
+			no_bold = false,
+			integrations = {
+				gitsigns = true,
+				indent_blankline = { enabled = true },
+				mason = true,
+				telescope = { enabled = true },
+				which_key = true,
+				native_lsp = {
+					enabled = true,
+				},
 			},
+			compile_path = vim.fn.stdpath("cache") .. "/catppuccin",
 		})
-		vim.cmd.colorscheme("rose-pine-moon")
-	end,
+	vim.cmd.colorscheme "catppuccin"
+end,
 }

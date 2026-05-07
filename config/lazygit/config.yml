@@ -6,29 +6,29 @@ gui:
   border: rounded
   theme:
     activeBorderColor:
-      - "#c4a7e7"
+      - "#c6a0f6"
       - bold
     inactiveBorderColor:
-      - "#6e6a86"
+      - "#6e738d"
     searchingActiveBorderColor:
-      - "#f6c177"
+      - "#eed49f"
       - bold
     optionsTextColor:
-      - "#3e8fb0"
+      - "#8aadf4"
     selectedLineBgColor:
-      - "#393552"
+      - "#363a4f"
     cherryPickedCommitFgColor:
-      - "#3e8fb0"
+      - "#8aadf4"
     cherryPickedCommitBgColor:
-      - "#44415a"
+      - "#494d64"
     markedBaseCommitFgColor:
-      - "#3e8fb0"
+      - "#8aadf4"
     markedBaseCommitBgColor:
-      - "#f6c177"
+      - "#eed49f"
     unstagedChangesColor:
-      - "#eb6f92"
+      - "#ed8796"
     defaultFgColor:
-      - "#e0def4"
+      - "#cad3f5"
 git:
   paging:
     colorArg: always

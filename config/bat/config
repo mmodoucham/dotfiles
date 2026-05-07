@@ -1,4 +1,4 @@
---theme="rose-pine-moon"
+--theme="Catppuccin Macchiato"
 --style="numbers,changes,grid"
 --italic-text=always
 --map-syntax "*.conf:INI"

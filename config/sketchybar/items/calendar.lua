@@ -1,6 +1,5 @@
 local sbar = require("sketchybar")
 local fonts = require("fonts")
-local settings = require("settings")
 
 local cal = sbar.add("item", {
 	icon = {
@@ -21,7 +20,7 @@ local cal = sbar.add("item", {
 		padding_right = 10,
 	},
 	position = "right",
-	update_freq = settings.update_freq.calendar,
+	update_freq = 30,
 	padding_left = 1,
 	padding_right = 1,
 })

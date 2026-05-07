@@ -28,7 +28,7 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 - **tmux Session Persistence** -- Sessions auto-save every 10 minutes and restore on reboot. Sessionizer fuzzy-picks projects and creates/attaches sessions.
 - **Smart Navigation** -- Zoxide learns your directories, fzf fuzzy-finds everything with bat previews.
 - **Claude Code Integration** -- Pre-configured aliases to launch Claude in specific project directories with tool permissions.
-- **Rosé Pine Moon** -- Consistent color theme across terminal, tmux, sketchybar, and borders.
+- **Catppuccin Macchiato** -- Consistent color theme across terminal, tmux, sketchybar, and borders.
 - **Interactive Cheatsheet** -- A searchable HTML reference with a practice quiz (`cheat` to open).
 
 ---
@@ -149,7 +149,7 @@ brew install zoxide bat
 - New terminal loads Starship prompt and aliases
 - `CapsLock+1` switches to workspace 1 (AeroSpace)
 - `Cmd+Space` opens Raycast
-- `tmux` starts with Rosé Pine theme at the top
+- `tmux` starts with Catppuccin theme at the top
 - `lg` opens lazygit, `z` works for directory jumping
 
 ---

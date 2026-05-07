@@ -7,27 +7,13 @@ local fonts = require("fonts")
 -- Battery indicator item
 local battery = sbar.add("item", "widgets.battery", {
 	position = "right",
-	update_freq = settings.update_freq.battery,
+	update_freq = 180,
 	icon = {
 		font = { size = 14.0 },
 		padding_left = settings.padding.icon_label_item.icon.padding_left,
 		padding_right = settings.padding.icon_label_item.icon.padding_right,
 	},
 })
-
--- Charge threshold table; first entry where `charge > min` wins.
--- Final entry (min = -1) acts as the depleted-battery fallback.
-local battery_levels = {
-	{ min = 80, icon = icons.battery._100, color = colors.green },
-	{ min = 60, icon = icons.battery._75, color = colors.green },
-	{ min = 40, icon = icons.battery._50, color = colors.green },
-	{ min = 20, icon = icons.battery._25, color = colors.orange },
-	{ min = -1, icon = icons.battery._0, color = colors.red },
-}
-
--- Cached output of `pmset -g batt` from the most recent routine update,
--- so the popup click doesn't re-shell.
-local last_batt_info = ""
 
 -- Time remaining popup item
 local remaining_time = sbar.add("item", {
@@ -52,11 +38,6 @@ local remaining_time = sbar.add("item", {
 -- Battery update function
 battery:subscribe({ "routine", "power_source_change", "system_woke" }, function()
 	sbar.exec("pmset -g batt", function(batt_info)
-		if not batt_info then
-			return
-		end
-		last_batt_info = batt_info
-
 		local icon = "!"
 		local label = "?"
 		local found, _, charge = batt_info:find("(%d+)%%")
@@ -67,17 +48,23 @@ battery:subscribe({ "routine", "power_source_change", "system_woke" }, function(
 		end
 
 		local color = colors.green
-		local charging = batt_info:find("AC Power")
+		local charging, _, _ = batt_info:find("AC Power")
 
 		if charging then
 			icon = icons.battery.charging
-		elseif found then
-			for _, level in ipairs(battery_levels) do
-				if charge > level.min then
-					icon = level.icon
-					color = level.color
-					break
-				end
+		else
+			if found and charge > 80 then
+				icon = icons.battery._100
+			elseif found and charge > 60 then
+				icon = icons.battery._75
+			elseif found and charge > 40 then
+				icon = icons.battery._50
+			elseif found and charge > 20 then
+				icon = icons.battery._25
+				color = colors.orange
+			else
+				icon = icons.battery._0
+				color = colors.red
 			end
 		end
 
@@ -87,19 +74,25 @@ battery:subscribe({ "routine", "power_source_change", "system_woke" }, function(
 		end
 
 		battery:set({
-			icon = { string = icon, color = color },
+			icon = {
+				string = icon,
+				color = color,
+			},
 			label = { string = lead .. label },
 		})
 	end)
 end)
 
+-- Click handler for popup
 battery:subscribe("mouse.clicked", function()
 	local drawing = battery:query().popup.drawing
 	battery:set({ popup = { drawing = "toggle" } })
 
 	if drawing == "off" then
-		local found, _, remaining = last_batt_info:find(" (%d+:%d+) remaining")
-		local label = found and remaining .. "h" or "No estimate"
-		remaining_time:set({ label = { string = label } })
+		sbar.exec("pmset -g batt", function(batt_info)
+			local found, _, remaining = batt_info:find(" (%d+:%d+) remaining")
+			local label = found and remaining .. "h" or "No estimate"
+			remaining_time:set({ label = { string = label } })
+		end)
 	end
 end)
