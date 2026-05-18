@@ -231,7 +231,7 @@ sbar.default({
 	icon = {
 		font = {
 			family = fonts.font_icon.text,
-			style = fonts.font_icon.style_map["Regular"],
+			style = fonts.font_icon.style_map["Bold"],
 			size = fonts.font_icon.size,
 		},
 		color = M.colors.josean.accent,
@@ -243,7 +243,7 @@ sbar.default({
 	label = {
 		font = {
 			family = fonts.font.text,
-			style = fonts.font.style_map["Regular"],
+			style = fonts.font.style_map["Semibold"],
 			size = fonts.font.size,
 		},
 		color = M.colors.josean.white,
