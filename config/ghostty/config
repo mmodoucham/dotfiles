@@ -1,4 +1,12 @@
-theme = Catppuccin Macchiato
+# >>> theme >>>
+theme = tokyonight_moon
+background = 222436
+foreground = c8d3f5
+cursor-color = 82aaff
+selection-background = 2f334d
+selection-foreground = 82aaff
+# <<< theme <<<
+
 background-opacity = .70
 background-blur = true
 

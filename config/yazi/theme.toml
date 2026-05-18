@@ -2,7 +2,7 @@
 # https://github.com/catppuccin/yazi
 
 [flavor]
-use = ""
+use = "catppuccin-mocha"
 
 [manager]
 cwd = { fg = "#8bd5ca" }
