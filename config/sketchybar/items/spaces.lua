@@ -2,23 +2,6 @@ local appearance = require("appearance")
 local app_icons = require("helpers.app_icons")
 local sbar = require("sketchybar")
 
-local workspace_names = {
-	["1"] = "Browser",
-	["2"] = "Terminal",
-	["3"] = "Code",
-	["4"] = "Editing",
-	["5"] = "Dev Tools",
-	["6"] = "6",
-	["7"] = "7",
-	["8"] = "8",
-	["9"] = "9",
-	["A"] = "Misc",
-	["C"] = "Comms",
-	["D"] = "Docs",
-	["M"] = "Media",
-	["R"] = "Roam",
-}
-
 local query_workspaces =
 	"aerospace list-workspaces --all --format '%{workspace}%{monitor-appkit-nsscreen-screens-id}' --json"
 
@@ -172,8 +155,7 @@ sbar.exec(query_workspaces, function(workspaces_and_monitors)
 				padding_left = style.icon.padding_left,
 				padding_right = style.icon.padding_right,
 				drawing = true,
-				string = workspace_index
-					.. (workspace_names[workspace_index] and ": " .. workspace_names[workspace_index] or ""),
+				string = workspace_index,
 			},
 			label = {
 				color = style.label.color,

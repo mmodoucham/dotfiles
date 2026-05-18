@@ -1,5 +1,5 @@
 return {
-	height = 36,
+	height = 37,
 	paddings = 6,
 	group_paddings = 5,
 	padding = {
