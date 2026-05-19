@@ -125,9 +125,8 @@ if [ -f "$DOTFILES/bat/config" ]; then
 fi
 
 # --- starship ------------------------------------------------------------
-if [ -f "$DOTFILES/starship/starship.toml" ]; then
-    sed -i '' -E "s|^palette = .*|palette = \"$THEME_STARSHIP\"|" "$DOTFILES/starship/starship.toml"
-fi
+# Starship uses the gruvbox-rainbow preset with its own self-contained palette,
+# so we don't rewrite the palette here. Theme-switch leaves starship alone.
 
 # --- tmux ----------------------------------------------------------------
 # Catppuccin plugin handles its own variants; for non-catppuccin themes
