@@ -1,0 +1,48 @@
+exclude: |
+  (?x)^(
+    config/theme/generated/.*|
+    config/nvim/lua/plugins/active-theme\.lua|
+    config/tmux/.*/plugins/.*|
+    config/sketchybar/helpers/.*\.h
+  )$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=512"]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+        args: ["--severity=warning", "--external-sources", "--shell=bash"]
+        exclude: |
+          (?x)^(
+            config/zsh/\.(zshrc|zshenv|zprofile|zlogin)|
+            config/tmux/plugins/.*|
+            config/theme/themes/.*\.sh|
+            config/theme/generated/.*\.sh
+          )$
+
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.13.1-1
+    hooks:
+      - id: shfmt
+        args: ["-w", "-i", "4", "-ci"]
+        exclude: '^config/zsh/\.(zshrc|zshenv|zprofile|zlogin)$'
+
+  - repo: https://github.com/JohnnyMorganz/StyLua
+    rev: v2.5.2
+    hooks:
+      - id: stylua
+        files: '^(config/sketchybar|config/nvim|config/hammerspoon)/.*\.lua$'
+        # appearance.lua uses Lua 5.3 bitwise operators which the pinned stylua
+        # release cannot parse. Skip until the hook bumps its syntax support.
+        exclude: '^config/sketchybar/appearance\.lua$'

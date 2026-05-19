@@ -1,0 +1,23 @@
+# Sesh — smart tmux session manager
+# Triggered via fzf picker; sessions are auto-created from project paths
+# Docs: https://github.com/joshmedeski/sesh
+
+default_session = { startup_command = "nvim -c ':Telescope find_files'" }
+
+# Roots: directories scanned for first-level subdirectories
+[[default_startup_script]]
+
+# Quick-jump targets (always shown at the top of the picker)
+[[session]]
+name = "dotfiles"
+path = "~/dotfiles-public"
+startup_command = "lazygit"
+
+[[session]]
+name = "downloads"
+path = "~/Downloads"
+
+[[session]]
+name = "scratch"
+path = "~"
+startup_command = "nvim"
