@@ -286,7 +286,14 @@ fi
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+
 # Terminal greeting (only on first shell, not tmux panes)
 if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
   fastfetch
 fi
+
+# Machine-local overrides (gitignored). Use for tokens, host-specific paths.
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"

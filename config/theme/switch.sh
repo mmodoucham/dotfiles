@@ -18,8 +18,19 @@ usage() {
     [ -f "$THEME_DIR/current" ] && echo "current: $(cat "$THEME_DIR/current")"
 }
 
-[ $# -lt 1 ] && { usage; exit 1; }
-NAME="$1"
+if [ $# -lt 1 ]; then
+    if command -v fzf >/dev/null 2>&1; then
+        CURRENT=""
+        [ -f "$THEME_DIR/current" ] && CURRENT="$(cat "$THEME_DIR/current")"
+        NAME=$(list_themes | fzf --prompt='theme> ' --height=40% --reverse \
+            --header="current: ${CURRENT:-none}" \
+            --preview="grep -E '^THEME_(BG|FG|ACCENT|RED|GREEN|YELLOW|BLUE|MAGENTA|CYAN)=' '$THEMES_DIR'/{}.sh") || exit 0
+    else
+        usage; exit 1
+    fi
+else
+    NAME="$1"
+fi
 THEME_FILE="$THEMES_DIR/$NAME.sh"
 [ -f "$THEME_FILE" ] || { echo "error: theme '$NAME' not found"; usage; exit 1; }
 
