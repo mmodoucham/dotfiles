@@ -14,4 +14,12 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("lazy").setup("plugins")
+require("lazy").setup({
+	spec = {
+		{ "LazyVim/LazyVim", import = "lazyvim.plugins" },
+		-- Add `lazyvim.plugins.extras.*` imports here, BEFORE the user `plugins` import.
+		{ import = "plugins" },
+	},
+	defaults = { lazy = false, version = false },
+	checker = { enabled = true },
+})
