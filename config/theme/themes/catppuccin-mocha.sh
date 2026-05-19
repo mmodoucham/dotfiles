@@ -20,7 +20,7 @@ THEME_BLUE="89b4fa"
 THEME_MAGENTA="cba6f7"
 THEME_CYAN="94e2d5"
 
-THEME_GHOSTTY="catppuccin-mocha"
+THEME_GHOSTTY="Catppuccin Mocha"
 THEME_BTOP="catppuccin_mocha"
 # catppuccin/btop installs to ~/.config/btop/themes — fetched on first switch
 THEME_BAT="Catppuccin Mocha"

@@ -1,10 +1,10 @@
 # >>> theme >>>
-theme = Tomorrow Night
-background = 0d0d0d
-foreground = e0d4ba
-cursor-color = e8b563
-selection-background = 1a1714
-selection-foreground = e8b563
+theme = TokyoNight Moon
+background = 222436
+foreground = c8d3f5
+cursor-color = 82aaff
+selection-background = 2f334d
+selection-foreground = 82aaff
 # <<< theme <<<
 
 background-opacity = .70

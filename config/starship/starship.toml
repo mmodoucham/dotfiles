@@ -3,7 +3,7 @@
 
 # Sets user-defined palette
 # Palettes must be defined _after_ this line
-palette = "kanagawa"
+palette = "tokyo_night"
 
 # Minimal prompt — only directory, git, duration, character.
 # Language/tool modules are still defined below but not rendered.

@@ -20,7 +20,7 @@ THEME_BLUE="82aaff"
 THEME_MAGENTA="c099ff"
 THEME_CYAN="86e1fc"
 
-THEME_GHOSTTY="tokyonight_moon"
+THEME_GHOSTTY="TokyoNight Moon"
 THEME_BTOP="tokyo-night"
 THEME_BAT="tokyonight_moon"  # custom theme installed in bat/themes
 THEME_STARSHIP="tokyo_night"

@@ -20,7 +20,7 @@ THEME_BLUE="7e9cd8"
 THEME_MAGENTA="957fb8"
 THEME_CYAN="6a9589"
 
-THEME_GHOSTTY="Kanagawa"
+THEME_GHOSTTY="Kanagawa Wave"
 THEME_BTOP="kanagawa-wave"
 # No upstream kanagawa bat theme available — falls back to Catppuccin Mocha
 THEME_BAT="Catppuccin Mocha"

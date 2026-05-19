@@ -29,7 +29,7 @@ THEME_MAGENTA="$THEME_IRIS"
 THEME_CYAN="$THEME_FOAM"
 
 # Tool-specific theme identifiers
-THEME_GHOSTTY="rose-pine-moon"
+THEME_GHOSTTY="Rose Pine Moon"
 THEME_BTOP="rose-pine-moon"
 THEME_BAT="rose-pine-moon"
 THEME_STARSHIP="rose_pine_moon"
