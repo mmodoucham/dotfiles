@@ -22,11 +22,11 @@ THEME_CYAN="86e1fc"
 
 THEME_GHOSTTY="TokyoNight Moon"
 THEME_BTOP="tokyo-night"
-THEME_BAT="tokyonight_moon"  # custom theme installed in bat/themes
+THEME_BAT="tokyonight_moon" # custom theme installed in bat/themes
 THEME_STARSHIP="tokyo_night"
 THEME_NVIM_COLORSCHEME="tokyonight-moon"
 THEME_NVIM_PLUGIN="tokyonight"
-THEME_YAZI="catppuccin-mocha"  # no upstream tokyo-night yazi flavor
+THEME_YAZI="catppuccin-mocha" # no upstream tokyo-night yazi flavor
 THEME_TMUX_FLAVOR="tokyo-night"
 THEME_FASTFETCH_LOGO_COLORS=("blue" "magenta")
 THEME_ZED="One Dark"

@@ -9,9 +9,15 @@ CURRENT=""
 
 # Color codes (auto-disabled when not a tty)
 if [ -t 1 ]; then
-    BOLD=$'\e[1m'; DIM=$'\e[2m'; ACCENT=$'\e[36m'; RESET=$'\e[0m'
+    BOLD=$'\e[1m'
+    DIM=$'\e[2m'
+    ACCENT=$'\e[36m'
+    RESET=$'\e[0m'
 else
-    BOLD=""; DIM=""; ACCENT=""; RESET=""
+    BOLD=""
+    DIM=""
+    ACCENT=""
+    RESET=""
 fi
 
 printf '%savailable themes%s\n' "$BOLD" "$RESET"

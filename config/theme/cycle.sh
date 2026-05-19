@@ -14,20 +14,29 @@ while IFS= read -r line; do THEMES+=("$line"); done < <(
     find "$THEMES_DIR" -name '*.sh' -exec basename {} .sh \; | sort
 )
 COUNT=${#THEMES[@]}
-[ "$COUNT" -eq 0 ] && { echo "no themes found"; exit 1; }
+[ "$COUNT" -eq 0 ] && {
+    echo "no themes found"
+    exit 1
+}
 
 CURRENT=""
 [ -f "$THEME_DIR/current" ] && CURRENT="$(cat "$THEME_DIR/current")"
 
 IDX=0
 for i in "${!THEMES[@]}"; do
-    [ "${THEMES[$i]}" = "$CURRENT" ] && { IDX=$i; break; }
+    [ "${THEMES[$i]}" = "$CURRENT" ] && {
+        IDX=$i
+        break
+    }
 done
 
 case "$DIRECTION" in
-    next) NEW=$(( (IDX + 1) % COUNT )) ;;
-    prev) NEW=$(( (IDX - 1 + COUNT) % COUNT )) ;;
-    *) echo "usage: theme-cycle [next|prev]"; exit 1 ;;
+    next) NEW=$(((IDX + 1) % COUNT)) ;;
+    prev) NEW=$(((IDX - 1 + COUNT) % COUNT)) ;;
+    *)
+        echo "usage: theme-cycle [next|prev]"
+        exit 1
+        ;;
 esac
 
 exec "$DIR/switch.sh" "${THEMES[$NEW]}"

@@ -3,7 +3,7 @@
 
 # Sets user-defined palette
 # Palettes must be defined _after_ this line
-palette = "tokyo_night"
+palette = "kanagawa"
 
 # Minimal prompt — only directory, git, duration, character.
 # Language/tool modules are still defined below but not rendered.
@@ -296,9 +296,6 @@ format = '\[[$symbol($version(-$name))]($style)\]'
 [cmake]
 format = '\[[$symbol($version)]($style)\]'
 
-[cmd_duration]
-format = '\[[⏱ $duration]($style)\]'
-
 [cobol]
 format = '\[[$symbol($version)]($style)\]'
 
@@ -316,9 +313,6 @@ format = '\[[$symbol($version)]($style)\]'
 
 [deno]
 format = '\[[$symbol($version)]($style)\]'
-
-[docker_context]
-format = '\[[$symbol$context]($style)\]'
 
 [dotnet]
 format = '\[[$symbol($version)($tfm)]($style)\]'
@@ -342,16 +336,6 @@ format = '\[[$symbol$branch]($style)\]'
 
 [gcloud]
 format = '\[[$symbol$account(@$domain)(\($region\))]($style)\]'
-
-[git_branch]
-format = '\[[$symbol$branch]($style)\]'
-
-[git_status]
-format = '([\[$all_status$ahead_behind\]]($style))'
-style = "bold mauve"
-
-[golang]
-format = '\[[$symbol($version)]($style)\]'
 
 [gradle]
 format = '\[[$symbol($version)]($style)\]'
@@ -383,9 +367,6 @@ format = '\[[$symbol($version)]($style)\]'
 [kubernetes]
 format = '\[[$symbol$context( \($namespace\))]($style)\]'
 
-[lua]
-format = '\[[$symbol($version)]($style)\]'
-
 [memory_usage]
 format = '\[$symbol[$ram( | $swap)]($style)\]'
 
@@ -398,9 +379,6 @@ format = '\[[$symbol($version)]($style)\]'
 [nix_shell]
 format = '\[[$symbol$state( \($name\))]($style)\]'
 
-[nodejs]
-format = '\[[$symbol($version)]($style)\]'
-
 [ocaml]
 format = '\[[$symbol($version)(\($switch_indicator$switch_name\))]($style)\]'
 
@@ -412,9 +390,6 @@ format = '\[[$symbol$cloud(\($project\))]($style)\]'
 
 [os]
 format = '\[[$symbol]($style)\]'
-
-[package]
-format = '\[[$symbol$version]($style)\]'
 
 [perl]
 format = '\[[$symbol($version)]($style)\]'
@@ -431,9 +406,6 @@ format = '\[[$symbol$stack]($style)\]'
 [purescript]
 format = '\[[$symbol($version)]($style)\]'
 
-[python]
-format = '\[[${symbol}${pyenv_prefix}(${version})(\($virtualenv\))]($style)\]'
-
 [raku]
 format = '\[[$symbol($version-$vm_version)]($style)\]'
 
@@ -441,9 +413,6 @@ format = '\[[$symbol($version-$vm_version)]($style)\]'
 format = '\[[$symbol($version)]($style)\]'
 
 [ruby]
-format = '\[[$symbol($version)]($style)\]'
-
-[rust]
 format = '\[[$symbol($version)]($style)\]'
 
 [scala]

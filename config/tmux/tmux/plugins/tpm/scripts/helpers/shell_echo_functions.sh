@@ -1,7 +1,7 @@
 echo_ok() {
-	echo "$*"
+    echo "$*"
 }
 
 echo_err() {
-	fail_helper "$*"
+    fail_helper "$*"
 }

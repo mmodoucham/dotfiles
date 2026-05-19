@@ -8,10 +8,10 @@
 #
 # The option is given as a format string.
 get_option() {
-  local option
-  option=$1
+    local option
+    option=$1
 
-  tmux display-message -p "#{${option}}"
+    tmux display-message -p "#{${option}}"
 }
 
 # Prints the given tmux option to stdout.
@@ -22,9 +22,9 @@ get_option() {
 #
 # The option is given as a format string.
 print_option() {
-  local option
-  option=$1
+    local option
+    option=$1
 
-  printf "\n%s " "${option}"
-  get_option "$option"
+    printf "\n%s " "${option}"
+    get_option "$option"
 }

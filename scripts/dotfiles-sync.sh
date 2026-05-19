@@ -8,8 +8,8 @@ DOTFILES="$HOME/dotfiles-public"
 cd "$DOTFILES"
 
 if [ -z "$(git status --porcelain)" ]; then
-  echo "Dotfiles already clean. Nothing to sync."
-  exit 0
+    echo "Dotfiles already clean. Nothing to sync."
+    exit 0
 fi
 
 echo "Changed files:"

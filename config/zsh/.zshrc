@@ -21,61 +21,81 @@ ZSH_DISABLE_SESSIONS="true"
 
 # --- Homebrew env (Apple Silicon) ---
 if [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+    eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
 # --- zsh completion (init once) ---
 autoload -Uz compinit
 if [[ -z "${__COMPINIT_DONE:-}" ]]; then
-  compinit -d "${ZSH_COMPDUMP:-$HOME/.zcompdump}"
-  __COMPINIT_DONE=1
+    compinit -d "${ZSH_COMPDUMP:-$HOME/.zcompdump}"
+    __COMPINIT_DONE=1
 fi
 
 # --- Azure CLI completion (lazy-loaded) ---
 az() {
-  unset -f az
-  autoload -U +X bashcompinit && bashcompinit
-  AZ_COMPLETION="$(brew --prefix)/etc/bash_completion.d/az"
-  [[ -r "$AZ_COMPLETION" ]] && source "$AZ_COMPLETION"
-  az "$@"
+    unset -f az
+    autoload -U +X bashcompinit && bashcompinit
+    AZ_COMPLETION="$(brew --prefix)/etc/bash_completion.d/az"
+    [[ -r "$AZ_COMPLETION" ]] && source "$AZ_COMPLETION"
+    az "$@"
 }
 
 # --- Docker CLI completions ---
 if [[ -d "$HOME/.docker/completions" ]]; then
-  fpath=($HOME/.docker/completions $fpath)
+    fpath=($HOME/.docker/completions $fpath)
 fi
 
 # --- NVM (lazy-loaded for fast shell startup) ---
 export NVM_DIR="$HOME/.nvm"
 _load_nvm() {
-  unset -f nvm node npm npx
-  [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-  [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+    unset -f nvm node npm npx
+    [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+    [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
 }
-nvm()  { _load_nvm; nvm "$@"; }
-node() { _load_nvm; node "$@"; }
-npm()  { _load_nvm; npm "$@"; }
-npx()  { _load_nvm; npx "$@"; }
+nvm() {
+    _load_nvm
+    nvm "$@"
+}
+node() {
+    _load_nvm
+    node "$@"
+}
+npm() {
+    _load_nvm
+    npm "$@"
+}
+npx() {
+    _load_nvm
+    npx "$@"
+}
 
 # Auto-switch node version when entering a directory with .nvmrc
 _nvmrc_hook() {
-  if [ -f ".nvmrc" ]; then
-    _load_nvm
-    nvm use 2>/dev/null
-  fi
+    if [ -f ".nvmrc" ]; then
+        _load_nvm
+        nvm use 2>/dev/null
+    fi
 }
 autoload -U add-zsh-hook
 add-zsh-hook chpwd _nvmrc_hook
 
 # --- Google Cloud SDK (lazy-loaded) ---
 gcloud() {
-  unset -f gcloud gsutil bq
-  [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && . "$HOME/google-cloud-sdk/path.zsh.inc"
-  [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && . "$HOME/google-cloud-sdk/completion.zsh.inc"
-  gcloud "$@"
+    unset -f gcloud gsutil bq
+    [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && . "$HOME/google-cloud-sdk/path.zsh.inc"
+    [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && . "$HOME/google-cloud-sdk/completion.zsh.inc"
+    gcloud "$@"
 }
-gsutil() { unset -f gcloud gsutil bq; gcloud --help >/dev/null 2>&1; gsutil "$@"; }
-bq() { unset -f gcloud gsutil bq; gcloud --help >/dev/null 2>&1; bq "$@"; }
+gsutil() {
+    unset -f gcloud gsutil bq
+    gcloud --help >/dev/null 2>&1
+    gsutil "$@"
+}
+bq() {
+    unset -f gcloud gsutil bq
+    gcloud --help >/dev/null 2>&1
+    bq "$@"
+}
 
 # PATH
 export PATH="/opt/homebrew/sbin:$PATH"
@@ -85,10 +105,10 @@ export PATH="$HOME/.console-ninja/.bin:$PATH"
 
 # Enable colored ls output
 if [[ -x "$(command -v dircolors)" ]]; then
-  eval "$(dircolors ~/.config/dircolors/.dircolors)"
+    eval "$(dircolors ~/.config/dircolors/.dircolors)"
 else
-  export CLICOLOR=1
-  export LSCOLORS="Exfxcxdxbxegedabagacad"
+    export CLICOLOR=1
+    export LSCOLORS="Exfxcxdxbxegedabagacad"
 fi
 
 # App Aliases
@@ -115,12 +135,12 @@ alias cc="claude"
 alias ccc="claude --continue"
 
 # Claude in specific project directories
-ccr()  { (cd ~/Documents/Roasberry && claude "$@") }
-ccrf() { (cd ~/Documents/Roasberry/frontend && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@") }
-ccrb() { (cd ~/Documents/Roasberry/Roasberry-Services && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@") }
-cch()  { (cd ~/Documents/Roasberry/halo && claude "$@") }
-ccqc() { (cd ~/Documents/projects/quickchina && claude "$@") }
-ccd()  { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@") }
+ccr() { (cd ~/Documents/Roasberry && claude "$@"); }
+ccrf() { (cd ~/Documents/Roasberry/frontend && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
+ccrb() { (cd ~/Documents/Roasberry/Roasberry-Services && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
+cch() { (cd ~/Documents/Roasberry/halo && claude "$@"); }
+ccqc() { (cd ~/Documents/projects/quickchina && claude "$@"); }
+ccd() { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
 
 # Claude with specific modes
 alias ccplan="claude --permission-mode plan"
@@ -141,27 +161,27 @@ command -v colordiff >/dev/null 2>&1 && alias diff='colordiff'
 alias path='tr ":" "\n" <<< "$PATH"'
 alias wget='wget -c'
 if command -v trash >/dev/null 2>&1; then
-  alias rm='trash'
+    alias rm='trash'
 else
-  alias rm='rm -I'
+    alias rm='rm -I'
 fi
 alias nvim-kickstart='NVIM_APPNAME="nvim-kickstart" nvim'
 alias lazy='NVIM_APPNAME="nvim-lazy" nvim'
 
 # Information (use eza if available, fallback to ls)
 if command -v eza >/dev/null 2>&1; then
-  alias ls='eza --icons --group-directories-first'
-  alias ll='eza -la --icons --group-directories-first --git'
-  alias la='eza -a --icons --group-directories-first'
-  alias lt='eza -la --icons --sort=modified'
-  alias ld='eza -D --icons'
-  alias tree='eza --tree --icons --level=3'
+    alias ls='eza --icons --group-directories-first'
+    alias ll='eza -la --icons --group-directories-first --git'
+    alias la='eza -a --icons --group-directories-first'
+    alias lt='eza -la --icons --sort=modified'
+    alias ld='eza -D --icons'
+    alias tree='eza --tree --icons --level=3'
 else
-  alias ll='ls -laG'
-  alias la='ls -AG'
-  alias ls='ls -GFh'
-  alias lt='ls -ltG'
-  alias ld='ls -d -G -- */(N)'
+    alias ll='ls -laG'
+    alias la='ls -AG'
+    alias ls='ls -GFh'
+    alias lt='ls -ltG'
+    alias ld='ls -d -G -- */(N)'
 fi
 alias lu='du -sh * | sort -h'
 alias lc='find . -type f | wc -l'
@@ -226,12 +246,12 @@ weather() { curl -s "wttr.in/${1:-}?format=3"; }
 
 # Yazi: cd into the directory when you quit
 y() {
-  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-  yazi "$@" --cwd-file="$tmp"
-  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-    builtin cd -- "$cwd"
-  fi
-  rm -f -- "$tmp"
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+    yazi "$@" --cwd-file="$tmp"
+    if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+        builtin cd -- "$cwd"
+    fi
+    rm -f -- "$tmp"
 }
 
 # Vi mode
@@ -273,13 +293,13 @@ command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
 # pnpm completions
 if command -v pnpm >/dev/null 2>&1; then
-  _pnpm_completion() {
-    local IFS=$'\n'
-    local cur="${COMP_WORDS[COMP_CWORD]}"
-    local completions=$(pnpm completion zsh 2>/dev/null)
-    COMPREPLY=($(compgen -W "$completions" -- "$cur"))
-  }
-  eval "$(pnpm completion zsh 2>/dev/null)" 2>/dev/null
+    _pnpm_completion() {
+        local IFS=$'\n'
+        local cur="${COMP_WORDS[COMP_CWORD]}"
+        local completions=$(pnpm completion zsh 2>/dev/null)
+        COMPREPLY=($(compgen -W "$completions" -- "$cur"))
+    }
+    eval "$(pnpm completion zsh 2>/dev/null)" 2>/dev/null
 fi
 
 # ZSH plugins
@@ -292,7 +312,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 17)
 
 # Terminal greeting (only on first shell, not tmux panes)
 if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
-  fastfetch
+    fastfetch
 fi
 
 # Machine-local overrides (gitignored). Use for tokens, host-specific paths.

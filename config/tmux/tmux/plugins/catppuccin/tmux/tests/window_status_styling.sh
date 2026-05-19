@@ -3,10 +3,10 @@
 # Unsets (removes) any styling options that will contaminate
 # subsequent test runs.
 function reset() {
-  tmux set -gu @catppuccin_window_current_left_separator
-  tmux set -gu @catppuccin_window_current_middle_separator
-  tmux set -gu @catppuccin_window_current_right_separator
-  tmux set -gu @catppuccin_window_status_style
+    tmux set -gu @catppuccin_window_current_left_separator
+    tmux set -gu @catppuccin_window_current_middle_separator
+    tmux set -gu @catppuccin_window_current_right_separator
+    tmux set -gu @catppuccin_window_status_style
 }
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" &>/dev/null && pwd -P)

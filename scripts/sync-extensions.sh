@@ -16,13 +16,16 @@ install_via_cli() {
         echo "  $editor: skip ($cli CLI not on PATH)"
         return
     fi
-    [ -f "$manifest" ] || { echo "  $editor: skip (no manifest)"; return; }
+    [ -f "$manifest" ] || {
+        echo "  $editor: skip (no manifest)"
+        return
+    }
     echo "  $editor: installing from $manifest"
     while IFS= read -r ext; do
         [ -n "$ext" ] || continue
-        "$cli" --install-extension "$ext" --force >/dev/null 2>&1 \
-            && echo "    + $ext" \
-            || echo "    ! failed: $ext"
+        "$cli" --install-extension "$ext" --force >/dev/null 2>&1 &&
+            echo "    + $ext" ||
+            echo "    ! failed: $ext"
     done < <(extract_ids "$manifest")
 }
 
@@ -44,5 +47,8 @@ case "$TARGET" in
         install_via_cli cursor cursor
         print_zed_list
         ;;
-    *) echo "usage: $0 [vscode|cursor|zed|all]"; exit 1 ;;
+    *)
+        echo "usage: $0 [vscode|cursor|zed|all]"
+        exit 1
+        ;;
 esac

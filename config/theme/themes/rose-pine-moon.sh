@@ -20,7 +20,7 @@ THEME_HIGHLIGHT_MED="44415a"
 THEME_HIGHLIGHT_HIGH="56526e"
 
 # Semantic aliases (used by all tools)
-THEME_ACCENT="$THEME_IRIS"      # main accent / focus
+THEME_ACCENT="$THEME_IRIS" # main accent / focus
 THEME_RED="$THEME_LOVE"
 THEME_GREEN="$THEME_PINE"
 THEME_YELLOW="$THEME_GOLD"
@@ -35,7 +35,7 @@ THEME_BAT="rose-pine-moon"
 THEME_STARSHIP="rose_pine_moon"
 THEME_NVIM_COLORSCHEME="rose-pine-moon"
 THEME_NVIM_PLUGIN="rose-pine"
-THEME_YAZI="catppuccin-mocha"  # rose-pine yazi flavor maintained separately
+THEME_YAZI="catppuccin-mocha" # rose-pine yazi flavor maintained separately
 THEME_TMUX_FLAVOR="rose-pine-moon"
 THEME_FASTFETCH_LOGO_COLORS=("magenta" "blue")
 THEME_ZED="Rosé Pine Moon"

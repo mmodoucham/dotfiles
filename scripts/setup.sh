@@ -12,7 +12,7 @@ warn() { printf "⚠️  %s\n" "$*"; }
 err() { printf "❌ %s\n" "$*" >&2; }
 
 # Find the absolute path of the directory where this script is located
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 
 # Define the repository root as the parent directory of this script
 REPO_ROOT=$(dirname "$SCRIPT_DIR")
@@ -32,8 +32,8 @@ echo "------------------------------------"
 
 # -------- Safety: not root --------
 if [ "$EUID" -eq 0 ]; then
-  err "This script should not be run as root. Please run as a normal user."
-  exit 1
+    err "This script should not be run as root. Please run as a normal user."
+    exit 1
 fi
 
 # -------- Optional: warm up sudo (you'll be prompted once) --------
@@ -43,18 +43,18 @@ sudo -v || true
 # -------- Homebrew install / init --------
 info "--- CHECKING IF HOMEBREW IS INSTALLED ---"
 if ! command -v brew &>/dev/null; then
-  warn "Homebrew not found. Installing Homebrew..."
-  if ! NONINTERACTIVE=1 /bin/bash -c \
-    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" \
-    >"$HOME/setup.brew-install.log" 2>&1; then
-    err "Homebrew install failed. See ~/setup.brew-install.log"
-    exit 1
-  fi
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-  ok "Homebrew installed and environment loaded"
+    warn "Homebrew not found. Installing Homebrew..."
+    if ! NONINTERACTIVE=1 /bin/bash -c \
+        "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" \
+        >"$HOME/setup.brew-install.log" 2>&1; then
+        err "Homebrew install failed. See ~/setup.brew-install.log"
+        exit 1
+    fi
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+    ok "Homebrew installed and environment loaded"
 else
-  ok "Homebrew already installed."
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+    ok "Homebrew already installed."
+    eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
 # -------- Brew Bundle --------
@@ -66,8 +66,8 @@ warn "You may also see prompts for helper tools or Keychain access — this is n
 echo "==============================================================================================================="
 BREWFILE="$REPO_ROOT/config/brew/Brewfile"
 [ -r "$BREWFILE" ] || {
-  err "Brewfile not found at '$BREWFILE'."
-  exit 1
+    err "Brewfile not found at '$BREWFILE'."
+    exit 1
 }
 
 set +e
@@ -76,41 +76,41 @@ BUNDLE_RC=${PIPESTATUS[0]}
 set -e
 
 if [ "$BUNDLE_RC" -ne 0 ]; then
-  warn "brew bundle reported failures (exit $BUNDLE_RC). Check ~/setup.brew.log. Continuing..."
+    warn "brew bundle reported failures (exit $BUNDLE_RC). Check ~/setup.brew.log. Continuing..."
 else
-  ok "Brewfile installed. (Details: ~/setup.brew.log)"
+    ok "Brewfile installed. (Details: ~/setup.brew.log)"
 fi
 
 # -------- Install SbarLua --------
 info "Installing Sbarlua"
 # Install readline if it's missing, as it's a common dependency for SbarLua
 if ! brew list --formula | grep -q 'readline'; then
-  warn "readline not found. Installing..."
-  if brew install readline &>/dev/null; then
-    ok "readline installed."
-  else
-    err "Failed to install readline. Skipping SbarLua."
-    exit 1
-  fi
+    warn "readline not found. Installing..."
+    if brew install readline &>/dev/null; then
+        ok "readline installed."
+    else
+        err "Failed to install readline. Skipping SbarLua."
+        exit 1
+    fi
 fi
 
 # Install Lua if it's missing, as it's required for SbarLua
 if ! brew list --formula lua &>/dev/null; then
-  warn "Lua not found. Installing..."
-  if ! brew install lua >/dev/null 2>&1; then
-    err "Failed to install Lua. Skipping SbarLua."
-    exit 1
-  fi
+    warn "Lua not found. Installing..."
+    if ! brew install lua >/dev/null 2>&1; then
+        err "Failed to install Lua. Skipping SbarLua."
+        exit 1
+    fi
 else
-  ok "Lua already installed."
+    ok "Lua already installed."
 fi
 
 # Clone, build, and install SbarLua
 if (git clone https://github.com/FelixKratz/SbarLua.git /tmp/SbarLua && cd /tmp/SbarLua/ && make install && rm -rf /tmp/SbarLua/) >"$HOME/setup.sbarlua.log" 2>&1; then
-  ok "SbarLua installed successfully. (Details: ~/setup.sbarlua.log)"
+    ok "SbarLua installed successfully. (Details: ~/setup.sbarlua.log)"
 else
-  err "SbarLua installation failed. Check ~/setup.sbarlua.log for details."
-  exit 1
+    err "SbarLua installation failed. Check ~/setup.sbarlua.log for details."
+    exit 1
 fi
 
 # -------- Stow dotfiles --------
@@ -119,21 +119,21 @@ mkdir -p "$HOME/.config"
 
 # Remove existing targets that would conflict with stow
 for dir in "$REPO_ROOT"/config/*/; do
-  name=$(basename "$dir")
-  target="$HOME/.config/$name"
-  if [ -e "$target" ] || [ -L "$target" ]; then
-    rm -rf "$target"
-  fi
+    name=$(basename "$dir")
+    target="$HOME/.config/$name"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        rm -rf "$target"
+    fi
 done
 
 # Remove existing zsh targets that would conflict with stow
 for file in "$REPO_ROOT"/zsh/.*; do
-  name=$(basename "$file")
-  [ "$name" = "." ] || [ "$name" = ".." ] && continue
-  target="$HOME/$name"
-  if [ -e "$target" ] || [ -L "$target" ]; then
-    rm -f "$target"
-  fi
+    name=$(basename "$file")
+    [ "$name" = "." ] || [ "$name" = ".." ] && continue
+    target="$HOME/$name"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        rm -f "$target"
+    fi
 done
 
 # Use $SCRIPT_DIR as the source directory for stow
@@ -150,34 +150,34 @@ mkdir -p "$(dirname "$TPM_DIR")"
 
 # Install TPM if missing
 if [ ! -d "$TPM_DIR" ]; then
-  git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" > "$HOME/setup.tpm.log" 2>&1 \
-    && ok "TPM installed successfully." \
-    || err "TPM installation failed. Check ~/setup.tpm.log"
+    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" >"$HOME/setup.tpm.log" 2>&1 &&
+        ok "TPM installed successfully." ||
+        err "TPM installation failed. Check ~/setup.tpm.log"
 else
-  ok "TPM already installed."
+    ok "TPM already installed."
 fi
 
 # Ensure tmux itself is installed before continuing
 if ! command -v tmux >/dev/null 2>&1; then
-  err "tmux not found in PATH. Check your Brewfile installation."
-  exit 1
+    err "tmux not found in PATH. Check your Brewfile installation."
+    exit 1
 fi
 
 # Initialize tmux environment (needed for TPM to install plugins)
 info "Installing Tmux plugins via TPM..."
 if [ -f "$HOME/.config/tmux/tmux.conf" ]; then
-  tmux start-server
-  tmux new-session -d -s bootstrap
-  tmux source-file "$HOME/.config/tmux/tmux.conf"
-  if [ -x "$TPM_DIR/bin/install_plugins" ]; then
-    "$TPM_DIR/bin/install_plugins" >"$HOME/setup.tpm-plugins.log" 2>&1
-    ok "Tmux plugins installed. (Details: ~/setup.tpm-plugins.log)"
-  else
-    warn "TPM installer missing; plugins not auto-installed. Run 'Ctrl-s + I' inside tmux."
-  fi
-  tmux kill-server
+    tmux start-server
+    tmux new-session -d -s bootstrap
+    tmux source-file "$HOME/.config/tmux/tmux.conf"
+    if [ -x "$TPM_DIR/bin/install_plugins" ]; then
+        "$TPM_DIR/bin/install_plugins" >"$HOME/setup.tpm-plugins.log" 2>&1
+        ok "Tmux plugins installed. (Details: ~/setup.tpm-plugins.log)"
+    else
+        warn "TPM installer missing; plugins not auto-installed. Run 'Ctrl-s + I' inside tmux."
+    fi
+    tmux kill-server
 else
-  warn "tmux.conf not found. Skipping plugin installation."
+    warn "tmux.conf not found. Skipping plugin installation."
 fi
 
 # Reload tmux config so plugins take effect
@@ -190,54 +190,55 @@ ok "Tmux configuration loaded and verified"
 info "Applying macOS defaults..."
 DEFAULTS_SCRIPT="$SCRIPT_DIR/macos-defaults.sh"
 if [ -r "$DEFAULTS_SCRIPT" ]; then
-  source "$DEFAULTS_SCRIPT"
-  ok "macOS defaults applied."
+    # shellcheck source=macos-defaults.sh
+    source "$DEFAULTS_SCRIPT"
+    ok "macOS defaults applied."
 else
-  warn "macOS defaults script not found: $DEFAULTS_SCRIPT"
+    warn "macOS defaults script not found: $DEFAULTS_SCRIPT"
 fi
 
 # -------- Git config migration --------
 info "Setting up git config..."
 if [ -f "$HOME/.gitconfig" ]; then
-  warn "Migrating ~/.gitconfig to ~/.config/git/config (stow-managed)"
-  # Backup and remove so stow's config/git/config takes over
-  cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
-  rm -f "$HOME/.gitconfig"
-  ok "Old .gitconfig backed up to ~/.gitconfig.backup"
+    warn "Migrating ~/.gitconfig to ~/.config/git/config (stow-managed)"
+    # Backup and remove so stow's config/git/config takes over
+    cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
+    rm -f "$HOME/.gitconfig"
+    ok "Old .gitconfig backed up to ~/.gitconfig.backup"
 fi
 
 # -------- Aerospace setup --------
 info "Running Aerospace setup..."
 AERO_SCRIPT="$SCRIPT_DIR/aerospace-setup.sh"
 if [ -r "$AERO_SCRIPT" ]; then
-  # shellcheck source=./aerospace-setup.sh
-  source "$AERO_SCRIPT"
-  ok "Aerospace setup script executed."
+    # shellcheck source=./aerospace-setup.sh
+    source "$AERO_SCRIPT"
+    ok "Aerospace setup script executed."
 else
-  warn "Aerospace setup script not found or not readable: $AERO_SCRIPT."
+    warn "Aerospace setup script not found or not readable: $AERO_SCRIPT."
 fi
 
 # Ensure AeroSpace is in macOS Login Items (adds it to "Open at Login")
 if command -v osascript >/dev/null 2>&1; then
-  # remove existing, then add cleanly
-  osascript -e 'tell application "System Events" to if exists login item "AeroSpace" then delete login item "AeroSpace"' 2>/dev/null || true
-  osascript -e 'tell application "System Events" to make login item at end with properties {name:"AeroSpace", path:"/Applications/AeroSpace.app", hidden:true}' >/dev/null 2>&1
+    # remove existing, then add cleanly
+    osascript -e 'tell application "System Events" to if exists login item "AeroSpace" then delete login item "AeroSpace"' 2>/dev/null || true
+    osascript -e 'tell application "System Events" to make login item at end with properties {name:"AeroSpace", path:"/Applications/AeroSpace.app", hidden:true}' >/dev/null 2>&1
 fi
 
 # -------- Services --------
 info "Starting borders service..."
 if brew services start borders >/dev/null 2>&1; then
-  ok "borders started successfully."
+    ok "borders started successfully."
 else
-  err "borders failed to start."
-  exit 1
+    err "borders failed to start."
+    exit 1
 fi
 
 info "Reloading Sketchybar..."
 if sketchybar --reload >/dev/null 2>&1; then
-  ok "Sketchybar reloaded."
+    ok "Sketchybar reloaded."
 else
-  warn "Sketchybar reload failed or not running."
+    warn "Sketchybar reload failed or not running."
 fi
 sleep 2
 
@@ -262,8 +263,8 @@ SEC=$((ELAPSED % 60))
 info "Setup complete. Shell will reload in 5 seconds..."
 printf "Reloading in"
 for i in 5 4 3 2 1; do
-  printf " %s" "$i"
-  sleep 1
+    printf " %s" "$i"
+    sleep 1
 done
 printf "…\n"
 

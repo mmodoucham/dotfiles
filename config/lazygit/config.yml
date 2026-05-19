@@ -6,24 +6,24 @@ gui:
   border: rounded
   theme:
     activeBorderColor:
-      - "#82aaff"
+      - "#e8b563"
       - bold
     inactiveBorderColor:
-      - "#545c7e"
+      - "#4a443c"
     searchingActiveBorderColor:
-      - "#ffc777"
+      - "#e8b563"
       - bold
     optionsTextColor:
-      - "#82aaff"
+      - "#e8b563"
     selectedLineBgColor:
       - default
       - reverse
     cherryPickedCommitBgColor:
-      - "#82aaff"
+      - "#e8b563"
     cherryPickedCommitFgColor:
-      - "#82aaff"
+      - "#e8b563"
     unstagedChangesColor:
-      - "#ffc777"
+      - "#e8b563"
     defaultFgColor:
       - default
 git:

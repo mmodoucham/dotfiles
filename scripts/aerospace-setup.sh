@@ -10,23 +10,23 @@ log() { printf "[aerospace-setup] %s\n" "$*"; }
 
 # --- Ensure AeroSpace is installed ---
 if ! command -v brew >/dev/null 2>&1; then
-  log "Error: Homebrew not found on PATH. Run this after Homebrew is installed."
-  exit 1
+    log "Error: Homebrew not found on PATH. Run this after Homebrew is installed."
+    exit 1
 fi
 
 if ! brew list --cask aerospace >/dev/null 2>&1; then
-  log "Installing AeroSpace via Homebrew cask…"
-  brew install --cask aerospace
+    log "Installing AeroSpace via Homebrew cask…"
+    brew install --cask aerospace
 else
-  log "AeroSpace already installed."
+    log "AeroSpace already installed."
 fi
 
 # --- Start AeroSpace now ---
 if [ -d "/Applications/AeroSpace.app" ]; then
-  log "Starting AeroSpace via open -a"
-  open -a "AeroSpace" || true
+    log "Starting AeroSpace via open -a"
+    open -a "AeroSpace" || true
 else
-  log "Warning: /Applications/AeroSpace.app not found; skipping start."
+    log "Warning: /Applications/AeroSpace.app not found; skipping start."
 fi
 
 # Ensure exactly one Login Item; no LaunchAgent

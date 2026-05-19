@@ -5,4 +5,3 @@ require("config.autocmds")
 
 -- Bootstrap lazy.nvim
 require("config.lazy")
-

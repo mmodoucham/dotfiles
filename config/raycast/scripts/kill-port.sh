@@ -15,8 +15,8 @@ PORT="$1"
 PIDS=$(lsof -ti :"$PORT" 2>/dev/null)
 
 if [ -z "$PIDS" ]; then
-  echo "No process on port $PORT"
-  exit 0
+    echo "No process on port $PORT"
+    exit 0
 fi
 
 echo "$PIDS" | xargs kill -9 2>/dev/null

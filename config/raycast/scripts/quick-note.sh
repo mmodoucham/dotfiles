@@ -19,9 +19,9 @@ FILE="$INBOX/$DATE-quick-note.md"
 mkdir -p "$INBOX"
 
 if [ -f "$FILE" ]; then
-  echo -e "\n- **$TIME** $1" >> "$FILE"
+    echo -e "\n- **$TIME** $1" >>"$FILE"
 else
-  echo -e "# Quick Notes - $DATE\n\n- **$TIME** $1" > "$FILE"
+    echo -e "# Quick Notes - $DATE\n\n- **$TIME** $1" >"$FILE"
 fi
 
 echo "Note saved to Inbox"

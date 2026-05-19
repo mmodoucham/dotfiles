@@ -57,20 +57,20 @@ map("n", "<leader>gf", "<cmd>Telescope git_status<cr>", { desc = "Git changed fi
 
 -- Claude Code: open in a tmux pane (right split)
 map("n", "<leader>cc", function()
-  local cwd = vim.fn.getcwd()
-  vim.fn.system("tmux split-window -h -l 80 -c " .. vim.fn.shellescape(cwd) .. " 'claude'")
+	local cwd = vim.fn.getcwd()
+	vim.fn.system("tmux split-window -h -l 80 -c " .. vim.fn.shellescape(cwd) .. " 'claude'")
 end, { desc = "Open Claude Code (tmux pane)" })
 
 -- Claude Code: open in a tmux popup
 map("n", "<leader>cC", function()
-  local cwd = vim.fn.getcwd()
-  vim.fn.system("tmux display-popup -E -w 85% -h 85% -d " .. vim.fn.shellescape(cwd) .. " 'claude'")
+	local cwd = vim.fn.getcwd()
+	vim.fn.system("tmux display-popup -E -w 85% -h 85% -d " .. vim.fn.shellescape(cwd) .. " 'claude'")
 end, { desc = "Open Claude Code (tmux popup)" })
 
 -- Claude Code: continue last conversation
 map("n", "<leader>cR", function()
-  local cwd = vim.fn.getcwd()
-  vim.fn.system("tmux split-window -h -l 80 -c " .. vim.fn.shellescape(cwd) .. " 'claude --continue'")
+	local cwd = vim.fn.getcwd()
+	vim.fn.system("tmux split-window -h -l 80 -c " .. vim.fn.shellescape(cwd) .. " 'claude --continue'")
 end, { desc = "Continue Claude conversation" })
 
 -- Select all

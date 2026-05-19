@@ -40,4 +40,3 @@ set -ogq @thm_surface_1 "#{{ palette.surface1.hex | lower }}"
 set -ogq @thm_surface_0 "#{{ palette.surface0.hex | lower }}"
 set -ogq @thm_mantle "#{{ palette.mantle.hex | lower }}"
 set -ogq @thm_crust "#{{ palette.crust.hex | lower }}"
-

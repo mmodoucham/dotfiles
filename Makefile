@@ -33,9 +33,12 @@ sync: link theme reload
 	@echo "sync complete"
 
 check:
-	@command -v shellcheck >/dev/null && shellcheck scripts/*.sh $(CONFIG)/theme/*.sh || echo "shellcheck not installed"
-	@command -v stylua >/dev/null && stylua --check $(CONFIG)/sketchybar $(CONFIG)/nvim 2>/dev/null || echo "stylua not installed"
+	@command -v pre-commit >/dev/null && pre-commit run --all-files || echo "pre-commit not installed"
 
 fmt:
 	@command -v shfmt >/dev/null && shfmt -w -i 4 scripts/*.sh $(CONFIG)/theme/*.sh || echo "shfmt not installed"
 	@command -v stylua >/dev/null && stylua $(CONFIG)/sketchybar $(CONFIG)/nvim 2>/dev/null || true
+
+hooks-install:
+	@pre-commit install
+	@echo "pre-commit installed at .git/hooks/pre-commit"
