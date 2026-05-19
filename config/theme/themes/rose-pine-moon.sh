@@ -38,3 +38,5 @@ THEME_NVIM_PLUGIN="rose-pine"
 THEME_YAZI="catppuccin-mocha"  # rose-pine yazi flavor maintained separately
 THEME_TMUX_FLAVOR="rose-pine-moon"
 THEME_FASTFETCH_LOGO_COLORS=("magenta" "blue")
+THEME_ZED="Rosé Pine Moon"
+THEME_VSCODE="Rosé Pine Moon"

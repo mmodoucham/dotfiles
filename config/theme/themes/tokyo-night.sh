@@ -29,3 +29,5 @@ THEME_NVIM_PLUGIN="tokyonight"
 THEME_YAZI="catppuccin-mocha"  # no upstream tokyo-night yazi flavor
 THEME_TMUX_FLAVOR="tokyo-night"
 THEME_FASTFETCH_LOGO_COLORS=("blue" "magenta")
+THEME_ZED="One Dark"
+THEME_VSCODE="Tokyo Night"

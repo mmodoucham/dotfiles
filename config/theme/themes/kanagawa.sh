@@ -30,3 +30,5 @@ THEME_NVIM_PLUGIN="kanagawa"
 THEME_YAZI="catppuccin-mocha"  # no upstream kanagawa yazi flavor
 THEME_TMUX_FLAVOR="kanagawa"
 THEME_FASTFETCH_LOGO_COLORS=("blue" "cyan")
+THEME_ZED="Andromeda"
+THEME_VSCODE="Kanagawa"

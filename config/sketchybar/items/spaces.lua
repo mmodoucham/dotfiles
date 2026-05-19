@@ -2,6 +2,30 @@ local appearance = require("appearance")
 local app_icons = require("helpers.app_icons")
 local sbar = require("sketchybar")
 
+local workspace_names = {
+	["1"] = "Browser",
+	["2"] = "Terminal",
+	["3"] = "Code",
+	["4"] = "Editing",
+	["5"] = "Dev Tools",
+	["6"] = "6",
+	["7"] = "7",
+	["8"] = "8",
+	["9"] = "9",
+	["A"] = "Misc",
+	["C"] = "Comms",
+	["D"] = "Docs",
+	["M"] = "Media",
+	["R"] = "Roam",
+}
+
+local function workspace_icon(workspace_index, expanded)
+	if expanded and workspace_names[workspace_index] then
+		return workspace_index .. ": " .. workspace_names[workspace_index]
+	end
+	return workspace_index
+end
+
 local query_workspaces =
 	"aerospace list-workspaces --all --format '%{workspace}%{monitor-appkit-nsscreen-screens-id}' --json"
 
@@ -176,10 +200,33 @@ sbar.exec(query_workspaces, function(workspaces_and_monitors)
 
 			sbar.animate("tanh", 10, function()
 				workspace:set({
-					icon = { highlight = is_focused },
+					icon = {
+						highlight = is_focused,
+						string = workspace_icon(workspace_index, is_focused),
+					},
 					label = { highlight = is_focused },
 					blur_radius = 30,
 				})
+			end)
+		end)
+
+		workspace:subscribe("mouse.entered", function()
+			sbar.animate("tanh", 15, function()
+				workspace:set({
+					icon = { string = workspace_icon(workspace_index, true) },
+				})
+			end)
+		end)
+
+		workspace:subscribe("mouse.exited", function()
+			sbar.exec("aerospace list-workspaces --focused", function(focused)
+				focused = focused:match("^%s*(.-)%s*$")
+				local is_focused = focused == workspace_index
+				sbar.animate("tanh", 15, function()
+					workspace:set({
+						icon = { string = workspace_icon(workspace_index, is_focused) },
+					})
+				end)
 			end)
 		end)
 	end
@@ -206,7 +253,10 @@ sbar.exec(query_workspaces, function(workspaces_and_monitors)
 	sbar.exec("aerospace list-workspaces --focused", function(focused_workspace)
 		focused_workspace = focused_workspace:match("^%s*(.-)%s*$")
 		workspaces[focused_workspace]:set({
-			icon = { highlight = true },
+			icon = {
+				highlight = true,
+				string = workspace_icon(focused_workspace, true),
+			},
 			label = { highlight = true },
 		})
 	end)

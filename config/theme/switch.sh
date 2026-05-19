@@ -183,6 +183,48 @@ return {
 }
 EOF
 
+# --- zed -----------------------------------------------------------------
+ZED_SETTINGS="$HOME/.config/zed/settings.json"
+if [ -f "$ZED_SETTINGS" ] && [ -n "${THEME_ZED:-}" ]; then
+    python3 - "$ZED_SETTINGS" "$THEME_ZED" <<'PY'
+import json, sys, re
+path, zed_theme = sys.argv[1], sys.argv[2]
+src = open(path).read()
+stripped = re.sub(r"^\s*//.*$", "", src, flags=re.MULTILINE)
+decoder = json.JSONDecoder()
+try:
+    data, end = decoder.raw_decode(stripped.lstrip())
+except json.JSONDecodeError as e:
+    print(f"  zed: skip (settings.json not valid JSON: {e})")
+    sys.exit(0)
+trailing = src[len(src) - (len(stripped.lstrip()) - end):]
+if isinstance(data.get("theme"), dict):
+    data["theme"]["dark"] = zed_theme
+    data["theme"]["light"] = zed_theme
+else:
+    data["theme"] = zed_theme
+open(path, "w").write(json.dumps(data, indent=2) + trailing if trailing.strip() else json.dumps(data, indent=2) + "\n")
+PY
+fi
+
+# --- vscode --------------------------------------------------------------
+VSCODE_SETTINGS="$HOME/Library/Application Support/Code/User/settings.json"
+if [ -f "$VSCODE_SETTINGS" ] && [ -n "${THEME_VSCODE:-}" ]; then
+    python3 - "$VSCODE_SETTINGS" "$THEME_VSCODE" <<'PY'
+import json, sys, re
+path, vsc_theme = sys.argv[1], sys.argv[2]
+src = open(path).read()
+stripped = re.sub(r"^\s*//.*$", "", src, flags=re.MULTILINE)
+try:
+    data = json.loads(stripped)
+except json.JSONDecodeError as e:
+    print(f"  vscode: skip (settings.json not valid JSON: {e})")
+    sys.exit(0)
+data["workbench.colorTheme"] = vsc_theme
+open(path, "w").write(json.dumps(data, indent=4) + "\n")
+PY
+fi
+
 # --- sketchybar ----------------------------------------------------------
 brew services restart sketchybar >/dev/null 2>&1 || true
 

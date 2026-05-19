@@ -30,3 +30,5 @@ THEME_NVIM_PLUGIN="catppuccin"
 THEME_YAZI="catppuccin-mocha"
 THEME_TMUX_FLAVOR="mocha"
 THEME_FASTFETCH_LOGO_COLORS=("magenta" "cyan")
+THEME_ZED="Catppuccin Mocha"
+THEME_VSCODE="Catppuccin Mocha"
