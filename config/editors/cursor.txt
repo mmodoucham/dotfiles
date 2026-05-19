@@ -1,0 +1,7 @@
+# Cursor extension IDs — mirrors VS Code marketplace IDs.
+# Populate by running: cursor --list-extensions > config/editors/cursor.txt
+
+dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+eamodio.gitlens
+vscodevim.vim

@@ -1,0 +1,10 @@
+# Zed extension IDs — Zed has no CLI install yet. Use ":zed: extensions" inside Zed.
+# This list is documentation-only; the sync script prints it.
+
+catppuccin
+gruvbox
+rose-pine
+tokyo-night
+basher
+nix
+toml

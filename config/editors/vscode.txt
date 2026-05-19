@@ -1,0 +1,12 @@
+# VS Code extension IDs — one per line. Comments and blank lines are ignored.
+# Install with: scripts/sync-extensions.sh
+# Populate by running: code --list-extensions > config/editors/vscode.txt
+
+dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+eamodio.gitlens
+github.copilot
+github.copilot-chat
+ms-vscode.vscode-typescript-next
+vscodevim.vim
+catppuccin.catppuccin-vsc
