@@ -21,7 +21,12 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:color_blue bg:color_bg3)\
+[](fg:color_blue bg:color_purple)\
+$terraform\
+$helm\
+$kubernetes\
+$gcloud\
+[](fg:color_purple bg:color_bg3)\
 $docker_context\
 $conda\
 $pixi\
@@ -185,3 +190,35 @@ vimcmd_symbol = '[](bold fg:color_green)'
 vimcmd_replace_one_symbol = '[](bold fg:color_purple)'
 vimcmd_replace_symbol = '[](bold fg:color_purple)'
 vimcmd_visual_symbol = '[](bold fg:color_yellow)'
+
+[terraform]
+disabled = false
+symbol = "󱁢"
+style = "bg:color_purple"
+format = '[[ $symbol $workspace ](fg:color_fg0 bg:color_purple)]($style)'
+detect_files = []
+detect_folders = []
+detect_extensions = []
+
+[helm]
+disabled = false
+symbol = "󰠳"
+style = "bg:color_purple"
+format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_purple)]($style)'
+detect_files = []
+detect_folders = []
+
+[kubernetes]
+disabled = false
+symbol = "󱃾"
+style = "bg:color_purple"
+format = '[[ $symbol $context( \($namespace\)) ](fg:color_fg0 bg:color_purple)]($style)'
+detect_files = []
+detect_folders = []
+detect_extensions = []
+
+[gcloud]
+disabled = false
+symbol = "󱇶"
+style = "bg:color_purple"
+format = '[[ $symbol $account ](fg:color_fg0 bg:color_purple)]($style)'
