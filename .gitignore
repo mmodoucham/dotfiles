@@ -27,3 +27,6 @@ config/tmux/plugins/
 # Karabiner auto-backups
 config/karabiner/automatic_backups/
 config/nvim/lua/plugins/active-theme.lua
+
+# Codex local config (contains API tokens)
+.codex/
