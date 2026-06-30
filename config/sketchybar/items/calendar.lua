@@ -25,6 +25,21 @@ local cal = sbar.add("item", {
 	padding_right = 1,
 })
 
+local function pacific_time()
+	local handle = io.popen("TZ='America/Los_Angeles' date +'%H:%M %Z'")
+	if not handle then
+		return nil
+	end
+	local result = handle:read("*l")
+	handle:close()
+	return result
+end
+
 cal:subscribe({ "forced", "routine", "system_woke" }, function()
-	cal:set({ icon = os.date("%a %b %d"), label = os.date("%I:%M %p") })
+	local pacific = pacific_time()
+	local label = os.date("%H:%M")
+	if pacific then
+		label = pacific .. "  •  " .. label
+	end
+	cal:set({ icon = os.date("%a %b %d"), label = label })
 end)
