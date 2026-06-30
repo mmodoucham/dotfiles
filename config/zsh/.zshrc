@@ -48,25 +48,34 @@ fi
 # --- NVM (lazy-loaded for fast shell startup) ---
 export NVM_DIR="$HOME/.nvm"
 _load_nvm() {
-    unset -f nvm node npm npx
+    unset -f nvm node npm npx 2>/dev/null
     [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
     [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
 }
+# Wrappers are self-contained: they unset themselves first (no recursion if the
+# real binary never loads), only call _load_nvm if it exists (the wrappers can be
+# inherited into subshells that lack the helper), and fall back to `command` so a
+# missing/failed nvm load still runs the real binary on PATH.
 nvm() {
-    _load_nvm
+    unset -f nvm node npm npx 2>/dev/null
+    (( $+functions[_load_nvm] )) && _load_nvm
+    # nvm.sh defines `nvm` as a function, not a PATH binary, so call it directly.
     nvm "$@"
 }
 node() {
-    _load_nvm
-    node "$@"
+    unset -f nvm node npm npx 2>/dev/null
+    (( $+functions[_load_nvm] )) && _load_nvm
+    command node "$@"
 }
 npm() {
-    _load_nvm
-    npm "$@"
+    unset -f nvm node npm npx 2>/dev/null
+    (( $+functions[_load_nvm] )) && _load_nvm
+    command npm "$@"
 }
 npx() {
-    _load_nvm
-    npx "$@"
+    unset -f nvm node npm npx 2>/dev/null
+    (( $+functions[_load_nvm] )) && _load_nvm
+    command npx "$@"
 }
 
 # Auto-switch node version when entering a directory with .nvmrc
@@ -96,6 +105,26 @@ bq() {
     gcloud --help >/dev/null 2>&1
     bq "$@"
 }
+
+# --- gcloud fast switchers (fzf) ---
+# gcsa: switch active account   gcsp: switch project   gcs: both
+gcsa() {
+    local acct
+    acct=$(gcloud auth list --format="value(account)" 2>/dev/null \
+        | fzf --prompt='gcloud account  ' --height=40% --reverse \
+              --header="Current: $(gcloud config get-value account 2>/dev/null)") || return
+    [[ -n "$acct" ]] && gcloud config set account "$acct"
+}
+gcsp() {
+    local proj
+    proj=$(gcloud projects list --format="value(projectId,name)" 2>/dev/null \
+        | column -t \
+        | fzf --prompt='gcloud project  ' --height=60% --reverse \
+              --header="Account: $(gcloud config get-value account 2>/dev/null) | Current: $(gcloud config get-value project 2>/dev/null)" \
+        | awk '{print $1}') || return
+    [[ -n "$proj" ]] && gcloud config set project "$proj"
+}
+gcs() { gcsa && gcsp; }
 
 # PATH
 export PATH="/opt/homebrew/sbin:$PATH"
