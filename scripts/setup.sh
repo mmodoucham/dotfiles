@@ -117,27 +117,37 @@ fi
 info "Stowing dotfiles..."
 mkdir -p "$HOME/.config"
 
-# Remove existing targets that would conflict with stow
-for dir in "$REPO_ROOT"/config/*/; do
-    name=$(basename "$dir")
-    target="$HOME/.config/$name"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-        rm -rf "$target"
+# Move existing targets out of the way instead of deleting them. Symlinks are
+# dropped (stow recreates them); real files and directories go to a backup.
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+BACKED_UP=0
+
+backup_target() {
+    local target="$1"
+    if [ -L "$target" ]; then
+        rm -f "$target"
+    elif [ -e "$target" ]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$target" "$BACKUP_DIR/"
+        BACKED_UP=$((BACKED_UP + 1))
     fi
+}
+
+for dir in "$REPO_ROOT"/config/*/; do
+    backup_target "$HOME/.config/$(basename "$dir")"
 done
 
-# Remove existing zsh targets that would conflict with stow
 for file in "$REPO_ROOT"/zsh/.*; do
     name=$(basename "$file")
     [ "$name" = "." ] || [ "$name" = ".." ] && continue
-    target="$HOME/$name"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-        rm -f "$target"
-    fi
+    backup_target "$HOME/$name"
 done
 
-# Use $SCRIPT_DIR as the source directory for stow
-stow --dir="$REPO_ROOT" --target="$HOME/.config" config
+if [ "$BACKED_UP" -gt 0 ]; then
+    warn "Moved $BACKED_UP existing config item(s) to $BACKUP_DIR"
+fi
+
+stow --dir="$REPO_ROOT" --target="$HOME/.config" --ignore=automatic_backups config
 stow --dir="$REPO_ROOT" --target="$HOME" zsh
 ok "Dotfiles stowed."
 
