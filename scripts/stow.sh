@@ -6,7 +6,7 @@ echo "[INFO] Restowing dotfiles..."
 
 cd "$(dirname "$0")/.."
 
-stow --restow --target="$HOME/.config" config
+stow --restow --target="$HOME/.config" --ignore=automatic_backups config
 stow --restow --target="$HOME" zsh
 
 mkdir -p "$HOME/.local/bin"
