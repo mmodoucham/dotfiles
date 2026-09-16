@@ -141,6 +141,14 @@ stow --dir="$REPO_ROOT" --target="$HOME/.config" config
 stow --dir="$REPO_ROOT" --target="$HOME" zsh
 ok "Dotfiles stowed."
 
+# -------- Theme commands --------
+info "Linking theme commands into ~/.local/bin..."
+mkdir -p "$HOME/.local/bin"
+for cmd in switch cycle list; do
+    ln -sf "$REPO_ROOT/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
+done
+ok "theme-switch, theme-cycle, theme-list linked."
+
 # -------- Tmux Plugin Manager (TPM) ---------
 info "Installing Tmux Plugin Manager (TPM)..."
 TPM_DIR="$HOME/.config/tmux/plugins/tpm"

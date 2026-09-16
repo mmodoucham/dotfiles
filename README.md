@@ -159,21 +159,25 @@ Open Karabiner-Elements, grant accessibility permissions, and enable the "Caps L
 
 Open tmux and press `Ctrl+S` then `Shift+I` to install plugins (resurrect, continuum, etc.).
 
-### 5. Theme Commands
+### 5. Pick a Theme
 
-Symlink the theme scripts onto your PATH so `theme-switch`, `theme-cycle`, and `theme-list` work from anywhere:
+`setup.sh` links `theme-switch`, `theme-cycle`, and `theme-list` into `~/.local/bin` (run `scripts/stow.sh` to redo this later).
 
 ```bash
-mkdir -p ~/.local/bin
-ln -sf ~/dotfiles-public/config/theme/switch.sh ~/.local/bin/theme-switch
-ln -sf ~/dotfiles-public/config/theme/cycle.sh  ~/.local/bin/theme-cycle
-ln -sf ~/dotfiles-public/config/theme/list.sh   ~/.local/bin/theme-list
 theme-switch
 ```
 
-Run `theme-switch` with no arguments for an fzf picker, or `theme-switch <name>` directly. The active theme is stored in `config/theme/current`.
+No arguments opens an fzf picker; `theme-switch <name>` applies one directly. The active theme is stored in `config/theme/current`.
 
-### 6. Verify
+### 6. Machine-Local Overrides
+
+Project shortcuts, client paths, and secrets belong in `~/.zshrc.local`, which is sourced at the end of `.zshrc` and never committed:
+
+```bash
+cp ~/.config/zsh/.zshrc.local.example ~/.zshrc.local
+```
+
+### 7. Verify
 
 - New terminal loads Starship prompt and aliases
 - `CapsLock+1` switches to workspace 1 (AeroSpace)
