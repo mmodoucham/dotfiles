@@ -1,0 +1,15 @@
+# Machine-local zsh overrides. Copy to ~/.zshrc.local (not tracked by git).
+# Use for tokens, host-specific paths, and project shortcuts.
+
+# --- Project directories ---
+# alias onedrive="cd $HOME/Library/CloudStorage/OneDrive-Personal"
+# alias github="cd $HOME/Library/CloudStorage/OneDrive-Personal/GitHub/"
+# alias work="cd ~/Documents/work/"
+# alias app="cd ~/Documents/work/app"
+
+# --- Claude Code launchers for specific projects ---
+# ccw() { (cd ~/Documents/work && claude "$@"); }
+# ccapp() { (cd ~/Documents/work/app && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
+
+# --- Secrets (never commit these) ---
+# export OPENAI_API_KEY="..."

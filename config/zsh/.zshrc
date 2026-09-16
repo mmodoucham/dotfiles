@@ -164,11 +164,7 @@ alias cc="claude"
 alias ccc="claude --continue"
 
 # Claude in specific project directories
-ccr() { (cd ~/Documents/Roasberry && claude "$@"); }
-ccrf() { (cd ~/Documents/Roasberry/frontend && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
-ccrb() { (cd ~/Documents/Roasberry/Roasberry-Services && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
-cch() { (cd ~/Documents/Roasberry/halo && claude "$@"); }
-ccqc() { (cd ~/Documents/projects/quickchina && claude "$@"); }
+# Per-project launchers (ccr, cch, ...) live in ~/.zshrc.local
 ccd() { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Grep Glob" "$@"); }
 
 # Claude with specific modes
@@ -246,18 +242,9 @@ alias gstp='git stash pop'
 alias lg='lazygit'
 
 # Navigation
-alias onedrive="cd $HOME/Library/CloudStorage/OneDrive-Personal"
 alias dotfiles="cd $HOME/dotfiles-public"
-alias github="cd $HOME/Library/CloudStorage/OneDrive-Personal/GitHub/"
-
-# Projects
-alias rb="cd ~/Documents/Roasberry/"
-alias rfe="cd ~/Documents/Roasberry/frontend"
-alias rbe="cd ~/Documents/Roasberry/Roasberry-Services"
-alias halo="cd ~/Documents/scc/halo"
-alias scc="cd ~/Documents/scc/"
 alias projects="cd ~/Documents/projects/"
-alias qc="cd ~/Documents/projects/quickchina"
+# Project-specific shortcuts (client repos, cloud drives) live in ~/.zshrc.local
 
 # Clipboard
 alias copy='pbcopy'
