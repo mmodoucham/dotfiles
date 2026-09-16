@@ -1,6 +1,11 @@
 #!/bin/bash
 # Uninstall stack on Apple Silicon: remove AeroSpace autostart, stop services,
-# uninstall all Homebrew packages/casks, remove Homebrew, and clean leftovers.
+# remove dotfile symlinks, and uninstall the packages listed in the Brewfile.
+#
+# Usage: uninstall.sh [--all] [--dry-run] [--help]
+#   (default)   Remove only Brewfile packages. Homebrew and other packages stay.
+#   --all       Also remove every other Homebrew package and Homebrew itself.
+#   --dry-run   Print what would be removed and exit without changing anything.
 
 # Exit immediately if a command exits with a non-zero status.
 set -euo pipefail
@@ -10,6 +15,66 @@ info() { printf "\n[INFO] %s\n" "$*"; }
 ok() { printf "✅ %s\n" "$*"; }
 warn() { printf "⚠️  %s\n" "$*"; }
 err() { printf "❌ %s\n" "$*" >&2; }
+
+# -------- Args --------
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+REPO_ROOT=$(dirname "$SCRIPT_DIR")
+BREWFILE="${BREWFILE:-$REPO_ROOT/config/brew/Brewfile}"
+MODE="brewfile"
+DRY_RUN=0
+
+usage() {
+    sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        --all) MODE="all" ;;
+        --dry-run) DRY_RUN=1 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            err "Unknown option: $arg"
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+# Read `brew "name"` / `cask "name"` entries from the Brewfile.
+brewfile_entries() {
+    local kind="$1"
+    [ -f "$BREWFILE" ] || return 0
+    grep -E "^${kind} \"" "$BREWFILE" | sed -E "s/^${kind} \"([^\"]+)\".*/\\1/"
+}
+
+if [ "$DRY_RUN" -eq 1 ]; then
+    echo "Dry run (mode: $MODE). Nothing will be changed."
+    echo
+    echo "Would remove AeroSpace autostart, stop brew services, and unlink dotfiles."
+    if [ "$MODE" = "all" ]; then
+        echo "Would uninstall ALL Homebrew formulae and casks, then Homebrew itself."
+    else
+        echo "Would uninstall these Brewfile formulae:"
+        brewfile_entries brew | sed 's/^/  /'
+        echo "Would uninstall these Brewfile casks:"
+        brewfile_entries cask | sed 's/^/  /'
+        echo "Homebrew and packages outside the Brewfile would be kept."
+    fi
+    exit 0
+fi
+
+if [ "$MODE" = "all" ]; then
+    warn "--all removes EVERY Homebrew package on this machine, including ones not in the Brewfile."
+    printf "Type 'yes' to continue: "
+    read -r answer
+    [ "$answer" = "yes" ] || {
+        info "Aborted."
+        exit 0
+    }
+fi
 
 # Pinpoint failures
 trap 'err "Failed at line $LINENO: $BASH_COMMAND"; exit 1' ERR
@@ -109,8 +174,12 @@ fi
 
 ok "Symlink cleanup verified."
 
-# -------- Uninstall all Homebrew packages & casks --------
-info "Uninstalling Homebrew packages & casks..."
+# -------- Uninstall Homebrew packages & casks --------
+if [ "$MODE" = "all" ]; then
+    info "Uninstalling ALL Homebrew packages & casks..."
+else
+    info "Uninstalling Brewfile packages & casks..."
+fi
 echo "==============================================================================================================="
 warn "Some casks (e.g. Password Manager, VPNs, fonts, browsers) may trigger macOS password prompts."
 warn "This happens because certain apps install into /Applications or /Library/Fonts and require elevated privileges."
@@ -120,15 +189,21 @@ if command -v brew >/dev/null 2>&1; then
     LOG="$HOME/uninstall.brew.log"
     : >"$LOG"
 
-    FORMULAE="$(brew list --formula 2>/dev/null || true)"
-    if [ -n "${FORMULAE:-}" ]; then
+    if [ "$MODE" = "all" ]; then
+        FORMULAE="$(brew list --formula 2>/dev/null || true)"
+        CASKS="$(brew list --cask 2>/dev/null || true)"
+    else
+        FORMULAE="$(brewfile_entries brew | tr '\n' ' ')"
+        CASKS="$(brewfile_entries cask | tr '\n' ' ')"
+    fi
+    if [ -n "${FORMULAE// /}" ]; then
         set +e
-        brew uninstall --force --ignore-dependencies --quiet "$FORMULAE" >>"$LOG" 2>&1
+        # shellcheck disable=SC2086
+        brew uninstall --force --ignore-dependencies --quiet $FORMULAE >>"$LOG" 2>&1
         set -e
     fi
 
-    CASKS="$(brew list --cask 2>/dev/null || true)"
-    if [ -n "${CASKS:-}" ]; then
+    if [ -n "${CASKS// /}" ]; then
         set +e
         for c in $CASKS; do
             brew uninstall --cask --force "$c" >>"$LOG" 2>&1
@@ -151,42 +226,44 @@ else
     warn "Homebrew is not installed. Skipping package uninstallation."
 fi
 
-# -------- Uninstall Homebrew itself --------
-info "Uninstalling Homebrew..."
-if [ -n "$SUDO" ]; then
-    $SUDO rm -f /etc/paths.d/homebrew 2>/dev/null || true
-else
-    warn "Skipping /etc/paths.d/homebrew (no sudo)."
-fi
-rm -rf "$HOME/Library/Caches/Homebrew" "$HOME/Library/Logs/Homebrew" 2>/dev/null || true
-ok "Homebrew core uninstalled."
+# -------- Uninstall Homebrew itself (--all only) --------
+if [ "$MODE" = "all" ]; then
+    info "Uninstalling Homebrew..."
+    if [ -n "$SUDO" ]; then
+        $SUDO rm -f /etc/paths.d/homebrew 2>/dev/null || true
+    else
+        warn "Skipping /etc/paths.d/homebrew (no sudo)."
+    fi
+    rm -rf "$HOME/Library/Caches/Homebrew" "$HOME/Library/Logs/Homebrew" 2>/dev/null || true
+    ok "Homebrew core uninstalled."
 
-# -------- Remove Homebrew directories (Apple Silicon) --------
-info "Removing /opt/homebrew (cleanup)..."
-if [ -n "$SUDO" ]; then
-    $SUDO rm -rf /opt/homebrew/ || true
-else
-    warn "Skipping /opt/homebrew (no sudo)."
-fi
+    info "Removing /opt/homebrew (cleanup)..."
+    if [ -n "$SUDO" ]; then
+        $SUDO rm -rf /opt/homebrew/ || true
+    else
+        warn "Skipping /opt/homebrew (no sudo)."
+    fi
 
-if [ -e /opt/homebrew/ ]; then
-    warn "/opt/homebrew still exists"
-else
-    ok "/opt/homebrew removed"
-fi
+    if [ -e /opt/homebrew/ ]; then
+        warn "/opt/homebrew still exists"
+    else
+        ok "/opt/homebrew removed"
+    fi
 
-if [ -e /etc/paths.d/homebrew ]; then
-    warn "/etc/paths.d/homebrew still exists"
-else
-    ok "/etc/paths.d/homebrew removed"
-fi
+    if [ -e /etc/paths.d/homebrew ]; then
+        warn "/etc/paths.d/homebrew still exists"
+    else
+        ok "/etc/paths.d/homebrew removed"
+    fi
 
-# -------- Verify Homebrew Removal ---------
-info "Verifying Homebrew removal..."
-if command -v brew >/dev/null 2>&1; then
-    warn "brew still on PATH ($(command -v brew)). You may need to restart your shell."
+    info "Verifying Homebrew removal..."
+    if command -v brew >/dev/null 2>&1; then
+        warn "brew still on PATH ($(command -v brew)). You may need to restart your shell."
+    else
+        ok "brew not found on PATH."
+    fi
 else
-    ok "brew not found on PATH."
+    info "Keeping Homebrew and packages outside the Brewfile (use --all to remove everything)."
 fi
 
 # -------- Uninstall SbarLua --------
@@ -232,7 +309,11 @@ SEC=$((ELAPSED % 60))
 
 echo
 ok "UNINSTALLATION COMPLETE"
-info "System restored to a clean slate."
+if [ "$MODE" = "all" ]; then
+    info "System restored to a clean slate."
+else
+    info "Brewfile packages and dotfiles removed. Homebrew was kept."
+fi
 ok "$(printf "Total elapsed: %dm %02ds" "${MIN}" "${SEC}")"
 ok "Uninstallation complete. Please open a new terminal session."
 echo
