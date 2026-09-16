@@ -41,8 +41,23 @@ repos:
   - repo: https://github.com/JohnnyMorganz/StyLua
     rev: v2.5.2
     hooks:
-      - id: stylua
+      - id: stylua-github
         files: '^(config/sketchybar|config/nvim|config/hammerspoon)/.*\.lua$'
-        # appearance.lua uses Lua 5.3 bitwise operators which the pinned stylua
-        # release cannot parse. Skip until the hook bumps its syntax support.
-        exclude: '^config/sketchybar/appearance\.lua$'
+
+  - repo: local
+    hooks:
+      - id: luacheck
+        name: luacheck
+        entry: luacheck
+        language: system
+        types: [lua]
+        args: ["--no-color", "-q"]
+        files: '^(config/sketchybar|config/nvim|config/hammerspoon)/.*\.lua$'
+
+      - id: bats
+        name: bats
+        entry: bats
+        language: system
+        pass_filenames: false
+        args: ["tests"]
+        files: '^(tests/.*\.bats|scripts/.*\.sh|config/theme/.*\.sh)$'

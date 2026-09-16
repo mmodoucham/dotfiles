@@ -20,8 +20,11 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Install pre-commit
-        run: pip install pre-commit
+      - name: Install pre-commit, luacheck, and bats
+        run: |
+          pip install pre-commit
+          sudo apt-get update -q
+          sudo apt-get install -y -q luacheck bats
 
       - name: Run pre-commit
         run: pre-commit run --all-files --show-diff-on-failure

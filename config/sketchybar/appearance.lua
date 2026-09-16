@@ -134,24 +134,36 @@ local ok, active = pcall(dofile, theme_path)
 if not ok or type(active) ~= "table" then
 	active = {
 		name = "fallback-teal",
-		bg = 0xff001f30, surface = 0xff003547, overlay = 0xff003547,
-		muted = 0xff7f8490, subtle = 0xff7f8490, fg = 0xffffffff,
-		accent = 0xff2cf9ed, accent_dim = 0x802cf9ed, accent_t = 0x332cf9ed,
-		red = 0xfffc5d7c, green = 0xff2cf9ed, yellow = 0xffe7c664,
-		blue = 0xff2cf9ed, magenta = 0xff2cf9ed, cyan = 0xff2cf9ed,
-		white = 0xffffffff, black = 0xff000000, transparent = 0x00000000,
+		bg = 0xff001f30,
+		surface = 0xff003547,
+		overlay = 0xff003547,
+		muted = 0xff7f8490,
+		subtle = 0xff7f8490,
+		fg = 0xffffffff,
+		accent = 0xff2cf9ed,
+		accent_dim = 0x802cf9ed,
+		accent_t = 0x332cf9ed,
+		red = 0xfffc5d7c,
+		green = 0xff2cf9ed,
+		yellow = 0xffe7c664,
+		blue = 0xff2cf9ed,
+		magenta = 0xff2cf9ed,
+		cyan = 0xff2cf9ed,
+		white = 0xffffffff,
+		black = 0xff000000,
+		transparent = 0x00000000,
 	}
 end
 M.theme = active
 
 -- Backwards-compatible alias used elsewhere in this file
 M.colors.josean = {
-	bar_bg  = active.bg,
+	bar_bg = active.bg,
 	item_bg = active.surface,
-	accent  = active.accent,
+	accent = active.accent,
 	accent_dim = active.accent_dim,
-	white   = active.fg,
-	text    = active.fg,
+	white = active.fg,
+	text = active.fg,
 }
 
 -- Remap flat namespace so existing items consume active theme
@@ -165,7 +177,7 @@ M.colors.accent_tbright = active.accent_t
 M.colors.white = active.fg
 M.colors.black = 0xff000000
 M.colors.red = active.red
-M.colors.green = active.accent  -- "good state" uses accent for cohesion
+M.colors.green = active.accent -- "good state" uses accent for cohesion
 M.colors.blue = active.accent
 M.colors.yellow = active.yellow
 M.colors.orange = active.yellow
