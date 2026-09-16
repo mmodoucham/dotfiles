@@ -99,10 +99,13 @@ dotfiles-public/
 │   ├── dotfiles-sync.sh     # Commit and push dotfiles changes
 │   ├── mkproject.sh         # Scaffold a project + tmux session
 │   └── extract.sh           # Universal archive extractor
+├── tests/               # bats tests for the shell scripts
 └── zsh/                 # Home-dir dotfiles (stowed to ~/)
 ```
 
 Managed with **GNU Stow**. `config/` symlinks to `~/.config/`, `zsh/` symlinks to `~/`.
+
+Linting and tests run through pre-commit (`pre-commit run --all-files`) and in CI. Shell scripts are tested with [bats](https://github.com/bats-core/bats-core): `bats tests`.
 
 ---
 
@@ -223,13 +226,15 @@ Full reference: `open ~/dotfiles-public/docs/site/index.html` or run `cheat`.
 
 ```bash
 cd ~/dotfiles-public/scripts
-./uninstall.sh
+./uninstall.sh --dry-run   # show what would be removed
+./uninstall.sh             # remove Brewfile packages, symlinks, and services
+./uninstall.sh --all       # also remove every other Homebrew package and Homebrew itself
 ```
 
-Removes Homebrew, all packages, symlinks, and config files. Requires `sudo`.
+The default keeps Homebrew and any packages you installed outside this setup. Requires `sudo`.
 
 > [!WARNING]
-> This removes all Homebrew packages, including ones installed outside this setup. Back up first with `brew bundle dump`.
+> `--all` removes every Homebrew package on the machine. Back up first with `brew bundle dump`.
 
 ---
 
