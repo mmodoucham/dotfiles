@@ -70,6 +70,12 @@ BREWFILE="$REPO_ROOT/config/brew/Brewfile"
     exit 1
 }
 
+# Newer Homebrew refuses casks from third-party taps until they are trusted.
+for tap in $(brew bundle list --file="$BREWFILE" --taps); do
+    brew tap "$tap" >/dev/null 2>&1 || warn "Could not tap $tap"
+    brew trust "$tap" >/dev/null 2>&1 || true
+done
+
 set +e
 brew bundle install --file="$BREWFILE" 2>&1 | tee -a "$HOME/setup.brew.log"
 BUNDLE_RC=${PIPESTATUS[0]}

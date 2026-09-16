@@ -43,7 +43,10 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: |
           brew bundle list --file=config/brew/Brewfile --all >/dev/null
-          brew bundle list --file=config/brew/Brewfile --taps | xargs -n1 brew tap
+          for tap in $(brew bundle list --file=config/brew/Brewfile --taps); do
+            brew tap "$tap"
+            brew trust "$tap" 2>/dev/null || true
+          done
           brew bundle list --file=config/brew/Brewfile --formula | xargs brew info --formula >/dev/null
           brew bundle list --file=config/brew/Brewfile --cask | xargs brew info --cask >/dev/null
 
