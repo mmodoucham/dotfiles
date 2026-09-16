@@ -254,7 +254,8 @@ alias github="cd $HOME/Library/CloudStorage/OneDrive-Personal/GitHub/"
 alias rb="cd ~/Documents/Roasberry/"
 alias rfe="cd ~/Documents/Roasberry/frontend"
 alias rbe="cd ~/Documents/Roasberry/Roasberry-Services"
-alias halo="cd ~/Documents/Roasberry/halo"
+alias halo="cd ~/Documents/scc/halo"
+alias scc="cd ~/Documents/scc/"
 alias projects="cd ~/Documents/projects/"
 alias qc="cd ~/Documents/projects/quickchina"
 
@@ -346,3 +347,6 @@ fi
 
 # Machine-local overrides (gitignored). Use for tokens, host-specific paths.
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# bun completions
+[ -s "/Users/mo/.bun/_bun" ] && source "/Users/mo/.bun/_bun"
