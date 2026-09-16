@@ -129,8 +129,6 @@ sbar.add("item", { position = "right", width = settings.group_paddings, associat
 wifi:subscribe("network_update", function(env)
 	local up = env.upload or "0 Bps"
 	local down = env.download or "0 Bps"
-	local up_color = (up == "000 Bps") and colors.grey or colors.red
-	local down_color = (down == "000 Bps") and colors.grey or colors.blue
 
 	-- Pick the more active color for the icon
 	local icon_color = colors.white
@@ -146,7 +144,7 @@ end)
 
 wifi:subscribe({ "wifi_change", "system_woke" }, function()
 	sbar.exec("ipconfig getifaddr en0", function(ipaddr)
-		local connected = not (ipaddr == "")
+		local connected = ipaddr ~= ""
 		wifi:set({
 			icon = {
 				string = connected and icons.wifi.connected or icons.wifi.disconnected,

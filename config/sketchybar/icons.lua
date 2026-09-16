@@ -84,7 +84,7 @@ local icons = {
 	},
 }
 
-if not (fonts.icons == "NerdFont") then
+if fonts.icons ~= "NerdFont" then
 	return icons.sf_symbols
 else
 	return icons.nerdfont

@@ -144,7 +144,7 @@ end
 
 local function volume_scroll(env)
 	local delta = env.INFO.delta
-	if not (env.INFO.modifier == "ctrl") then
+	if env.INFO.modifier ~= "ctrl" then
 		delta = delta * 10.0
 	end
 
