@@ -24,7 +24,7 @@ jobs:
         run: |
           pip install pre-commit
           sudo apt-get update -q
-          sudo apt-get install -y -q luacheck bats
+          sudo apt-get install -y -q lua-check bats
 
       - name: Run pre-commit
         run: pre-commit run --all-files --show-diff-on-failure
