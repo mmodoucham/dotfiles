@@ -28,7 +28,8 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 - **tmux Session Persistence** -- Sessions auto-save every 10 minutes and restore on reboot. Sessionizer fuzzy-picks projects and creates/attaches sessions.
 - **Smart Navigation** -- Zoxide learns your directories, fzf fuzzy-finds everything with bat previews.
 - **Claude Code Integration** -- Pre-configured aliases to launch Claude in specific project directories with tool permissions.
-- **Catppuccin Macchiato** -- Consistent color theme across terminal, tmux, sketchybar, and borders.
+- **Theme Switcher** -- One command (`theme-switch`) applies a palette across Ghostty, tmux, sketchybar, borders, btop, bat, and Neovim. Ships with catppuccin-mocha, kanagawa, rose-pine-moon, tokyo-night, and warm-dark.
+- **Hammerspoon Automations** -- Quake-style app toggles, monitor hotplug handling, and auto Do-Not-Disturb on calls.
 - **Interactive Cheatsheet** -- A searchable HTML reference with a practice quiz (`cheat` to open).
 
 ---
@@ -45,6 +46,11 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 | [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Window border highlights | `bordersrc` |
 | [Starship](https://starship.rs/) | Shell prompt | `starship.toml` |
 | [Neovim](https://neovim.io/) | Editor (LazyVim) | `nvim/` |
+| [Hammerspoon](https://www.hammerspoon.org/) | macOS automation (app toggles, monitors, DND) | `hammerspoon/` |
+| [sesh](https://github.com/joshmedeski/sesh) | tmux session manager | `sesh/sesh.toml` |
+| [btop](https://github.com/aristocratos/btop) | Resource monitor | `btop/` |
+| [bat](https://github.com/sharkdp/bat) | cat with syntax highlighting | `bat/` |
+| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | System info on shell start | `fastfetch/` |
 | [Raycast](https://www.raycast.com/) | Launcher + script commands | `raycast/scripts/` |
 | [Zoxide](https://github.com/ajeetdsouza/zoxide) | Smart cd that learns your habits | via `.zshrc` |
 | [fzf](https://github.com/junegunn/fzf) | Fuzzy finder (fd + bat powered) | via `.zshrc` |
@@ -59,16 +65,25 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 dotfiles-public/
 ├── config/
 │   ├── aerospace/       # Tiling WM config
+│   ├── bat/             # bat config + themes
 │   ├── borders/         # Window borders
 │   ├── brew/            # Brewfile (all packages)
+│   ├── btop/            # Resource monitor + themes
+│   ├── editors/         # Extension manifests (VS Code, Cursor, Zed)
+│   ├── fastfetch/       # System info on shell start
 │   ├── ghostty/         # Terminal emulator
+│   ├── git/             # Git config
+│   ├── hammerspoon/     # macOS automation (Lua)
 │   ├── karabiner/       # Meh key remap
 │   ├── kitty/           # Alt terminal
-│   ├── neofetch/        # System info
+│   ├── lazygit/         # Lazygit config
+│   ├── neofetch/        # System info (legacy)
 │   ├── nvim/            # Neovim (LazyVim)
 │   ├── raycast/scripts/ # Raycast script commands
+│   ├── sesh/            # tmux session manager
 │   ├── sketchybar/      # Status bar (Lua)
 │   ├── starship/        # Prompt
+│   ├── theme/           # Theme switcher + palettes
 │   ├── tmux/            # tmux + sessionizer
 │   └── zsh/             # Shell config (single source of truth)
 ├── docs/
@@ -76,8 +91,14 @@ dotfiles-public/
 │   └── workflow-cheatsheet.md
 ├── scripts/
 │   ├── setup.sh         # Full automated setup
+│   ├── uninstall.sh     # Tear everything down
+│   ├── stow.sh          # Re-symlink after adding configs
 │   ├── aerospace-setup.sh
-│   └── uninstall.sh
+│   ├── macos-defaults.sh    # System defaults for a keyboard-driven workflow
+│   ├── sync-extensions.sh   # Install editor extensions from config/editors/
+│   ├── dotfiles-sync.sh     # Commit and push dotfiles changes
+│   ├── mkproject.sh         # Scaffold a project + tmux session
+│   └── extract.sh           # Universal archive extractor
 └── zsh/                 # Home-dir dotfiles (stowed to ~/)
 ```
 
@@ -138,18 +159,27 @@ Open Karabiner-Elements, grant accessibility permissions, and enable the "Caps L
 
 Open tmux and press `Ctrl+S` then `Shift+I` to install plugins (resurrect, continuum, etc.).
 
-### 5. Install Extras
+### 5. Theme Commands
+
+Symlink the theme scripts onto your PATH so `theme-switch`, `theme-cycle`, and `theme-list` work from anywhere:
 
 ```bash
-brew install zoxide bat
+mkdir -p ~/.local/bin
+ln -sf ~/dotfiles-public/config/theme/switch.sh ~/.local/bin/theme-switch
+ln -sf ~/dotfiles-public/config/theme/cycle.sh  ~/.local/bin/theme-cycle
+ln -sf ~/dotfiles-public/config/theme/list.sh   ~/.local/bin/theme-list
+theme-switch
 ```
+
+Run `theme-switch` with no arguments for an fzf picker, or `theme-switch <name>` directly. The active theme is stored in `config/theme/current`.
 
 ### 6. Verify
 
 - New terminal loads Starship prompt and aliases
 - `CapsLock+1` switches to workspace 1 (AeroSpace)
 - `Cmd+Space` opens Raycast
-- `tmux` starts with Catppuccin theme at the top
+- `tmux` starts with the active theme applied
+- `theme-list` shows the available themes and marks the active one
 - `lg` opens lazygit, `z` works for directory jumping
 
 ---
@@ -178,6 +208,8 @@ brew install zoxide bat
 | Smart cd | `z <term>` |
 | Lazygit | `lg` |
 | Open cheatsheet | `cheat` |
+| Switch theme | `theme-switch [name]` |
+| Cycle theme | `theme-cycle [next\|prev]` |
 
 Full reference: `open ~/dotfiles-public/docs/site/index.html` or run `cheat`.
 
