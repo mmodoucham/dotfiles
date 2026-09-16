@@ -28,3 +28,37 @@ jobs:
 
       - name: Run pre-commit
         run: pre-commit run --all-files --show-diff-on-failure
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax
+        run: bash -n scripts/*.sh config/theme/*.sh config/tmux/sessionizer.sh
+
+      - name: Validate Brewfile
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          brew bundle list --file=config/brew/Brewfile --all >/dev/null
+          brew bundle list --file=config/brew/Brewfile --taps | xargs -n1 brew tap
+          brew bundle list --file=config/brew/Brewfile --formula | xargs brew info --formula >/dev/null
+          brew bundle list --file=config/brew/Brewfile --cask | xargs brew info --cask >/dev/null
+
+      - name: Stow into a scratch target
+        run: |
+          brew install stow
+          target="$RUNNER_TEMP/home"
+          mkdir -p "$target/.config"
+          stow --dir="$PWD" --target="$target/.config" --ignore=automatic_backups config
+          stow --dir="$PWD" --target="$target" zsh
+          test -L "$target/.config/nvim"
+          test -L "$target/.config/karabiner"
+          test -L "$target/.zshenv"
+
+      - name: Run bats
+        run: |
+          brew install bats-core
+          bats tests
