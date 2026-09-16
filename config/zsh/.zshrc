@@ -349,4 +349,4 @@ fi
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
 # bun completions
-[ -s "/Users/mo/.bun/_bun" ] && source "/Users/mo/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
