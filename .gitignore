@@ -15,11 +15,10 @@ debug
 foo.*
 *.log
 data
-lazy-lock.json
-nvim/lazy-lock.json
 
 # tmux plugins (installed by TPM at runtime)
 config/tmux/plugins/
+config/tmux/tmux/
 
 # Remove Apple Default files
 .DS_Store
