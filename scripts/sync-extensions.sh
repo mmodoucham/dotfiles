@@ -3,7 +3,7 @@
 # Usage: sync-extensions.sh [vscode|cursor|zed|all]
 set -euo pipefail
 
-DOTFILES="$HOME/dotfiles-public"
+DOTFILES="${DOTFILES:-$HOME/dotfiles-public}"
 MANIFEST_DIR="$DOTFILES/config/editors"
 
 extract_ids() {

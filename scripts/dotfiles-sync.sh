@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-DOTFILES="$HOME/dotfiles-public"
+DOTFILES="${DOTFILES:-$HOME/dotfiles-public}"
 cd "$DOTFILES"
 
 if [ -z "$(git status --porcelain)" ]; then
