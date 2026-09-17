@@ -42,11 +42,11 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 | [Karabiner-Elements](https://karabiner-elements.pqrs.org/) | Keyboard remapping (Meh key) | `karabiner/` |
 | [Ghostty](https://ghostty.org/) | Primary terminal emulator | `ghostty.conf` |
 | [tmux](https://github.com/tmux/tmux) | Terminal multiplexer + session persistence | `tmux.conf` |
-| [Sketchybar](https://github.com/FelixKratz/SketchyBar) | Custom macOS status bar (Lua) | `sketchybar/` |
+| [Sketchybar](https://github.com/FelixKratz/SketchyBar) | Custom macOS status bar (Lua) | `sketchybar/` ([docs](config/sketchybar/README.md)) |
 | [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Window border highlights | `bordersrc` |
 | [Starship](https://starship.rs/) | Shell prompt | `starship.toml` |
-| [Neovim](https://neovim.io/) | Editor (LazyVim) | `nvim/` |
-| [Hammerspoon](https://www.hammerspoon.org/) | macOS automation (app toggles, monitors, DND) | `hammerspoon/` |
+| [Neovim](https://neovim.io/) | Editor (LazyVim) | `nvim/` ([docs](config/nvim/README.md)) |
+| [Hammerspoon](https://www.hammerspoon.org/) | macOS automation (app toggles, monitors, DND) | `hammerspoon/` ([docs](config/hammerspoon/README.md)) |
 | [sesh](https://github.com/joshmedeski/sesh) | tmux session manager | `sesh/sesh.toml` |
 | [btop](https://github.com/aristocratos/btop) | Resource monitor | `btop/` |
 | [bat](https://github.com/sharkdp/bat) | cat with syntax highlighting | `bat/` |
@@ -104,6 +104,8 @@ dotfiles-public/
 ```
 
 Managed with **GNU Stow**. `config/` symlinks to `~/.config/`, `zsh/` symlinks to `~/`.
+
+Component docs: [Neovim](config/nvim/README.md), [Sketchybar](config/sketchybar/README.md), [Hammerspoon](config/hammerspoon/README.md).
 
 Linting and tests run through pre-commit (`pre-commit run --all-files`) and in CI. Shell scripts are tested with [bats](https://github.com/bats-core/bats-core): `bats tests`.
 
