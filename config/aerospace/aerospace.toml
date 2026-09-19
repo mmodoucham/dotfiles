@@ -52,33 +52,33 @@ preset = 'qwerty'
 
 [gaps]
 inner.horizontal = [
-  { monitor."DELL S2721HS" = 7 },
-  { monitor."DELL SE2725H" = 7 },
+  { monitor.main = 7 },
+  { monitor.secondary = 7 },
   5,
 ]
 inner.vertical = [
-  { monitor."DELL S2721HS" = 5 },
-  { monitor."DELL SE2725H" = 5 },
+  { monitor.main = 5 },
+  { monitor.secondary = 5 },
   5,
 ]
 outer.left = [
-  { monitor."DELL S2721HS" = 5 },
-  { monitor."DELL SE2725H" = 5 },
+  { monitor.main = 5 },
+  { monitor.secondary = 5 },
   5,
 ]
 outer.bottom = [
-  { monitor."DELL S2721HS" = 5 },
-  { monitor."DELL SE2725H" = 5 },
+  { monitor.main = 5 },
+  { monitor.secondary = 5 },
   5,
 ]
 outer.top = [
-  { monitor."DELL S2721HS" = 40 },
-  { monitor."DELL SE2725H" = 40 },
+  { monitor.main = 40 },
+  { monitor.secondary = 40 },
   5,
 ]
 outer.right = [
-  { monitor."DELL S2721HS" = 5 },
-  { monitor."DELL SE2725H" = 5 },
+  { monitor.main = 5 },
+  { monitor.secondary = 5 },
   5,
 ]
 
@@ -166,20 +166,20 @@ cmd-ctrl-alt-shift-semicolon = 'mode service'
 
 # See: https://nikitabobko.github.io/AeroSpace/guide#assign-to-workspaces-to-monitors
 [workspace-to-monitor-force-assignment]
-1 = 'DELL S2721HS'
-2 = 'DELL S2721HS'
-3 = 'DELL S2721HS'
-4 = 'DELL S2721HS'
-5 = 'DELL S2721HS'
-6 = 'DELL S2721HS'
-7 = 'DELL S2721HS'
-8 = 'DELL S2721HS'
-9 = 'DELL S2721HS'
-A = 'DELL SE2725H'
-C = 'DELL SE2725H'
-D = 'DELL SE2725H'
-M = 'DELL SE2725H'
-R = 'DELL SE2725H'
+1 = 'main'
+2 = 'main'
+3 = 'main'
+4 = 'main'
+5 = 'main'
+6 = 'main'
+7 = 'main'
+8 = 'main'
+9 = 'main'
+A = ['secondary', 'main']
+C = ['secondary', 'main']
+D = ['secondary', 'main']
+M = ['secondary', 'main']
+R = ['secondary', 'main']
 
 # 'service' binding mode declaration.
 # NOTE: This mode is activated by pressing 'CapsLock+Shift+;'. It contains less common commands.
@@ -262,7 +262,7 @@ run = ['layout floating']
 if.app-id = "com.mitchellh.ghostty"
 run = ["layout tiling", "move-node-to-workspace 2"]
 
-# Monitor 1 (DELL S2721HS - primary)
+# Main monitor
 
 # Workspace 1 - Browser
 [[on-window-detected]]
@@ -292,7 +292,7 @@ run = ['move-node-to-workspace 4']
 if.app-name-regex-substring = 'Postman|MongoDB Compass|Redis Insight|Docker|OrbStack'
 run = ['move-node-to-workspace 5']
 
-# Monitor 2 (DELL SE2725H - secondary)
+# Secondary monitor (falls back to main)
 
 # Workspace A - Misc
 [[on-window-detected]]

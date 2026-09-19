@@ -176,7 +176,9 @@ No arguments opens an fzf picker; `theme-switch <name>` applies one directly. Th
 
 ### 6. Set Up Your Monitors
 
-The shipped config is pinned to the author's two Dell monitors (`DELL S2721HS` and `DELL SE2725H`). On any other hardware those names match nothing, so AeroSpace falls back to its defaults and your workspaces will not land where you expect. Adapt it in three steps.
+The shipped `config/aerospace/aerospace.toml` uses the `main` and `secondary` aliases, so a one- or two-monitor setup works with no edits. Workspaces `1-9` live on the main display (the one with the menu bar). Workspaces `A C D M R` live on the secondary display and fall back to main when only one monitor is connected.
+
+Edit the config only if you want a different split, more than two monitors, or per-model rules.
 
 **Step 1: Find your monitor names.** With all your displays connected:
 
@@ -189,40 +191,33 @@ aerospace list-monitors
 2 | DELL SE2725H
 ```
 
-The name is the second column. It is the same string macOS shows in System Settings > Displays, and the same one Hammerspoon logs when the layout changes.
+The name is the second column. It is the same string macOS shows in System Settings > Displays.
 
 **Step 2: Choose how to refer to each monitor.** AeroSpace accepts a name, a regex, or one of these aliases anywhere the config takes a monitor:
 
 | Pattern | Matches | Use when |
 |---------|---------|----------|
-| `main` | The primary display (the one with the menu bar) | You want it to work with any model |
-| `secondary` | The non-primary display (only with exactly two monitors) | Two-monitor setups |
+| `main` | The primary display (the one with the menu bar) | You want it to work with any model (default) |
+| `secondary` | The non-primary display (only with exactly two monitors) | Two-monitor setups (default) |
 | `built-in` | The laptop's built-in screen | MacBook plus external |
 | `'^DELL S27'` | Any name matching the regex | One rule for a family of models |
-| `'LG ULTRAWIDE'` | Exact name from `list-monitors` | You need to tell identical-role monitors apart |
+| `'LG ULTRAWIDE'` | Exact name from `list-monitors` | Three or more monitors, or you need to tell them apart |
 
-Aliases are the most portable choice: nothing in the config needs to change when you swap monitors.
-
-**Step 3: Update both places in `config/aerospace/aerospace.toml`.** Because the config is symlinked by Stow, edits apply to `~/.config/aerospace/aerospace.toml` directly.
+**Step 3: Edit `config/aerospace/aerospace.toml`.** Stow symlinks it, so edits apply to `~/.config/aerospace/aerospace.toml` directly.
 
 1. `[workspace-to-monitor-force-assignment]` decides which workspaces live on which monitor. A list gives a fallback order, and the first monitor that is connected wins:
 
    ```toml
    [workspace-to-monitor-force-assignment]
    1 = 'main'
-   2 = 'main'
-   # ...
    A = ['secondary', 'main']   # falls back to main when only one monitor is connected
-   C = ['secondary', 'main']
    ```
 
-2. `[gaps]` sets per-monitor spacing. The last entry is the fallback for any monitor not listed, so you can delete the named entries and keep only the plain number:
+2. `[gaps]` sets per-monitor spacing. The last entry is the fallback for any monitor not listed:
 
    ```toml
    [gaps]
-   outer.top = [{ monitor.main = 40 }, 5]   # extra top gap on the main display for sketchybar
-   inner.horizontal = 7
-   inner.vertical = 5
+   outer.top = [{ monitor.main = 40 }, { monitor.secondary = 40 }, 5]   # room for sketchybar
    ```
 
 Then reload with `CapsLock + Shift + ;` then `Esc` (or run `aerospace reload-config`) and confirm:
@@ -235,13 +230,11 @@ aerospace list-workspaces --monitor all --format '%{workspace} -> %{monitor-name
 
 | Setup | What to do |
 |-------|-----------|
-| One monitor (e.g. laptop only) | Delete the `[workspace-to-monitor-force-assignment]` section. All workspaces live on the one screen. |
-| Laptop + one external | Use `main` for the workspaces you want on your primary display and `['secondary', 'main']` for the rest. Use `built-in` if you want the laptop screen to have its own set. |
-| Two identical monitors | Names collide, so use `main` and `secondary` rather than model names. |
+| One monitor (e.g. laptop only) | Nothing. Every workspace falls back to the one screen. |
+| Laptop + one external | Nothing if the external is your menu-bar display. To give the laptop screen its own workspaces, assign them to `'built-in'`. |
+| Two identical monitors | Nothing. `main` and `secondary` do not depend on model names. |
 | Three or more monitors | `secondary` no longer applies. Use exact names or regexes from `list-monitors`. |
-| Docking and undocking | Nothing to do. Hammerspoon (`monitors.lua`) reloads AeroSpace on every display change so the assignments re-apply, and sketchybar refreshes. Fallback lists keep workspaces reachable while a monitor is unplugged. |
-
-**Tip:** if a workspace opens on the wrong screen, run `aerospace list-monitors` again. Monitor names can change slightly between cables or macOS versions, which is another reason to prefer `main` and `secondary`.
+| Docking and undocking | Nothing. Hammerspoon (`monitors.lua`) reloads AeroSpace on every display change so the assignments re-apply, and sketchybar refreshes. |
 
 The `on-window-detected` rules that send apps to workspaces refer to workspace names only, so they need no changes.
 
@@ -268,12 +261,12 @@ cp ~/.config/zsh/.zshrc.local.example ~/.zshrc.local
 
 ### Monitor Layout
 
-The default config assumes two monitors and splits workspaces between them. To match your own hardware, see [Set Up Your Monitors](#6-set-up-your-monitors).
-
 | Monitor | Workspaces |
 |---------|------------|
-| Primary (`DELL S2721HS` in the shipped config) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
-| Secondary (`DELL SE2725H` in the shipped config) | A (Misc), C (Comms), D (Docs), M (Media), R (Roam) |
+| Main | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
+| Secondary | A (Misc), C (Comms), D (Docs), M (Media), R (Roam) |
+
+Main and secondary are resolved at runtime, so this works with any monitor models. To change the split, see [Set Up Your Monitors](#6-set-up-your-monitors).
 
 ### Key Shortcuts
 
