@@ -2,6 +2,8 @@
 
 A quick reference for navigating your setup: AeroSpace (window manager), tmux (terminal multiplexer), Zsh (shell), and Zed (editor).
 
+See the [generated shortcut reference](shortcuts.md) for exact, case-sensitive bindings from configuration. Regenerate it with `make shortcuts`; `make check-shortcuts` detects drift.
+
 **Modifier key:** Caps Lock is remapped to **Meh** (`Cmd+Ctrl+Alt`) via Karabiner-Elements.
 Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tapping Caps Lock alone sends **Escape**.
 
@@ -23,10 +25,11 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 | Keys | Action |
 |------|--------|
 | `CapsLock + 1-9` | Switch to workspace 1-9 (primary monitor) |
-| `CapsLock + A` | Workspace A - Media (Spotify, VLC) |
-| `CapsLock + B` | Workspace B - Docs (Obsidian, Notion, Apple Notes) |
+| `CapsLock + A` | Workspace A - Misc (Figma) |
+| `CapsLock + B` | Workspace B - Spare (no app or monitor assignment) |
 | `CapsLock + C` | Workspace C - Comms (Discord, WhatsApp, Telegram, Zoom, Teams) |
-| `CapsLock + D` | Workspace D - Misc (Figma) |
+| `CapsLock + D` | Workspace D - Docs (Obsidian, Notion, Apple Notes) |
+| `CapsLock + M` | Workspace M - Media (Spotify, VLC) |
 | `CapsLock + R` | Workspace R - Roam |
 | `CapsLock + Tab` | Toggle back to previous workspace |
 
@@ -35,7 +38,7 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 | Keys | Action |
 |------|--------|
 | `CapsLock + Shift + 1-9` | Move window to workspace 1-9 |
-| `CapsLock + Shift + A/B/C/D/R` | Move window to named workspace |
+| `CapsLock + Shift + A/B/C/D/M/R` | Move window to named workspace |
 | `CapsLock + Shift + Tab` | Move workspace to other monitor |
 
 ### Focus and Movement
@@ -44,7 +47,7 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 |------|--------|
 | `CapsLock + H/J/K/L` | Focus left/down/up/right |
 | `CapsLock + Shift + H/J/K/L` | Move window left/down/up/right |
-| `CapsLock + M` | Focus next monitor |
+| `CapsLock + N` | Focus next monitor |
 
 ### Layout
 
@@ -69,7 +72,7 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 | `F` | Toggle floating/tiling |
 | `H` | Split horizontal |
 | `V` | Split vertical |
-| `C` | Launch coding setup (Zed + Ghostty + Arc) |
+| `C` | Open project picker, Zed, and tmux |
 | `D` | Launch docs setup (Obsidian + Notion) |
 | `M` | Launch comms setup (Discord + WhatsApp + Teams + Slack) |
 | `E` | Launch creative setup (Photoshop + Premiere + OBS) |
@@ -83,8 +86,8 @@ Throughout this doc, **CapsLock** means holding Caps Lock (which sends Meh). Tap
 
 | Monitor | Workspaces |
 |---------|------------|
-| DELL S2721HS (primary) | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
-| DELL SE2725H (secondary) | A (Media), B (Docs), C (Comms), D (Misc), R (Roam) |
+| Main | 1 (Browser), 2 (Terminal), 3 (Code), 4 (Creative), 5 (Dev Tools), 6-9 |
+| Secondary (falls back to main) | A (Misc), C (Comms), D (Docs), M (Media), R (Roam) |
 
 ---
 
@@ -110,8 +113,8 @@ The prefix key is **Ctrl + S**.
 | `Prefix + 1-9` | Switch to window number |
 | `Prefix + N / P` | Next / previous window |
 | `Prefix + Shift + S` | Session switcher (tree view) |
-| `Prefix + F` | Sessionizer (fzf project picker) |
-| `Prefix + X` | Kill current session (with confirmation) |
+| `Prefix + F` / `Prefix + Shift + T` | Shared project picker |
+| `Prefix + Shift + X` | Kill current session (with confirmation) |
 | `Prefix + \`` | Scratch popup terminal (throwaway shell) |
 | `Prefix + G` | Claude Code popup (current directory) |
 | `Prefix + Shift + G` | Claude Code continue conversation |
@@ -121,7 +124,7 @@ The prefix key is **Ctrl + S**.
 
 - **tmux-resurrect** saves and restores sessions (panes, layout, working dirs)
 - **tmux-continuum** auto-saves every 10 minutes and restores on tmux start
-- Sessions survive reboots -- just open tmux and everything is back
+- Layouts and working directories can be restored after reboot; running processes are not guaranteed to resume
 
 ### General
 
@@ -299,7 +302,7 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `z <term>` | Jump to most-used matching directory |
 | `zi <term>` | Interactive directory picker with fzf |
 | `1d` to `5d` | Go up 1-5 directories |
-| `dotfiles` | cd to ~/dotfiles |
+| `dotfiles` | cd to ~/dotfiles-public |
 | `onedrive` | cd to OneDrive |
 | `github` | cd to GitHub folder |
 
@@ -313,7 +316,7 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `halo` | cd to halo |
 | `projects` | cd to projects folder |
 | `qc` | cd to quickchina |
-| `ts` | tmux sessionizer (fzf project picker) |
+| `project` / `ts` | Pick a project, open Zed, and resume tmux |
 
 ### File Listing (eza)
 
@@ -362,7 +365,7 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 | `rm <file>` | Move to Trash (recoverable via Finder) |
 | `tldr <cmd>` | Quick practical examples for a command |
 | `extract <archive>` | Universal archive extractor (zip, tar, 7z, rar, etc.) |
-| `mkproject <name>` | Scaffold new project + git init + tmux session |
+| `mkproject <name>` | Scaffold new project, then open Zed and tmux |
 | `dotfiles-sync` | Commit and push dotfiles changes |
 | `macos-defaults` | Apply all macOS system defaults |
 | `port <number>` | Check what's running on a port |
@@ -433,7 +436,7 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 
 - **Vi mode** is enabled (`bindkey -v`) -- use `Esc` to enter normal mode, `i` to insert
 - **fzf** uses `fd` for speed and respects `.gitignore`, `bat` for file preview
-- **Zoxide** replaces `cd` -- learns your habits, `z` jumps anywhere
+- **Zoxide** learns your directory history; use `z` to jump by name
 - **Starship** prompt shows git branch and status in-line
 - **zsh-autosuggestions** -- right arrow to accept suggestion
 - **zsh-syntax-highlighting** -- commands highlight as you type
@@ -459,10 +462,10 @@ Leader key is **Space**. Plugins auto-install on first launch via lazy.nvim.
 ### Common Flows
 
 **Start coding (one key):**
-Service mode (`CapsLock+Shift+;`) --> `C` launches Zed + Ghostty + Arc, each lands in the right workspace
+Service mode (`CapsLock+Shift+;`) --> `C` opens the shared project picker in Terminal, then opens Zed and resumes the selected tmux session
 
 **Jump to any project:**
-`ts` or `Prefix+F` opens the sessionizer --> fuzzy-pick a project --> lands in a tmux session in that directory
+`project`, `ts`, or `Prefix+F` opens the shared picker --> fuzzy-pick a project --> Zed opens that directory and tmux resumes its session
 
 **Quick comms check:**
 `CapsLock+C` (Comms workspace) --> check messages --> `CapsLock+Tab` to jump back
@@ -474,7 +477,7 @@ Service mode (`CapsLock+Shift+;`) --> `C` launches Zed + Ghostty + Arc, each lan
 `z roas` jumps to Roasberry, `z front` jumps to frontend -- zoxide learns from usage
 
 **Move a window:**
-`CapsLock+Shift+<workspace>` moves the current window, e.g. `CapsLock+Shift+D` sends it to Misc
+`CapsLock+Shift+<workspace>` moves the current window, e.g. `CapsLock+Shift+A` sends it to Misc
 
 **Clean up a workspace:**
 Service mode (`CapsLock+Shift+;`) --> `Shift+Backspace` closes all windows
@@ -499,9 +502,9 @@ Service mode (`CapsLock+Shift+;`) --> `Shift+Backspace` closes all windows
 ## Tips
 
 1. **CapsLock+Tab** is your best friend -- it toggles between your last two workspaces instantly
-2. **CapsLock+M** hops between monitors without needing to remember workspace names
+2. **CapsLock+N** hops between monitors without needing to remember workspace names
 3. **Sessionizer** (`ts` or `Prefix+F`) is the fastest way to switch projects in tmux
-4. **Zoxide** (`z`) replaces `cd` -- just type partial directory names and it figures it out
+4. **Zoxide** (`z`) complements `cd` -- type partial directory names to jump
 5. **Lazygit** (`lg`) is faster than individual git aliases for complex git operations
 6. **fzf + Ctrl+R** is faster than `hg` for finding old commands
 7. **fzf + Ctrl+T** finds files with a bat preview -- great for finding then opening files

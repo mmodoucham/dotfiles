@@ -151,6 +151,7 @@ fi
 
 # -------- Remove dotfile symlinks & config dir --------
 info "Removing dotfiles (symlinks/configs)..."
+bash "$SCRIPT_DIR/link-commands.sh" --remove
 # Remove zsh files (they're at $HOME level, not in ~/.config)
 rm -f "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" >/dev/null 2>&1 || true
 

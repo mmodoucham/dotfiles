@@ -1,0 +1,10 @@
+# AUR packages, installed with paru by scripts/setup-arch.sh.
+sesh-bin
+zen-browser-bin
+google-chrome
+visual-studio-code-bin
+postman-bin
+notion-app-electron
+slack-desktop
+spotify
+figma-linux-bin

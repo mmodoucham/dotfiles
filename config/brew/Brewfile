@@ -40,8 +40,17 @@ brew "python"
 brew "pipx"
 brew "colima"
 
+# Dotfiles verification (also used by make check / make fmt)
+brew "pre-commit"
+brew "bats-core"
+brew "shellcheck"
+brew "shfmt"
+brew "stylua"
+brew "luacheck"
+
 # Node Package Managers
 brew "node"                    # Node.js JavaScript runtime
+brew "nvm"                     # Per-project Node versions selected by .nvmrc
 brew "pnpm"                    # Fast and disk-efficient Node.js package manager
 
 # Useful CLI helpers
@@ -74,6 +83,8 @@ brew "felixkratz/formulae/sketchybar" # A highly configurable status bar for mac
 cask "aerospace"               # Tiling window manager for macOS
 cask "kitty"                   # A fast, GPU-based terminal emulator
 cask "ghostty"                 # A fast, GPU-based terminal emulator
+cask "zed"                     # Primary project editor
+cask "hammerspoon"             # App toggles, display handling, and call Focus
 cask "sf-symbols"              # Apple's vector icons for developers
 # cask "bitwarden"               # Password manager
 cask "postman"                 # API development and testing tool

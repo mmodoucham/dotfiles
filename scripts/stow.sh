@@ -5,14 +5,14 @@ set -euo pipefail
 echo "[INFO] Restowing dotfiles..."
 
 cd "$(dirname "$0")/.."
+# shellcheck source=lib/os.sh
+source scripts/lib/os.sh
 
-stow --restow --target="$HOME/.config" --ignore=automatic_backups config
+stow --restow --target="$HOME/.config" --ignore=automatic_backups \
+    --ignore="$(dotfiles_foreign_configs_regex)" config
 stow --restow --target="$HOME" zsh
 
-mkdir -p "$HOME/.local/bin"
-for cmd in switch cycle list; do
-    ln -sf "$PWD/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
-done
+bash "$PWD/scripts/link-commands.sh"
 
-echo "✅ Dotfiles symlinked"
-echo "✅ Theme commands linked into ~/.local/bin"
+echo "✅ Dotfiles symlinked ($(dotfiles_os))"
+echo "Project and theme commands linked into ~/.local/bin"

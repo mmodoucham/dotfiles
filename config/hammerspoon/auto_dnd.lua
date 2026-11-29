@@ -1,17 +1,8 @@
--- Auto Do-Not-Disturb when on a video call.
---
--- Detects Zoom / Microsoft Teams / Google Meet (in browser) call state by
--- watching for their telltale "meeting" windows. When a call is active,
--- enables macOS Focus (Do Not Disturb). Restores on call end.
---
--- Implementation note: macOS Focus has no public CLI. We use the `shortcuts`
--- CLI to run two user-created Shortcuts named:
---   - "DND On"
---   - "DND Off"
--- If the Shortcuts don't exist, this module logs a warning and no-ops so it
--- doesn't break the rest of the config. See SETUP.md for how to create them.
-
+-- Detect calls and delegate Focus ownership to the shared controller.
+-- Reconcile every poll, including after a Hammerspoon reload. Failures retry.
 local log = hs.logger.new("dnd", "info")
+local controller = os.getenv("HOME") .. "/.local/bin/dotfiles-focus"
+local currentTask = nil
 
 local CALL_WINDOW_PATTERNS = {
 	-- Zoom: window title is "Zoom Meeting" during a call
@@ -26,26 +17,13 @@ local CALL_WINDOW_PATTERNS = {
 	{ app = "Safari", title = "Meet %-" },
 }
 
-local inCall = false
-
-local function shortcutsAvailable()
-	return hs.fs.attributes("/usr/bin/shortcuts") ~= nil
-end
-
-local function runShortcut(name)
-	if not shortcutsAvailable() then
-		log.w("/usr/bin/shortcuts not found; skipping " .. name)
-		return
-	end
-	hs.task.new("/usr/bin/shortcuts", nil, { "run", name }):start()
-end
-
 local function detectCall()
-	for _, w in ipairs(hs.window.allWindows()) do
-		local appName = w:application() and w:application():name() or ""
-		local title = w:title() or ""
-		for _, p in ipairs(CALL_WINDOW_PATTERNS) do
-			if appName:match(p.app) and title:match(p.title) then
+	for _, window in ipairs(hs.window.allWindows()) do
+		local app = window:application()
+		local appName = app and app:name() or ""
+		local title = window:title() or ""
+		for _, pattern in ipairs(CALL_WINDOW_PATTERNS) do
+			if appName:match(pattern.app) and title:match(pattern.title) then
 				return true
 			end
 		end
@@ -54,22 +32,35 @@ local function detectCall()
 end
 
 local function tick()
-	local nowInCall = detectCall()
-	if nowInCall and not inCall then
-		inCall = true
-		log.i("Call detected -> DND On")
-		runShortcut("DND On")
-		hs.alert.show("DND on (call)", 1)
-	elseif not nowInCall and inCall then
-		inCall = false
-		log.i("Call ended -> DND Off")
-		runShortcut("DND Off")
-		hs.alert.show("DND off", 1)
+	if currentTask then
+		return
+	end
+	if not hs.fs.attributes(controller) then
+		log.w("Missing dotfiles-focus; run make link in your dotfiles repository")
+		return
+	end
+	local detected, inCall = pcall(detectCall)
+	if not detected then
+		log.w("Could not inspect call windows: " .. tostring(inCall))
+		return
+	end
+	local action = inCall and "call-start" or "call-end"
+	currentTask = hs.task.new(controller, function(code, stdout, stderr)
+		currentTask = nil
+		if code == 0 then
+			if stdout and stdout:match("%S") then
+				log.i(stdout)
+			end
+		else
+			log.w("Focus controller failed (" .. tostring(code) .. "): " .. (stderr or ""))
+		end
+	end, { action })
+	if not currentTask or not currentTask:start() then
+		currentTask = nil
+		log.w("Could not start Focus controller; retrying on next poll")
 	end
 end
 
-local timer = hs.timer.doEvery(10, tick) -- poll every 10s
-timer:start()
-
+local timer = hs.timer.doEvery(10, tick)
 log.i("Auto-DND watcher started")
 return { _timer = timer }

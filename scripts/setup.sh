@@ -17,6 +17,11 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 # Define the repository root as the parent directory of this script
 REPO_ROOT=$(dirname "$SCRIPT_DIR")
 
+# -------- Platform dispatch --------
+if [ "$(uname -s)" = Linux ]; then
+    exec bash "$SCRIPT_DIR/setup-arch.sh" "$@"
+fi
+
 # -------- Timing --------
 START_TIME=$(date +%s)
 
@@ -54,7 +59,7 @@ if ! command -v brew &>/dev/null; then
     ok "Homebrew installed and environment loaded"
 else
     ok "Homebrew already installed."
-    eval "$(/opt/homebrew/bin/brew shellenv)"
+    eval "$(brew shellenv)"
 fi
 
 # -------- Brew Bundle --------
@@ -82,7 +87,8 @@ BUNDLE_RC=${PIPESTATUS[0]}
 set -e
 
 if [ "$BUNDLE_RC" -ne 0 ]; then
-    warn "brew bundle reported failures (exit $BUNDLE_RC). Check ~/setup.brew.log. Continuing..."
+    err "Brew bundle failed (exit $BUNDLE_RC). Check ~/setup.brew.log; existing configs were not changed."
+    exit "$BUNDLE_RC"
 else
     ok "Brewfile installed. (Details: ~/setup.brew.log)"
 fi
@@ -112,7 +118,7 @@ else
 fi
 
 # Clone, build, and install SbarLua
-if (git clone https://github.com/FelixKratz/SbarLua.git /tmp/SbarLua && cd /tmp/SbarLua/ && make install && rm -rf /tmp/SbarLua/) >"$HOME/setup.sbarlua.log" 2>&1; then
+if bash "$SCRIPT_DIR/setup-sbarlua.sh" >"$HOME/setup.sbarlua.log" 2>&1; then
     ok "SbarLua installed successfully. (Details: ~/setup.sbarlua.log)"
 else
     err "SbarLua installation failed. Check ~/setup.sbarlua.log for details."
@@ -139,8 +145,13 @@ backup_target() {
     fi
 }
 
+# shellcheck source=lib/os.sh
+source "$SCRIPT_DIR/lib/os.sh"
+FOREIGN_CONFIGS_RE=$(dotfiles_foreign_configs_regex)
 for dir in "$REPO_ROOT"/config/*/; do
-    backup_target "$HOME/.config/$(basename "$dir")"
+    name=$(basename "$dir")
+    [[ "$name" =~ $FOREIGN_CONFIGS_RE ]] && continue
+    backup_target "$HOME/.config/$name"
 done
 
 for file in "$REPO_ROOT"/zsh/.*; do
@@ -153,17 +164,15 @@ if [ "$BACKED_UP" -gt 0 ]; then
     warn "Moved $BACKED_UP existing config item(s) to $BACKUP_DIR"
 fi
 
-stow --dir="$REPO_ROOT" --target="$HOME/.config" --ignore=automatic_backups config
+stow --dir="$REPO_ROOT" --target="$HOME/.config" --ignore=automatic_backups \
+    --ignore="$FOREIGN_CONFIGS_RE" config
 stow --dir="$REPO_ROOT" --target="$HOME" zsh
 ok "Dotfiles stowed."
 
-# -------- Theme commands --------
-info "Linking theme commands into ~/.local/bin..."
-mkdir -p "$HOME/.local/bin"
-for cmd in switch cycle list; do
-    ln -sf "$REPO_ROOT/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
-done
-ok "theme-switch, theme-cycle, theme-list linked."
+# -------- User commands --------
+info "Linking commands into ~/.local/bin..."
+bash "$SCRIPT_DIR/link-commands.sh"
+ok "User commands linked."
 
 # -------- Tmux Plugin Manager (TPM) ---------
 info "Installing Tmux Plugin Manager (TPM)..."
@@ -174,41 +183,24 @@ mkdir -p "$(dirname "$TPM_DIR")"
 
 # Install TPM if missing
 if [ ! -d "$TPM_DIR" ]; then
-    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" >"$HOME/setup.tpm.log" 2>&1 &&
-        ok "TPM installed successfully." ||
+    if git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" >"$HOME/setup.tpm.log" 2>&1; then
+        ok "TPM installed successfully."
+    else
         err "TPM installation failed. Check ~/setup.tpm.log"
+        exit 1
+    fi
 else
     ok "TPM already installed."
 fi
 
-# Ensure tmux itself is installed before continuing
-if ! command -v tmux >/dev/null 2>&1; then
-    err "tmux not found in PATH. Check your Brewfile installation."
+# Isolate both our commands and TPM subprocesses from existing tmux sessions.
+info "Installing Tmux plugins via TPM in an isolated server..."
+if bash "$SCRIPT_DIR/setup-tmux.sh" >"$HOME/setup.tpm-plugins.log" 2>&1; then
+    ok "Tmux plugins installed and configuration syntax checked."
+else
+    err "Tmux setup failed. Check ~/setup.tpm-plugins.log"
     exit 1
 fi
-
-# Initialize tmux environment (needed for TPM to install plugins)
-info "Installing Tmux plugins via TPM..."
-if [ -f "$HOME/.config/tmux/tmux.conf" ]; then
-    tmux start-server
-    tmux new-session -d -s bootstrap
-    tmux source-file "$HOME/.config/tmux/tmux.conf"
-    if [ -x "$TPM_DIR/bin/install_plugins" ]; then
-        "$TPM_DIR/bin/install_plugins" >"$HOME/setup.tpm-plugins.log" 2>&1
-        ok "Tmux plugins installed. (Details: ~/setup.tpm-plugins.log)"
-    else
-        warn "TPM installer missing; plugins not auto-installed. Run 'Ctrl-s + I' inside tmux."
-    fi
-    tmux kill-server
-else
-    warn "tmux.conf not found. Skipping plugin installation."
-fi
-
-# Reload tmux config so plugins take effect
-tmux new-session -d
-tmux source-file ~/.config/tmux/tmux.conf
-tmux kill-server
-ok "Tmux configuration loaded and verified"
 
 # -------- macOS Defaults --------
 info "Applying macOS defaults..."
@@ -221,14 +213,11 @@ else
     warn "macOS defaults script not found: $DEFAULTS_SCRIPT"
 fi
 
-# -------- Git config migration --------
-info "Setting up git config..."
-if [ -f "$HOME/.gitconfig" ]; then
-    warn "Migrating ~/.gitconfig to ~/.config/git/config (stow-managed)"
-    # Backup and remove so stow's config/git/config takes over
-    cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
-    rm -f "$HOME/.gitconfig"
-    ok "Old .gitconfig backed up to ~/.gitconfig.backup"
+# -------- Existing Git configuration --------
+info "Checking Git configuration..."
+if [ -e "$HOME/.gitconfig" ] || [ -L "$HOME/.gitconfig" ]; then
+    warn "Keeping ~/.gitconfig unchanged; its settings take precedence over ~/.config/git/config."
+    warn "Reconcile local identity, credentials, and overrides with the managed config manually."
 fi
 
 # -------- Aerospace setup --------

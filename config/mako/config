@@ -1,0 +1,13 @@
+# Notifications. "do-not-disturb" mode is toggled by dotfiles-focus on Linux.
+font=FiraCode Nerd Font 11
+default-timeout=5000
+border-radius=8
+border-size=2
+padding=12
+margin=10
+max-visible=4
+anchor=top-right
+include=~/.config/theme/generated/mako-colors
+
+[mode=do-not-disturb]
+invisible=1

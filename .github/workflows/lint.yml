@@ -24,7 +24,7 @@ jobs:
         run: |
           pip install pre-commit
           sudo apt-get update -q
-          sudo apt-get install -y -q lua-check bats
+          sudo apt-get install -y -q lua-check bats zsh
 
       - name: Run pre-commit
         run: pre-commit run --all-files --show-diff-on-failure
@@ -34,8 +34,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Shell syntax
-        run: bash -n scripts/*.sh config/theme/*.sh config/tmux/sessionizer.sh
+        run: make check-shell
 
       - name: Validate Brewfile
         env:

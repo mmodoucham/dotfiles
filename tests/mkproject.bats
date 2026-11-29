@@ -21,7 +21,13 @@ STUB
     chmod +x "$BATS_TEST_TMPDIR/bin/tmux"
     export TMUX_LOG="$BATS_TEST_TMPDIR/tmux.log"
     export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
-    unset TMUX
+    export TMUX=test-session
+    cat >"$BATS_TEST_TMPDIR/bin/zed" <<'STUB'
+#!/bin/bash
+printf 'zed <%s>\n' "$*" >> "$TMUX_LOG"
+STUB
+    chmod +x "$BATS_TEST_TMPDIR/bin/zed"
+    export PROJECT_EDITOR=zed
 }
 
 @test "mkproject: prints usage and fails without arguments" {
@@ -49,9 +55,29 @@ STUB
     [ -z "$(git -C "$dir" status --porcelain)" ]
 }
 
-@test "mkproject: creates and attaches a tmux session with dots replaced" {
+@test "mkproject: opens the editor and a path-specific project session" {
     run "$MKPROJECT" my.app
     [ "$status" -eq 0 ]
-    grep -q "new-session -ds my_app" "$TMUX_LOG"
-    grep -q "attach-session -t my_app" "$TMUX_LOG"
+    grep -Eq "new-session -d -s my_app-[a-f0-9]+" "$TMUX_LOG"
+    grep -q "zed <" "$TMUX_LOG"
+    grep -Eq "switch-client -t =my_app-[a-f0-9]+" "$TMUX_LOG"
+}
+
+@test "mkproject: rejects traversal and multiple names" {
+    run "$MKPROJECT" ../outside
+    [ "$status" -ne 0 ]
+    [ ! -d "$HOME/Documents/outside" ]
+    run "$MKPROJECT" one two
+    [ "$status" -ne 0 ]
+    [ ! -d "$HOME/Documents/projects/one" ]
+}
+
+@test "mkproject: resolves relative project roots before launching" {
+    mkdir -p "$BATS_TEST_TMPDIR/workspace"
+    run bash -c 'cd "$1" && PROJECT_NEW_ROOT=projects exec "$2" demo' _ "$BATS_TEST_TMPDIR/workspace" "$MKPROJECT"
+    [ "$status" -eq 0 ]
+    local project_dir
+    project_dir=$(cd "$BATS_TEST_TMPDIR/workspace/projects/demo" && pwd -P)
+    [ -d "$project_dir/.git" ]
+    grep -Fq "zed <$project_dir>" "$TMUX_LOG"
 }

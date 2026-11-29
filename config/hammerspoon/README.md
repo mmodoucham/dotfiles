@@ -11,7 +11,7 @@ Modular Hammerspoon config that complements the AeroSpace + Karabiner + sketchyb
 | `swipe.lua` | 4-finger horizontal trackpad swipe → `aerospace workspace next/prev`. |
 | `monitors.lua` | On display connect/disconnect: reload AeroSpace, refresh sketchybar, alert. |
 | `toggle_apps.lua` | Quake-style app toggles via `Meh+Shift+<key>` (CapsLock+Shift). |
-| `auto_dnd.lua` | Detects Zoom/Teams/Meet calls and toggles macOS Focus via Shortcuts. |
+| `auto_dnd.lua` | Detects Zoom/Teams/Meet calls and delegates Focus ownership to dotfiles-focus. |
 
 ## Default keybindings (toggle_apps.lua)
 
@@ -38,17 +38,59 @@ To use 3-finger instead:
 
 ## Auto-DND setup (one-time)
 
-`auto_dnd.lua` toggles macOS Focus by calling user Shortcuts. Create them once:
+The Raycast actions and call watcher use one controller, `dotfiles-focus`.
+Run `make link` to install its command link, then create these Shortcuts with
+these exact names:
 
-1. Open the **Shortcuts** app
-2. New Shortcut → Add action → "Set Focus" → On (Do Not Disturb)
-   - Name it exactly `DND On`
-3. New Shortcut → Add action → "Set Focus" → Off (Do Not Disturb)
-   - Name it exactly `DND Off`
+| Shortcut | Required behavior |
+|----------|-------------------|
+| `Focus Status` | Read the current Focus and output its name as one line. If no Focus is active, output the literal `off`. It must not change Focus. |
+| `DND On` | Turn Do Not Disturb on. |
+| `DND Off` | Turn Do Not Disturb off. |
+| `Focus Coding` | Turn your chosen coding Focus on. |
+| `Focus Off` | Turn the current Focus off. |
 
-If you skip this, Hammerspoon will log a warning and no-op — nothing breaks.
+For `Focus Status`, use **Get Current Focus**, inspect its name, and output that
+name when present; otherwise output a Text value of `off`. Use **Stop and Output**
+to return the selected text. Verify it from a terminal with
+`shortcuts run "Focus Status"` both with and without Focus enabled.
+
+Manual commands:
+
+```bash
+dotfiles-focus coding
+dotfiles-focus off
+```
+
+Hammerspoon calls `call-start` or `call-end` every ten seconds. If any Focus is
+already active when a call starts, it is left alone. Otherwise the controller
+enables DND, reads back its name, and records ownership. At call end it disables
+only that owned mode. Raycast's manual actions immediately invalidate automatic
+ownership once they acquire the shared lock, so coding Focus survives call end
+and manual Off stays off for the rest of the call.
+
+Requests are serialized. Failed Shortcuts return nonzero and are logged; automatic
+failures retry at the next poll. Missing, empty, or failed `Focus Status` output
+prevents automatic changes. A Hammerspoon reload resumes reconciliation from the
+stored ownership rather than assuming it knows the previous state.
+
+State lives in `${XDG_STATE_HOME:-~/.local/state}/dotfiles/focus`. If a process is
+forcibly killed, a stale `lock` directory may remain. Check its `pid` file and
+confirm that process is no longer running before removing that lock directory.
+Do not remove a lock while a controller is executing a Shortcut.
+
+Changes made through macOS Control Center are detected when they select a
+*different* Focus. Switching away and back to the identical mode between polls
+cannot be distinguished from the controller's own mode; use the Raycast commands
+when you want to override call automation reliably. Call detection still uses
+window-title heuristics, so a meeting-like window can be a false positive.
 
 ## First run
+
+Run `make link` in the dotfiles repository first. It connects `~/.hammerspoon`
+to this directory and installs `dotfiles-focus`. It refuses to replace an
+existing configuration. If you previously customized Hammerspoon's `MJConfigFile`
+preference, verify `hs.configdir` in the Hammerspoon console points here.
 
 1. Open **Hammerspoon.app** once.
 2. Grant **Accessibility** permission when prompted (System Settings → Privacy & Security → Accessibility).

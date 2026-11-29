@@ -1,0 +1,22 @@
+{
+  "base_keymap": "Zed",
+  "vim_mode": true,
+  "relative_line_numbers": true,
+  "buffer_font_family": "FiraCode Nerd Font",
+  "buffer_font_size": 16,
+  "format_on_save": "on",
+  "tab_size": 2,
+  "languages": {
+    "Shell Script": { "tab_size": 4 },
+    "Python": { "tab_size": 4 }
+  },
+  "auto_install_extensions": {
+    "catppuccin": true,
+    "gruvbox": true,
+    "rose-pine": true,
+    "tokyo-night": true,
+    "basher": true,
+    "nix": true,
+    "toml": true
+  }
+}

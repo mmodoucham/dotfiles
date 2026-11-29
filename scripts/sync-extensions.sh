@@ -32,7 +32,7 @@ install_via_cli() {
 print_zed_list() {
     local manifest="$MANIFEST_DIR/zed.txt"
     [ -f "$manifest" ] || return
-    echo "  zed: no CLI install — open Zed and search for these via :zed: extensions:"
+    echo "  zed: managed settings install these on startup; inspect with zed: extensions:"
     extract_ids "$manifest" | sed 's/^/    - /'
 }
 

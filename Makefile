@@ -5,7 +5,7 @@ DOTFILES := $(CURDIR)
 CONFIG   := $(DOTFILES)/config
 THEME    := $(shell cat $(HOME)/.config/theme/current 2>/dev/null)
 
-.PHONY: help sync link theme reload check fmt clean
+.PHONY: help sync link theme reload check check-shell check-shortcuts shortcuts doctor profile-shell test fmt hooks-install
 
 help:
 	@echo "make targets:"
@@ -13,7 +13,12 @@ help:
 	@echo "  link     stow configs (symlink into ~/.config and ~)"
 	@echo "  theme    re-apply current theme ($(THEME))"
 	@echo "  reload   reload sketchybar + tmux + borders"
-	@echo "  check    run shellcheck + stylua --check"
+	@echo "  check    run pre-commit checks (may format files)"
+	@echo "  check-shell  check Bash and Zsh syntax"
+	@echo "  test     run Bats regression tests"
+	@echo "  doctor   diagnose dependencies, links, and manual setup (read-only)"
+	@echo "  profile-shell   measure login shell startup"
+	@echo "  shortcuts / check-shortcuts   regenerate / verify shortcut reference"
 	@echo "  fmt      run shfmt + stylua"
 
 link:
@@ -24,20 +29,38 @@ theme:
 	@bash $(CONFIG)/theme/switch.sh $(THEME)
 
 reload:
-	@sketchybar --reload 2>/dev/null || true
-	@tmux info >/dev/null 2>&1 && tmux source-file $(HOME)/.config/tmux/tmux.conf || true
-	@brew services restart borders >/dev/null 2>&1 || true
-	@echo "reloaded: sketchybar, tmux, borders"
+	@bash scripts/reload.sh
 
 sync: link theme reload
 	@echo "sync complete"
 
 check:
-	@command -v pre-commit >/dev/null && pre-commit run --all-files || echo "pre-commit not installed"
+	@command -v pre-commit >/dev/null || { echo "Install pre-commit before running make check" >&2; exit 1; }
+	@pre-commit run --all-files
+
+check-shell:
+	@bash scripts/check-shell.sh
+
+doctor:
+	@python3 scripts/doctor.py
+
+profile-shell:
+	@bash scripts/profile-shell.sh
+
+shortcuts:
+	@python3 scripts/shortcuts.py --write
+
+check-shortcuts:
+	@python3 scripts/shortcuts.py --check
+
+test:
+	@bats tests
 
 fmt:
-	@command -v shfmt >/dev/null && shfmt -w -i 4 scripts/*.sh $(CONFIG)/theme/*.sh || echo "shfmt not installed"
-	@command -v stylua >/dev/null && stylua $(CONFIG)/sketchybar $(CONFIG)/nvim 2>/dev/null || true
+	@command -v shfmt >/dev/null || { echo "Install shfmt before running make fmt" >&2; exit 1; }
+	@command -v stylua >/dev/null || { echo "Install stylua before running make fmt" >&2; exit 1; }
+	@shfmt -w -i 4 -ci scripts/*.sh "$(CONFIG)"/theme/*.sh "$(CONFIG)"/raycast/scripts/*.sh "$(CONFIG)"/tmux/sessionizer.sh
+	@stylua "$(CONFIG)/sketchybar" "$(CONFIG)/nvim" "$(CONFIG)/hammerspoon"
 
 hooks-install:
 	@pre-commit install

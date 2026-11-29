@@ -1,5 +1,5 @@
-# Zed extension IDs — Zed has no CLI install yet. Use ":zed: extensions" inside Zed.
-# This list is documentation-only; the sync script prints it.
+# Zed extension IDs, mirrored in config/zed/settings.json auto_install_extensions.
+# Zed installs them when it loads the managed settings; the sync script prints this list.
 
 catppuccin
 gruvbox

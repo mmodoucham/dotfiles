@@ -207,11 +207,9 @@ alt-shift-k = ['join-with up', 'mode main']
 alt-shift-l = ['join-with right', 'mode main']
 
 # App launch combos
-# 'c' = coding setup: open Zed, Ghostty, Arc
+# 'c' = shared project picker, editor, and tmux session
 c = [
-  'exec-and-forget open -a Zed',
-  'exec-and-forget open -a Ghostty',
-  'exec-and-forget open -a Arc',
+  'exec-and-forget "$HOME/.local/bin/project"',
   'mode main',
 ]
 # 'd' = docs setup: open Obsidian, Notion
