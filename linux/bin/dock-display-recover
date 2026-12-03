@@ -27,9 +27,9 @@ journalctl -k -f -n 0 -o cat | while IFS= read -r line; do
     [[ $line == *"creating MST payload"*"failed"* ]] || continue
     now=$(date +%s)
     recent=()
-    for t in "${attempts[@]}"; do (( now - t < 300 )) && recent+=("$t"); done
+    for t in "${attempts[@]}"; do ((now - t < 300)) && recent+=("$t"); done
     attempts=("${recent[@]}")
-    if (( ${#attempts[@]} >= 3 )); then
+    if ((${#attempts[@]} >= 3)); then
         logger -t dock-display-recover "MST error again; gave up after 3 resets (replug the dock)"
         continue
     fi
