@@ -1,11 +1,15 @@
 #!/bin/bash
-# Claude Code status line (Catppuccin Macchiato, Nerd Font icons).
+# Claude Code status line (Catppuccin Macchiato, Nerd Font icons), two lines:
 #
-#   󰚩 Opus 5.5 │  dotfiles │  linux-omarchy ●2 ↑1 │ ▰▰▰▱▱▱▱▱ 38% │ $1.24 │ 󰔟 42m │ +120 −30
+#   󰚩 Opus 5.5 │  dotfiles/linux │  linux-omarchy ●2 ↑1 ≡1 │ 󰜘 2h ago
+#   ▰▰▰▱▱▱▱▱ 38% │ $1.24 · $1.77/h │ 󰔟 42m (claude 12m) │ +120 −30 │ 󰥔 14:05 │ v2.3.1
 #
-# model · folder · git branch (changed files, ahead/behind) · context used ·
-# session cost · session time · lines added/removed. Parts with no data are
-# left out. Linked to ~/.claude/statusline.sh; set in ~/.claude/settings.json.
+# Line 1, where: model (+ output style if not default) · folder · git branch
+#   (changed files, ahead/behind, stashes) · time since the last commit.
+# Line 2, session: context used · cost and cost per hour · session time
+#   (and Claude's share) · lines added/removed · clock · Claude Code version.
+# Parts with no data are left out. Linked to ~/.claude/statusline.sh; turned
+# on in ~/.claude/settings.json by claude/install.sh.
 
 input=$(cat)
 get() { jq -r "$1 // empty" <<<"$input" 2>/dev/null; }
@@ -22,11 +26,17 @@ TEAL=$(rgb "139;213;202")
 SUBTLE=$(rgb "110;115;141")
 SEP=" ${SUBTLE}│${RESET} "
 
-parts=()
+line1=()
+line2=()
 
 # Model
 model=$(get '.model.display_name')
-[ -n "$model" ] && parts+=("${MAUVE}󰚩 ${model}${RESET}")
+style=$(get '.output_style.name')
+if [ -n "$model" ]; then
+    model_part="${MAUVE}󰚩 ${model}"
+    [ -n "$style" ] && [ "$style" != "default" ] && model_part+=" ${SUBTLE}(${style})"
+    line1+=("${model_part}${RESET}")
+fi
 
 # Folder (relative to the project when inside one)
 cwd=$(get '.workspace.current_dir')
@@ -40,7 +50,7 @@ if [ -n "$cwd" ]; then
     else
         dir=$(basename "$cwd")
     fi
-    parts+=("${BLUE} ${dir}${RESET}")
+    line1+=("${BLUE} ${dir}${RESET}")
 fi
 
 # Git: branch, changed files, ahead/behind
@@ -54,7 +64,18 @@ if [ -n "$cwd" ] && branch=$(git -C "$cwd" --no-optional-locks symbolic-ref --sh
         (( ahead > 0 )) && git_part+=" ${TEAL}↑${ahead}"
         (( behind > 0 )) && git_part+=" ${PEACH}↓${behind}"
     fi
-    parts+=("${git_part}${RESET}")
+    stashes=$(git -C "$cwd" --no-optional-locks stash list 2>/dev/null | wc -l)
+    (( stashes > 0 )) && git_part+=" ${MAUVE}≡${stashes}"
+    line1+=("${git_part}${RESET}")
+
+    # Time since the last commit
+    if last=$(git -C "$cwd" --no-optional-locks log -1 --format=%ct 2>/dev/null) && [ -n "$last" ]; then
+        age=$(( $(date +%s) - last ))
+        if (( age < 3600 )); then ago="$((age / 60))m"
+        elif (( age < 86400 )); then ago="$((age / 3600))h"
+        else ago="$((age / 86400))d"; fi
+        line1+=("${SUBTLE}󰜘 ${ago} ago${RESET}")
+    fi
 fi
 
 # Context window used
@@ -70,34 +91,53 @@ if [ -n "$pct" ]; then
     filled=$(( (pct + 6) / 12 )); (( filled > 8 )) && filled=8
     bar=""
     for ((i = 0; i < 8; i++)); do (( i < filled )) && bar+="▰" || bar+="▱"; done
-    parts+=("${color}${bar} ${pct}%${RESET}")
+    line2+=("${color}${bar} ${pct}%${RESET}")
 fi
 
-# Cost
+# Cost, and cost per hour once the session is 5+ minutes old
 cost=$(get '.cost.total_cost_usd')
+ms=$(get '.cost.total_duration_ms')
+ms=${ms%.*}
 if [ -n "$cost" ]; then
-    cost_fmt=$(printf '$%.2f' "$cost")
-    parts+=("${YELLOW}${cost_fmt}${RESET}")
+    cost_part="${YELLOW}$(printf '$%.2f' "$cost")"
+    if [ -n "$ms" ] && (( ms >= 300000 )); then
+        cost_part+=" ${SUBTLE}· $(awk -v c="$cost" -v ms="$ms" 'BEGIN { printf "$%.2f/h", c * 3600000 / ms }')"
+    fi
+    line2+=("${cost_part}${RESET}")
 fi
 
-# Session time
-ms=$(get '.cost.total_duration_ms')
+# Session time, and how much of it Claude spent working (API time)
+duration() {
+    local mins=$(( $1 / 60000 ))
+    if (( mins >= 60 )); then echo "$((mins / 60))h$((mins % 60))m"; else echo "${mins}m"; fi
+}
 if [ -n "$ms" ]; then
-    mins=$(( ${ms%.*} / 60000 ))
-    if (( mins >= 60 )); then t="$((mins / 60))h$((mins % 60))m"; else t="${mins}m"; fi
-    parts+=("${TEAL}󰔟 ${t}${RESET}")
+    time_part="${TEAL}󰔟 $(duration "$ms")"
+    api=$(get '.cost.total_api_duration_ms')
+    api=${api%.*}
+    [ -n "$api" ] && (( api >= 60000 )) && time_part+=" ${SUBTLE}(claude $(duration "$api"))"
+    line2+=("${time_part}${RESET}")
 fi
 
 # Lines changed this session
 added=$(get '.cost.total_lines_added')
 removed=$(get '.cost.total_lines_removed')
 if [ -n "$added" ] && (( added + ${removed:-0} > 0 )); then
-    parts+=("${GREEN}+${added}${RESET} ${RED}−${removed:-0}${RESET}")
+    line2+=("${GREEN}+${added}${RESET} ${RED}−${removed:-0}${RESET}")
 fi
 
-out=""
-for p in "${parts[@]}"; do
-    [ -n "$out" ] && out+="$SEP"
-    out+="$p"
-done
-printf '%s\n' "$out"
+# Clock and Claude Code version
+line2+=("${BLUE}󰥔 $(date +%H:%M)${RESET}")
+version=$(get '.version')
+[ -n "$version" ] && line2+=("${SUBTLE}v${version}${RESET}")
+
+join() {
+    local out="" p
+    for p in "$@"; do
+        [ -n "$out" ] && out+="$SEP"
+        out+="$p"
+    done
+    printf '%s\n' "$out"
+}
+join "${line1[@]}"
+join "${line2[@]}"
