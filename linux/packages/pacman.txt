@@ -25,7 +25,7 @@ zoxide
 jq
 go-yq             # brew yq
 fastfetch
-tealdeer          # brew tlrc (tldr pages)
+tldr              # brew tlrc (Omarchy ships it; tealdeer conflicts)
 eza
 trash-cli
 yazi
