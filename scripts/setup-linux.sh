@@ -196,6 +196,13 @@ omarchy-default-terminal ghostty >/dev/null 2>&1 || warn "Could not set Ghostty 
 GHOSTTY_LOCAL="$REPO_ROOT/config/ghostty/local"
 [ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' 'font-size = 12' >"$GHOSTTY_LOCAL"
 
+# -------- Dock monitors --------
+# Resets the Dells when they stay black after the lock screen (MST error).
+mkdir -p "$HOME/.config/systemd/user"
+ln -sf "$REPO_ROOT/linux/systemd/dock-display-recover.service" "$HOME/.config/systemd/user/"
+systemctl --user daemon-reload
+systemctl --user enable --now dock-display-recover.service >/dev/null 2>&1 || warn "Could not start dock-display-recover"
+
 # -------- tmux plugins --------
 TPM_DIR="$HOME/.config/tmux/plugins/tpm"
 if [ ! -d "$TPM_DIR" ]; then

@@ -24,14 +24,35 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 -- Laptop panel: below the main monitor when docked, on its own otherwise.
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto-down", scale = 1.25 })
 
-for _, m in pairs(mac_monitors) do
+local function apply(m, disabled)
 	hl.monitor({
 		output = "desc:" .. m.desc,
 		mode = m.mode,
 		position = m.position,
 		scale = 1,
 		transform = m.transform or 0,
+		disabled = disabled or nil,
 	})
+end
+
+for _, m in pairs(mac_monitors) do
+	apply(m)
+end
+
+-- Both Dells share one DisplayPort link through the dock (MST). Turning them
+-- back on after the lock screen sometimes fails ("creating MST payload
+-- failed" in the kernel log) and leaves them black. Switching them off and on
+-- again rebuilds the link, like replugging the dock. Called by
+-- linux/bin/dock-display-recover:  hyprctl eval 'mac_monitors_reset()'
+function mac_monitors_reset()
+	for _, m in pairs(mac_monitors) do
+		apply(m, true)
+	end
+	hl.timer(function()
+		for _, m in pairs(mac_monitors) do
+			apply(m)
+		end
+	end, { timeout = 1500, type = "oneshot" })
 end
 
 -- GDK scale for X11/XWayland apps (whole numbers only). See Omarchy's default
