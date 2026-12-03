@@ -4,7 +4,7 @@
   "name": "My Workspaces",
   "version": "1.0.0",
   "author": "Omarchy",
-  "description": "Workspace indicators with the Mac names (1: Browser, C: Comms, ...)",
+  "description": "Workspace names and app icons, like the Mac sketchybar",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "My Workspaces",
-    "description": "Workspace indicators with the Mac names (1: Browser, C: Comms, ...)",
+    "description": "Workspace names and app icons, like the Mac sketchybar",
     "category": "Compositor",
     "allowMultiple": false
   },

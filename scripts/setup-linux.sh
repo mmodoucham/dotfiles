@@ -133,6 +133,13 @@ SHELL_JSON="$HOME/.config/omarchy/shell.json"
 if [ -f "$SHELL_JSON" ] && grep -q '"omarchy.workspaces"' "$SHELL_JSON"; then
     sed -i 's/"omarchy\.workspaces"/"mo.workspaces"/' "$SHELL_JSON"
 fi
+# App icons in the bar use the Mac's sketchybar-app-font (not packaged for Arch).
+APP_FONT="$HOME/.local/share/fonts/sketchybar-app-font.ttf"
+if [ ! -f "$APP_FONT" ]; then
+    curl -fsSL --create-dirs -o "$APP_FONT" \
+        https://github.com/kvndrsslr/sketchybar-app-font/releases/latest/download/sketchybar-app-font.ttf &&
+        fc-cache -f "$(dirname "$APP_FONT")" >/dev/null || warn "Could not download sketchybar-app-font"
+fi
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
 
 # -------- Shell + terminal --------

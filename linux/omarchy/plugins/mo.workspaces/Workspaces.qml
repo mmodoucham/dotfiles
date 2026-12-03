@@ -43,6 +43,59 @@ BarWidget {
     return slot === root.slots ? "0" : String(slot)
   }
 
+  // App icons: window class -> sketchybar-app-font ligature (the same font and
+  // names as config/sketchybar/helpers/app_icons.lua). Patterns are tried in
+  // order against the lowercased class; Omarchy web apps match on their URL.
+  readonly property string iconFont: "sketchybar-app-font"
+  readonly property var webappIcons: [
+    ["whatsapp", ":whats_app:"], ["notion", ":notion:"], ["figma", ":figma:"],
+    ["discord", ":discord:"], ["zoom", ":zoom:"], ["spotify", ":spotify:"],
+    ["claude", ":claude:"], ["chatgpt", ":openai:"], ["github", ":git_hub:"],
+    ["slack", ":slack:"], ["teams", ":microsoft_teams:"], ["outlook", ":microsoft_outlook:"],
+    ["mail.google", ":mail:"], ["calendar", ":calendar:"], ["x.com", ":twitter:"],
+    ["linear", ":linear:"], ["monday", ":desktop:"], ["roam", ":notes:"]
+  ]
+  readonly property var classIcons: [
+    ["ghostty", ":ghostty:"], ["kitty", ":kitty:"], ["alacritty", ":alacritty:"], ["foot", ":terminal:"],
+    ["google-chrome", ":google_chrome:"], ["chromium", ":google_chrome:"], ["zen", ":zen_browser:"],
+    ["firefox", ":firefox:"], ["brave", ":brave_browser:"], ["edge", ":microsoft_edge:"],
+    ["cursor", ":cursor:"], ["zed", ":zed:"], ["code", ":code:"], ["nvim", ":neovim:"],
+    ["jetbrains-rider", ":rider:"], ["jetbrains-webstorm", ":web_storm:"], ["jetbrains-datagrip", ":datagrip:"],
+    ["obsidian", ":obsidian:"], ["discord", ":discord:"], ["slack", ":slack:"], ["telegram", ":telegram:"],
+    ["signal", ":signal:"], ["zoom", ":zoom:"], ["spotify", ":spotify:"], ["vlc", ":vlc:"], ["mpv", ":mpv:"],
+    ["obs", ":obsstudio:"], ["gimp", ":photoshop:"], ["inkscape", ":inkscape:"], ["postman", ":postman:"],
+    ["docker", ":docker:"], ["mongodb", ":mongodb:"], ["nautilus", ":finder:"], ["localsend", ":localsend:"],
+    ["1password", ":one_password:"], ["thunderbird", ":thunderbird:"], ["typora", ":text:"]
+  ]
+
+  function iconFor(appId) {
+    var id = String(appId || "").toLowerCase()
+    if (id === "") return ""
+    var list = root.classIcons
+    var web = id.match(/^(?:chrome|brave|msedge)-(.+?)__/)
+    if (web) { id = web[1]; list = root.webappIcons }
+    for (var i = 0; i < list.length; i++) {
+      if (id.indexOf(list[i][0]) !== -1) return list[i][1]
+    }
+    return web ? ":google_chrome:" : ":default:"
+  }
+
+  function iconsFor(workspace) {
+    var seen = []
+    var out = ""
+    var toplevels = workspace ? workspace.toplevels.values : []
+    for (var i = 0; i < toplevels.length; i++) {
+      var t = toplevels[i]
+      var appId = t.wayland ? t.wayland.appId : ((t.lastIpcObject || {})["class"] || "")
+      var icon = root.iconFor(appId)
+      if (icon !== "" && seen.indexOf(icon) === -1) {
+        seen.push(icon)
+        out += icon
+      }
+    }
+    return out
+  }
+
   function slotName(slot) {
     var label = root.slotLabel(slot)
     return (root.isSide ? root.sideNames[label] : root.mainNames[slot]) || ""
@@ -282,37 +335,60 @@ BarWidget {
     Repeater {
       model: root.workspaceIds()
 
-      WidgetButton {
+      RowLayout {
+        id: cell
         required property int modelData
+        required property int index
 
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
         readonly property int slot: root.slotOf(modelData)
         readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
-        required property int index
+        readonly property bool own: root.blockOf(modelData) === root.block
+        readonly property string label: own ? root.slotLabel(slot) : String(slot)
+        readonly property string name: own ? root.slotName(slot) : ""
+        readonly property string icons: occupied ? root.iconsFor(workspace) : ""
 
+        function activate() {
+          if (shown) root.cycleLayout()
+          else root.focusWorkspace(modelData)
+        }
+
+        spacing: 0
+        opacity: occupied || shown ? 1 : 0.5
         // A gap sets visiting workspaces apart from the monitor's own.
         Layout.leftMargin: firstGuest && !root.vertical ? Style.space(6) : 0
         Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
 
-        bar: root.bar
-        readonly property bool own: root.blockOf(modelData) === root.block
-        readonly property string label: own ? root.slotLabel(slot) : String(slot)
-        readonly property string name: own ? root.slotName(slot) : ""
-        // Like sketchybar: the focused workspace expands to "3: Code".
-        text: shown && name !== "" && !root.vertical ? label + ": " + name : label
-        tooltipText: name !== "" ? label + ": " + name : ""
-        opacity: occupied || shown ? 1 : 0.5
-        horizontalMargin: 6
-        verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : (shown && name !== "" ? -1 : Style.space(20))
-        fixedHeight: root.barSize
-        onPressed: function() {
-          if (shown) root.cycleLayout()
-          else root.focusWorkspace(modelData)
+        WidgetButton {
+          bar: root.bar
+          // Like sketchybar: the focused workspace expands to "3: Code".
+          text: cell.shown && cell.name !== "" && !root.vertical ? cell.label + ": " + cell.name : cell.label
+          tooltipText: cell.name !== "" ? cell.label + ": " + cell.name : ""
+          horizontalMargin: 6
+          verticalPadding: 6
+          fixedWidth: root.vertical ? root.barSize : (cell.shown && cell.name !== "" || cell.icons !== "" ? -1 : Style.space(20))
+          fixedHeight: root.barSize
+          onPressed: function() { cell.activate() }
+          onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
         }
-        onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+
+        // App icons, drawn with sketchybar-app-font like the Mac bar.
+        WidgetButton {
+          visible: cell.icons !== "" && !root.vertical
+          bar: root.bar
+          text: cell.icons
+          fontFamily: root.iconFont
+          fontSize: Math.round(Style.font.body * 1.15)
+          centerFigures: false
+          horizontalMargin: 2
+          verticalPadding: 6
+          fixedHeight: root.barSize
+          Layout.rightMargin: Style.space(3)
+          onPressed: function() { cell.activate() }
+          onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+        }
       }
     }
   }
