@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "mo.github",
+  "name": "GitHub PRs",
+  "version": "1.0.0",
+  "author": "Mo",
+  "description": "Open pull requests involving you (port of config/sketchybar/items/github.lua)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "GitHub.qml"
+  },
+  "barWidget": {
+    "displayName": "GitHub PRs",
+    "description": "Count of open pull requests involving you",
+    "category": "Developer",
+    "allowMultiple": false
+  }
+}

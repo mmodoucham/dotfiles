@@ -1,0 +1,4 @@
+# AUR packages (installed with yay). See pacman.txt for the Brewfile mapping.
+postman-bin       # cask postman
+sesh-bin          # tmux session manager (config/sesh)
+ttf-gohu-nerd     # cask font-gohufont-nerd-font

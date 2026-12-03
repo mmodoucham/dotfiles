@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "mo.calendar",
+  "name": "Next Event",
+  "version": "1.0.0",
+  "author": "Mo",
+  "description": "Next calendar event in the coming 24 hours (port of config/sketchybar/items/next_event.lua)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "NextEvent.qml"
+  },
+  "barWidget": {
+    "displayName": "Next Event",
+    "description": "Time and title of your next calendar event",
+    "category": "Productivity",
+    "allowMultiple": false
+  }
+}

@@ -16,6 +16,7 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 - [Installation](#installation)
 - [Post-Installation](#post-installation)
 - [Workflow Overview](#workflow-overview)
+- [Linux (Omarchy)](#linux-omarchy)
 - [Uninstallation](#uninstallation)
 - [Screenshots](#screenshots)
 
@@ -254,6 +255,38 @@ cp ~/.config/zsh/.zshrc.local.example ~/.zshrc.local
 - `tmux` starts with the active theme applied
 - `theme-list` shows the available themes and marks the active one
 - `lg` opens lazygit, `z` works for directory jumping
+
+---
+
+## Linux (Omarchy)
+
+The same repo drives an Omarchy (Arch + Hyprland) laptop, so muscle memory carries over:
+
+```bash
+~/dotfiles/scripts/setup-linux.sh
+```
+
+| Mac | Linux | Where |
+|:----|:------|:------|
+| Karabiner: CapsLock -> Meh (Cmd+Ctrl+Alt), tap = Esc | keyd: CapsLock -> Super+Ctrl+Alt, tap = Esc | `linux/keyd/default.conf` |
+| AeroSpace bindings, service mode, app -> workspace rules | Hyprland "Mac layer" (same keys) | `linux/hypr/mac-layer.lua` |
+| Hammerspoon app toggles (`CapsLock+Shift` + `Enter`, `\`, `O`, `S`, `Z`) | Launch-or-focus binds | `linux/hypr/mac-layer.lua` |
+| Hammerspoon monitor hotplug | Hyprland + Omarchy (built in) | `linux/hypr/monitors.lua` |
+| Sketchybar (workspace names, app icons, GitHub PRs) | Omarchy bar + `mo.workspaces` / `mo.github` widgets | `linux/omarchy/plugins/` |
+| Raycast | Omarchy menu (`Super+Space`) | Omarchy |
+
+Workspaces use Omarchy's per-monitor numbering. `CapsLock+1-9` go to slots 1-9 on the
+main (horizontal) monitor. `CapsLock+A B C D M R` go to slots 1-6 on the vertical monitor,
+which is what its bar shows. Monitors are matched by model in `linux/hypr/monitors.lua`.
+
+Apps: the Brewfile's Linux equivalent is `linux/packages/pacman.txt` (official repos) and
+`linux/packages/aur.txt`. Chrome, Zen, VS Code and Node go through Omarchy's own installers,
+and Notion and Figma are installed as web apps. Mac-only casks (AeroSpace, Raycast, Karabiner,
+AltTab, Stats, TopNotch, SF fonts, Sketchybar, borders) have Omarchy equivalents built in.
+Add an app to the matching list and re-run `scripts/setup-linux.sh`.
+
+Shared configs (zsh, tmux, nvim, ghostty, git, starship, lazygit, yazi, bat, btop, sesh)
+are stowed the same way as on the Mac. `scripts/stow.sh` skips the Mac-only ones on Linux.
 
 ---
 

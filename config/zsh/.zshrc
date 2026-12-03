@@ -35,7 +35,7 @@ fi
 az() {
     unset -f az
     autoload -U +X bashcompinit && bashcompinit
-    AZ_COMPLETION="$(brew --prefix)/etc/bash_completion.d/az"
+    AZ_COMPLETION="$(brew --prefix 2>/dev/null)/etc/bash_completion.d/az"
     [[ -r "$AZ_COMPLETION" ]] && source "$AZ_COMPLETION"
     az "$@"
 }
@@ -127,7 +127,7 @@ gcsp() {
 gcs() { gcsa && gcsp; }
 
 # PATH
-export PATH="/opt/homebrew/sbin:$PATH"
+[[ -d /opt/homebrew/sbin ]] && export PATH="/opt/homebrew/sbin:$PATH"
 export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.console-ninja/.bin:$PATH"
@@ -141,23 +141,25 @@ else
 fi
 
 # App Aliases
-alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
-alias notion="open /Applications/Notion.app"
-alias burp="open /Applications/Burp\ Suite\ Community\ Edition.app"
-alias postman="open /Applications/Postman.app"
-alias zoom="open /Applications/zoom.us.app"
 alias py="python3"
 alias cu="cursor ."
-alias rider="open ~/Applications/Rider.app"
-alias webstorm="open ~/Applications/WebStorm.app"
-alias datagrip="open ~/Applications/DataGrip.app"
-alias mongosh="open /Applications/MongoDB\ Compass.app"
-alias redis="open /Applications/Redis\ Insight.app"
-alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 2026.app"
-alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
-alias figma="open /Applications/Figma.app"
-alias obsidian="open /Applications/Obsidian.app"
-alias z="zed ."
+alias ze="zed ."  # not z: that is zoxide
+if [[ "$OSTYPE" == darwin* ]]; then
+    alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
+    alias notion="open /Applications/Notion.app"
+    alias burp="open /Applications/Burp\ Suite\ Community\ Edition.app"
+    alias postman="open /Applications/Postman.app"
+    alias zoom="open /Applications/zoom.us.app"
+    alias rider="open ~/Applications/Rider.app"
+    alias webstorm="open ~/Applications/WebStorm.app"
+    alias datagrip="open ~/Applications/DataGrip.app"
+    alias mongosh="open /Applications/MongoDB\ Compass.app"
+    alias redis="open /Applications/Redis\ Insight.app"
+    alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 2026.app"
+    alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
+    alias figma="open /Applications/Figma.app"
+    alias obsidian="open /Applications/Obsidian.app"
+fi
 
 # Claude Code
 alias cc="claude"
@@ -171,7 +173,14 @@ ccd() { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Gre
 alias ccplan="claude --permission-mode plan"
 alias ccauto="claude --permission-mode auto"
 alias ccfast="claude --model sonnet"
-alias ccup="brew upgrade claude-code"
+# Update Claude Code the way it was installed: Homebrew (Mac) or its own updater.
+ccup() {
+    if command -v brew >/dev/null 2>&1 && brew list claude-code >/dev/null 2>&1; then
+        brew upgrade claude-code
+    else
+        claude update
+    fi
+}
 alias cheat="open ~/dotfiles-public/docs/site/index.html"
 
 # Aliases
@@ -247,17 +256,25 @@ alias projects="cd ~/Documents/projects/"
 # Project-specific shortcuts (client repos, cloud drives) live in ~/.zshrc.local
 
 # Clipboard
-alias copy='pbcopy'
-alias paste='pbpaste'
-alias copypath='pwd | pbcopy'
-alias copyfile='pbcopy <'
+if [[ "$OSTYPE" == darwin* ]]; then
+    alias copy='pbcopy'
+    alias paste='pbpaste'
+    alias copypath='pwd | pbcopy'
+    alias copyfile='pbcopy <'
+else
+    alias copy='wl-copy'
+    alias paste='wl-paste'
+    alias copypath='pwd | wl-copy'
+    alias copyfile='wl-copy <'
+    alias open='xdg-open'
+fi
 
 # tmux sessionizer (also works outside tmux)
 ts() { ~/.config/tmux/sessionizer.sh; }
 
 # Custom scripts
 alias dotfiles-sync='~/dotfiles-public/scripts/dotfiles-sync.sh'
-alias macos-defaults='~/dotfiles-public/scripts/macos-defaults.sh'
+[[ "$OSTYPE" == darwin* ]] && alias macos-defaults='~/dotfiles-public/scripts/macos-defaults.sh'
 port() { lsof -i :"$1"; }
 weather() { curl -s "wttr.in/${1:-}?format=3"; }
 
@@ -306,6 +323,7 @@ command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # Starship
+[[ -f "$HOME/.config/starship/starship.toml" ]] && export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
 # pnpm completions
@@ -320,12 +338,25 @@ if command -v pnpm >/dev/null 2>&1; then
 fi
 
 # ZSH plugins
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+for _zsh_plugin in zsh-autosuggestions/zsh-autosuggestions.zsh zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    for _zsh_plugin_dir in /opt/homebrew/share /usr/share/zsh/plugins /usr/share; do
+        if [[ -r "$_zsh_plugin_dir/$_zsh_plugin" ]]; then
+            source "$_zsh_plugin_dir/$_zsh_plugin"
+            break
+        fi
+    done
+done
+unset _zsh_plugin _zsh_plugin_dir
 
-export ANDROID_HOME="$HOME/Library/Android/sdk"
+if [[ "$OSTYPE" == darwin* ]]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+    [[ -x /usr/libexec/java_home ]] && export JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null)
+else
+    export ANDROID_HOME="$HOME/Android/Sdk"
+    # Omarchy manages runtimes (node, java, ...) with mise
+    command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-export JAVA_HOME=$(/usr/libexec/java_home -v 17)
 
 # Terminal greeting (only on first shell, not tmux panes)
 if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then

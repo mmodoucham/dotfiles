@@ -31,13 +31,15 @@
 [fetch]
 	prune = true
 
+# Homebrew's bin first: Mac GUI apps don't inherit the shell's PATH. Harmless
+# on Linux, where gh is in /usr/bin or mise's shims on the normal PATH.
 [credential "https://github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"/opt/homebrew/bin:$PATH\" gh auth git-credential
 
 [credential "https://gist.github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"/opt/homebrew/bin:$PATH\" gh auth git-credential
 
 [filter "lfs"]
 	clean = git-lfs clean -- %f
