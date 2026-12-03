@@ -359,11 +359,15 @@ local function window_kind()
   return "other"
 end
 
--- Super+T: new tab (Cmd+T). Other windows keep "toggle floating"; CapsLock+Shift+Space does that too.
-o.rebind("SUPER + T", "New tab / toggle floating", function()
+-- Super+T: in a terminal, a new terminal window in the same folder (it tiles
+-- side by side); in a browser, a new tab (Cmd+T). Other windows keep
+-- "toggle floating"; CapsLock+Shift+Space does that too.
+local new_terminal_here = o.launch_terminal()
+
+o.rebind("SUPER + T", "New terminal window / browser tab / toggle floating", function()
   local kind = window_kind()
   if kind == "terminal" then
-    send_once("CTRL SHIFT", "T")
+    new_terminal_here()
   elseif kind == "browser" then
     send_once("CTRL", "T")
   else
