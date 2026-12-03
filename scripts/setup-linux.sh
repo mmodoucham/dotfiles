@@ -68,6 +68,11 @@ sudo systemctl enable --now keyd
 sudo keyd reload
 ok "Caps Lock is now Meh (hold) / Escape (tap)"
 
+# -------- Clamshell --------
+# On power, a closed lid doesn't suspend (keyboard/mouse wake the displays).
+sudo install -Dm644 "$REPO_ROOT/linux/logind/30-clamshell-on-power.conf" /etc/systemd/logind.conf.d/30-clamshell-on-power.conf
+sudo systemctl reload systemd-logind
+
 # -------- ~/dotfiles-public alias --------
 # Configs and aliases refer to ~/dotfiles-public (the Mac path).
 if [ "$REPO_ROOT" != "$HOME/dotfiles-public" ] && [ ! -e "$HOME/dotfiles-public" ]; then
