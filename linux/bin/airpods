@@ -1,0 +1,25 @@
+#!/bin/bash
+# Connect or disconnect the AirPods (any paired device named "AirPods").
+# Connecting takes them from the Mac or phone, like picking them in the Mac's
+# menu bar. Bound to CapsLock+Shift+; then A (service mode).
+
+notify() { notify-send -a AirPods -i audio-headphones "AirPods" "$1" 2>/dev/null || echo "$1"; }
+
+mac=$(bluetoothctl devices Paired 2>/dev/null | awk '/AirPods/ {print $2; exit}')
+if [ -z "$mac" ]; then
+    notify "Not paired yet: pair them in the Bluetooth menu first."
+    exit 1
+fi
+
+if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+    bluetoothctl disconnect "$mac" >/dev/null && notify "Disconnected"
+else
+    bluetoothctl power on >/dev/null
+    notify "Connecting…"
+    if bluetoothctl connect "$mac" >/dev/null 2>&1; then
+        notify "Connected"
+    else
+        notify "Couldn't connect. Are they out of the case?"
+        exit 1
+    fi
+fi

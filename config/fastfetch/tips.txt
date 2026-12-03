@@ -1,0 +1,21 @@
+# Shortcut tips shown under fastfetch: <all|linux|mac>|<tip>
+all|CapsLock + 1-9 jumps to a workspace; add Shift to take the window along
+all|CapsLock + C / D / M / R: Comms, Docs, Media, Roam on the side screen
+all|CapsLock + Tab bounces back to the last workspace
+all|CapsLock + H J K L moves focus like vim; add Shift to swap windows
+all|CapsLock + Shift + ; is service mode: C opens your coding setup
+all|CapsLock + Shift + Enter summons the terminal from anywhere
+all|z <part of a folder> jumps there (zoxide); zi to pick from a list
+all|ze opens Zed in the current folder
+all|lazygit: git without typing git
+all|ccup updates Claude Code
+all|copypath puts the current folder on the clipboard
+linux|Super + Shift + V: clipboard history
+linux|Super + K shows every keybinding
+linux|Super + T in a terminal opens a new one beside it, in the same folder
+linux|CapsLock + Shift + ; then A grabs the AirPods from the Mac
+linux|Super + Space opens the Omarchy menu
+linux|Super + Ctrl + Print copies text straight off the screen (OCR)
+linux|dock-display-recover brings the Dells back if they stay black
+mac|Cmd + Space opens Raycast
+mac|CapsLock + Shift + O / S / Z toggles Obsidian, Slack, Zed
