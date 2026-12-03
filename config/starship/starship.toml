@@ -1,15 +1,25 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Two lines, Catppuccin Macchiato (matches Ghostty, delta and the Claude
+# Code status line). Plain coloured text instead of powerline blocks.
+#
+#   󰣇  dotfiles/linux   linux-omarchy !2 ⇡1             v22.1  󰔟 3s  ✗ 1  14:05
+#   ❯
+#
+# Left: OS, folder, git. Right (pushed over by $fill): language/cloud
+# versions, how long the last command took (if over 2s), its error code (if
+# it failed), the time. The ❯ turns red after a failed command, and flips to
+# ❮ in vi normal mode.
+
 format = """
-[](color_orange)\
 $os\
 $username\
-[](bg:color_yellow fg:color_orange)\
+$hostname\
 $directory\
-[](fg:color_yellow bg:color_aqua)\
 $git_branch\
+$git_state\
 $git_status\
-[](fg:color_aqua bg:color_blue)\
+$fill\
 $c\
 $cpp\
 $rust\
@@ -21,189 +31,197 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:color_blue bg:color_purple)\
+$conda\
+$pixi\
 $terraform\
 $helm\
 $gcloud\
-[](fg:color_purple bg:color_bg3)\
 $docker_context\
-$conda\
-$pixi\
-[](fg:color_bg3 bg:color_bg1)\
-$time\
-[ ](fg:color_bg1)\
-$line_break$character"""
+$cmd_duration\
+$status\
+$time
+$character"""
 
-palette = 'gruvbox_dark'
+add_newline = true
+palette = 'catppuccin_macchiato'
 
-[palettes.gruvbox_dark]
-color_fg0 = '#fbf1c7'
-color_bg1 = '#3c3836'
-color_bg3 = '#665c54'
-color_blue = '#458588'
-color_aqua = '#689d6a'
-color_green = '#98971a'
-color_orange = '#d65d0e'
-color_purple = '#b16286'
-color_red = '#cc241d'
-color_yellow = '#d79921'
+[palettes.catppuccin_macchiato]
+rosewater = '#f4dbd6'
+flamingo = '#f0c6c6'
+pink = '#f5bde6'
+mauve = '#c6a0f6'
+red = '#ed8796'
+maroon = '#ee99a0'
+peach = '#f5a97f'
+yellow = '#eed49f'
+green = '#a6da95'
+teal = '#8bd5ca'
+sky = '#91d7e3'
+sapphire = '#7dc4e4'
+blue = '#8aadf4'
+lavender = '#b7bdf8'
+text = '#cad3f5'
+subtext1 = '#b8c0e0'
+subtext0 = '#a5adcb'
+overlay2 = '#939ab7'
+overlay1 = '#8087a2'
+overlay0 = '#6e738d'
+surface2 = '#5b6078'
+surface1 = '#494d64'
+surface0 = '#363a4f'
+base = '#24273a'
+mantle = '#1e2030'
+crust = '#181926'
+
+[fill]
+symbol = ' '
+
+# ---- Left ---------------------------------------------------------------
 
 [os]
 disabled = false
-style = "bg:color_orange fg:color_fg0"
+style = 'blue'
+format = '[$symbol ]($style)'
 
 [os.symbols]
-Windows = "󰍲"
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
-Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-AOSC = ""
-Arch = "󰣇"
-Artix = "󰣇"
-EndeavourOS = ""
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
-Pop = ""
+Macos = '󰀵'
+Arch = '󰣇'
+# Omarchy (ID=omarchy) isn't a type Starship knows, so it shows as Linux.
+Linux = '󰣇'
+Ubuntu = '󰕈'
+Debian = '󰣚'
+Fedora = '󰣛'
+Raspbian = '󰐿'
+Windows = '󰍲'
 
+# Only shown over SSH or as root.
 [username]
-show_always = true
-style_user = "bg:color_orange fg:color_fg0"
-style_root = "bg:color_orange fg:color_fg0"
-format = '[ $user ]($style)'
+style_user = 'peach'
+style_root = 'bold red'
+format = '[$user]($style)'
+
+[hostname]
+ssh_symbol = ' '
+style = 'peach'
+format = '[@$hostname$ssh_symbol]($style) '
 
 [directory]
-style = "fg:color_fg0 bg:color_yellow"
-format = "[ $path ]($style)"
+style = 'bold lavender'
+read_only = ' 󰌾'
+read_only_style = 'red'
 truncation_length = 3
-truncation_symbol = "…/"
+truncation_symbol = ''
+format = '[$path]($style)[$read_only]($read_only_style) '
 
 [directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = "󰝚 "
-"Pictures" = " "
-"Developer" = "󰲋 "
+'Documents' = '󰈙 '
+'Downloads' = ' '
+'Music' = '󰝚 '
+'Pictures' = ' '
+'Developer' = '󰲋 '
 
 [git_branch]
-symbol = ""
-style = "bg:color_aqua"
-format = '[[ $symbol $branch ](fg:color_fg0 bg:color_aqua)]($style)'
+symbol = ''
+style = 'mauve'
+format = '[$symbol $branch]($style) '
+
+[git_state]
+style = 'bold peach'
+format = '[\($state( $progress_current/$progress_total)\)]($style) '
 
 [git_status]
-style = "bg:color_aqua"
-format = '[[($all_status$ahead_behind )](fg:color_fg0 bg:color_aqua)]($style)'
+style = 'yellow'
+conflicted = '[=$count](red) '
+ahead = '[⇡$count](teal) '
+behind = '[⇣$count](peach) '
+diverged = '[⇡$ahead_count⇣$behind_count](peach) '
+untracked = '?$count '
+stashed = '[≡$count](mauve) '
+modified = '!$count '
+staged = '[+$count](green) '
+renamed = '»$count '
+deleted = '[✘$count](red) '
+format = '[($all_status$ahead_behind)]($style)'
 
-[nodejs]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
-
-[bun]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+# ---- Right --------------------------------------------------------------
 
 [c]
-symbol = " "
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'blue'
+format = '[$symbol($version)]($style) '
 
 [cpp]
-symbol = " "
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'blue'
+format = '[$symbol($version)]($style) '
 
 [rust]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'peach'
+format = '[$symbol($version)]($style) '
 
 [golang]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'sapphire'
+format = '[$symbol($version)]($style) '
+
+[nodejs]
+symbol = ' '
+style = 'green'
+format = '[$symbol($version)]($style) '
+
+[bun]
+symbol = ' '
+style = 'rosewater'
+format = '[$symbol($version)]($style) '
 
 [php]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'lavender'
+format = '[$symbol($version)]($style) '
 
 [java]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'red'
+format = '[$symbol($version)]($style) '
 
 [kotlin]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'mauve'
+format = '[$symbol($version)]($style) '
 
 [haskell]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
+symbol = ' '
+style = 'mauve'
+format = '[$symbol($version)]($style) '
 
 [python]
-symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'
-
-[docker_context]
-symbol = ""
-style = "bg:color_bg3"
-format = '[[ $symbol( $context) ](fg:#83a598 bg:color_bg3)]($style)'
+symbol = ' '
+style = 'yellow'
+format = '[$symbol($version)( \($virtualenv\))]($style) '
 
 [conda]
-style = "bg:color_bg3"
-format = '[[ $symbol( $environment) ](fg:#83a598 bg:color_bg3)]($style)'
+style = 'green'
+format = '[$symbol$environment]($style) '
 
 [pixi]
-style = "bg:color_bg3"
-format = '[[ $symbol( $version)( $environment) ](fg:color_fg0 bg:color_bg3)]($style)'
-
-[time]
-disabled = false
-time_format = "%R"
-style = "bg:color_bg1"
-format = '[[  $time ](fg:color_fg0 bg:color_bg1)]($style)'
-
-[line_break]
-disabled = false
-
-[character]
-disabled = false
-success_symbol = '[](bold fg:color_green)'
-error_symbol = '[](bold fg:color_red)'
-vimcmd_symbol = '[](bold fg:color_green)'
-vimcmd_replace_one_symbol = '[](bold fg:color_purple)'
-vimcmd_replace_symbol = '[](bold fg:color_purple)'
-vimcmd_visual_symbol = '[](bold fg:color_yellow)'
+style = 'yellow'
+format = '[$symbol($version)( $environment)]($style) '
 
 [terraform]
 disabled = false
-symbol = "󱁢"
-style = "bg:color_purple"
-format = '[[ $symbol $workspace ](fg:color_fg0 bg:color_purple)]($style)'
+symbol = '󱁢 '
+style = 'mauve'
+format = '[$symbol$workspace]($style) '
 detect_files = []
 detect_folders = []
 detect_extensions = []
 
 [helm]
 disabled = false
-symbol = "󰠳"
-style = "bg:color_purple"
-format = '[[ $symbol( $version) ](fg:color_fg0 bg:color_purple)]($style)'
+symbol = '󰠳 '
+style = 'sky'
+format = '[$symbol($version)]($style) '
 detect_files = []
 detect_folders = []
 
@@ -212,6 +230,46 @@ disabled = true
 
 [gcloud]
 disabled = false
-symbol = "󱇶"
-style = "bg:color_purple"
-format = '[[ $symbol $account ](fg:color_fg0 bg:color_purple)]($style)'
+symbol = '󱇶 '
+style = 'sky'
+format = '[$symbol$account]($style) '
+
+[docker_context]
+symbol = ' '
+style = 'sapphire'
+format = '[$symbol$context]($style) '
+
+[cmd_duration]
+min_time = 2000
+style = 'yellow'
+format = '[󰔟 $duration]($style) '
+
+[status]
+disabled = false
+symbol = '✗ '
+not_executable_symbol = '🚫 '
+not_found_symbol = '? '
+sigint_symbol = ''
+signal_symbol = '⚡'
+map_symbol = true
+style = 'red'
+format = '[$symbol$status]($style) '
+
+[time]
+disabled = false
+time_format = '%R'
+style = 'overlay1'
+format = '[ $time]($style)'
+
+# ---- Input line ---------------------------------------------------------
+
+[line_break]
+disabled = false
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold green)'
+vimcmd_replace_one_symbol = '[❮](bold mauve)'
+vimcmd_replace_symbol = '[❮](bold mauve)'
+vimcmd_visual_symbol = '[❮](bold yellow)'
