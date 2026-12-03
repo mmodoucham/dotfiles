@@ -110,7 +110,7 @@ ok "Dotfiles stowed"
 # -------- Hyprland --------
 info "Linking Hyprland Mac layer..."
 HYPR="$HOME/.config/hypr"
-for f in monitors.lua mac-layer.lua looknfeel.lua; do
+for f in monitors.lua mac-layer.lua; do
     backup_target "$HYPR/$f"
     ln -sf "$REPO_ROOT/linux/hypr/$f" "$HYPR/$f"
 done
