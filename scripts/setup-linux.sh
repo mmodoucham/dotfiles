@@ -110,7 +110,7 @@ ok "Dotfiles stowed"
 # -------- Hyprland --------
 info "Linking Hyprland Mac layer..."
 HYPR="$HOME/.config/hypr"
-for f in monitors.lua mac-layer.lua; do
+for f in monitors.lua mac-layer.lua looknfeel.lua; do
     backup_target "$HYPR/$f"
     ln -sf "$REPO_ROOT/linux/hypr/$f" "$HYPR/$f"
 done
@@ -127,8 +127,10 @@ fi
 info "Linking bar workspace widget..."
 PLUGINS="$HOME/.config/omarchy/plugins"
 mkdir -p "$PLUGINS"
-backup_target "$PLUGINS/mo.workspaces"
-ln -sfn "$REPO_ROOT/linux/omarchy/plugins/mo.workspaces" "$PLUGINS/mo.workspaces"
+for plugin in mo.workspaces mo.github; do
+    backup_target "$PLUGINS/$plugin"
+    ln -sfn "$REPO_ROOT/linux/omarchy/plugins/$plugin" "$PLUGINS/$plugin"
+done
 SHELL_JSON="$HOME/.config/omarchy/shell.json"
 if [ -f "$SHELL_JSON" ] && grep -q '"omarchy.workspaces"' "$SHELL_JSON"; then
     sed -i 's/"omarchy\.workspaces"/"mo.workspaces"/' "$SHELL_JSON"
@@ -141,6 +143,17 @@ if [ ! -f "$APP_FONT" ]; then
         fc-cache -f "$(dirname "$APP_FONT")" >/dev/null || warn "Could not download sketchybar-app-font"
 fi
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+# Sketchybar layout: front app after workspaces, media by the clock, GitHub PRs by the weather.
+omarchy bar put omarchy.active-window --after mo.workspaces >/dev/null 2>&1 || true
+omarchy bar put omarchy.media --section centerBegin --index 0 >/dev/null 2>&1 || true
+omarchy bar put mo.github --after omarchy.weather >/dev/null 2>&1 || true
+
+# Same font as Ghostty everywhere (bar, menus, other terminals). font set also
+# rewrites kitty.conf, which lives in this repo: keep the Mac's value.
+if [ "$(omarchy font current 2>/dev/null)" != "FiraCode Nerd Font" ]; then
+    omarchy font set "FiraCode Nerd Font" >/dev/null 2>&1 || warn "Could not set font"
+    git -C "$REPO_ROOT" checkout -- config/kitty/kitty.conf 2>/dev/null || true
+fi
 
 # -------- Shell + terminal --------
 if [ "$(getent passwd "$USER" | cut -d: -f7)" != "/usr/bin/zsh" ]; then

@@ -272,7 +272,9 @@ The same repo drives an Omarchy (Arch + Hyprland) laptop, so muscle memory carri
 | AeroSpace bindings, service mode, app -> workspace rules | Hyprland "Mac layer" (same keys) | `linux/hypr/mac-layer.lua` |
 | Hammerspoon app toggles (`CapsLock+Shift` + `Enter`, `\`, `O`, `S`, `Z`) | Launch-or-focus binds | `linux/hypr/mac-layer.lua` |
 | Hammerspoon monitor hotplug | Hyprland + Omarchy (built in) | `linux/hypr/monitors.lua` |
-| Sketchybar, JankyBorders, Raycast | Omarchy bar, Hyprland borders, Omarchy launcher (`Super+Space`) | Omarchy |
+| Sketchybar (workspace names, app icons, media, GitHub PRs, front app) | Omarchy bar + `mo.workspaces` / `mo.github` widgets | `linux/omarchy/plugins/` |
+| JankyBorders + AeroSpace gaps | Hyprland borders, rounding, gaps | `linux/hypr/looknfeel.lua` |
+| Raycast | Omarchy menu (`Super+Space`) | Omarchy |
 
 Workspaces use Omarchy's per-monitor numbering. `CapsLock+1-9` go to slots 1-9 on the
 main (horizontal) monitor. `CapsLock+A B C D M R` go to slots 1-6 on the vertical monitor,
