@@ -1,0 +1,234 @@
+-- Mac layer: the AeroSpace + Hammerspoon workflow from config/aerospace and
+-- config/hammerspoon, on Hyprland.
+--
+-- Caps Lock is Meh. keyd (linux/keyd/default.conf) makes it Super+Ctrl+Alt the
+-- way Karabiner makes it Cmd+Ctrl+Alt on the Mac, so "CapsLock + key" does the
+-- same thing on both machines. Omarchy's own Super bindings stay untouched.
+--
+-- Workspaces follow Omarchy's per-monitor numbering (every monitor has slots
+-- 1-10 in the bar), mapped onto the Mac names:
+--
+--   main monitor  : CapsLock + 1..9 -> slots 1-9
+--   side monitor  : CapsLock + A B C D M R -> slots 1-6 (bar shows 1-6)
+--
+-- With the side monitor unplugged, the letters land on the main monitor in the
+-- same slots, like AeroSpace's ['secondary', 'main'] fallback.
+--
+-- Symlinked to ~/.config/hypr/mac-layer.lua and loaded from hyprland.lua.
+
+local MEH = "SUPER + CTRL + ALT"
+local MEH_SHIFT = "SUPER + CTRL + ALT + SHIFT"
+
+local LETTERS = { A = 1, B = 2, C = 3, D = 4, M = 5, R = 6 }
+
+-- Monitor roles ---------------------------------------------------------------
+
+local function by_desc(desc)
+  if not desc then
+    return nil
+  end
+  for _, monitor in ipairs(hl.get_monitors()) do
+    if (monitor.description or ""):find(desc, 1, true) then
+      return monitor
+    end
+  end
+end
+
+local roles = _G.mac_monitors or {}
+
+local function main_monitor()
+  return by_desc(roles.main and roles.main.desc) or hl.get_active_monitor()
+end
+
+local function side_monitor()
+  return by_desc(roles.side and roles.side.desc) or main_monitor()
+end
+
+-- Actions -----------------------------------------------------------------------
+
+local function focus(role, slot)
+  return function()
+    local monitor = role()
+    if monitor then
+      o.workspaces.focus(slot, monitor.name)()
+    end
+  end
+end
+
+local function move_and_follow(role, slot)
+  return function()
+    local monitor = role()
+    local window = hl.get_active_window()
+    if not monitor or not window then
+      return
+    end
+    local id = o.workspaces.workspace_id(monitor, slot)
+    hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), window = "address:" .. window.address }))
+    o.workspaces.focus(slot, monitor.name)()
+  end
+end
+
+-- Workspaces (AeroSpace cmd-ctrl-alt-<n> / cmd-ctrl-alt-shift-<n>) -------------
+
+for slot = 1, 9 do
+  local key = "code:" .. tostring(slot + 9)
+  o.rebind(MEH .. " + " .. key, "Mac: workspace " .. slot, focus(main_monitor, slot))
+  o.rebind(MEH_SHIFT .. " + " .. key, "Mac: move window to workspace " .. slot, move_and_follow(main_monitor, slot))
+end
+
+for letter, slot in pairs(LETTERS) do
+  o.rebind(MEH .. " + " .. letter, "Mac: workspace " .. letter, focus(side_monitor, slot))
+  o.rebind(MEH_SHIFT .. " + " .. letter, "Mac: move window to workspace " .. letter, move_and_follow(side_monitor, slot))
+end
+
+o.rebind(MEH .. " + TAB", "Mac: previous workspace", hl.dsp.focus({ workspace = "previous_per_monitor" }))
+o.rebind(MEH_SHIFT .. " + TAB", "Mac: move workspace to next monitor", o.workspaces.move_to_monitor("r"))
+o.rebind(MEH .. " + N", "Mac: focus next monitor", hl.dsp.focus({ monitor = "+1" }))
+
+-- Focus / move (vim keys) -------------------------------------------------------
+
+local dirs = { H = "l", J = "d", K = "u", L = "r" }
+for key, dir in pairs(dirs) do
+  o.rebind(MEH .. " + " .. key, "Mac: focus " .. dir, hl.dsp.focus({ direction = dir }))
+  o.rebind(MEH_SHIFT .. " + " .. key, "Mac: move window " .. dir, hl.dsp.window.swap({ direction = dir }))
+end
+
+-- Layout ------------------------------------------------------------------------
+
+o.rebind(MEH .. " + F", "Mac: fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+o.rebind(MEH .. " + SLASH", "Mac: toggle split", hl.dsp.layout("togglesplit"))
+o.rebind(MEH .. " + E", "Mac: toggle split", hl.dsp.layout("togglesplit"))
+o.rebind(MEH .. " + COMMA", "Mac: stack windows (group)", hl.dsp.group.toggle())
+o.rebind(MEH .. " + S", "Mac: stack windows (group)", hl.dsp.group.toggle())
+o.rebind(MEH .. " + W", "Mac: stack windows (group)", hl.dsp.group.toggle())
+o.rebind(MEH_SHIFT .. " + SPACE", "Mac: toggle floating", hl.dsp.window.float({ action = "toggle" }))
+o.rebind(MEH_SHIFT .. " + MINUS", "Mac: shrink window", hl.dsp.window.resize({ x = -50, y = -50, relative = true }))
+o.rebind(MEH_SHIFT .. " + EQUAL", "Mac: grow window", hl.dsp.window.resize({ x = 50, y = 50, relative = true }))
+
+-- Service mode (AeroSpace CapsLock+Shift+; then a key) ---------------------------
+
+hl.define_submap("mac-service", function()
+  local function done(dispatcher)
+    return function()
+      if type(dispatcher) == "function" then
+        dispatcher()
+      else
+        hl.dispatch(dispatcher)
+      end
+      hl.dispatch(hl.dsp.submap("reset"))
+    end
+  end
+
+  local function launch_all(apps)
+    return done(function()
+      for _, app in ipairs(apps) do
+        hl.exec_cmd(o.launch(app))
+      end
+    end)
+  end
+
+  hl.bind("escape", done(function()
+    hl.exec_cmd("hyprctl reload")
+  end))
+  hl.bind("F", done(hl.dsp.window.float({ action = "toggle" })))
+  hl.bind("V", done(hl.dsp.layout("togglesplit")))
+  hl.bind("H", done(hl.dsp.layout("togglesplit")))
+  hl.bind("BACKSPACE", done(function()
+    hl.exec_cmd("omarchy-hyprland-window-close-all")
+  end))
+  -- App combos. Edit to match what's installed on this machine.
+  hl.bind("C", launch_all({ "zed", "xdg-terminal-exec", "omarchy-launch-browser" }))
+  hl.bind("D", launch_all({ "obsidian" }))
+  hl.bind("M", launch_all({ "discord", "slack" }))
+  hl.bind("E", launch_all({ "gimp", "obs" }))
+  hl.bind("T", launch_all({ "postman" }))
+  hl.bind("UP", function()
+    hl.exec_cmd("omarchy-volume up")
+  end, { repeating = true })
+  hl.bind("DOWN", function()
+    hl.exec_cmd("omarchy-volume down")
+  end, { repeating = true })
+  hl.bind("catchall", hl.dsp.submap("reset"))
+end)
+
+o.rebind(MEH_SHIFT .. " + SEMICOLON", "Mac: service mode", hl.dsp.submap("mac-service"))
+
+-- Quake-style app toggles (Hammerspoon toggle_apps.lua: CapsLock+Shift+key) ------
+-- Launch if not running, focus if running.
+
+local toggles = {
+  { key = "RETURN", match = "com.mitchellh.ghostty", cmd = "ghostty" },
+  { key = "BACKSLASH", match = "chromium|google-chrome|firefox|zen|brave", cmd = "omarchy-launch-browser" },
+  { key = "O", match = "obsidian", cmd = "obsidian" },
+  { key = "S", match = "slack", cmd = "slack" },
+  { key = "Z", match = "zed", cmd = "zeditor" },
+}
+
+for _, t in ipairs(toggles) do
+  -- Shift+S / Shift+Z replace nothing from AeroSpace; Meh+Shift+S stays the toggle.
+  o.rebind(MEH_SHIFT .. " + " .. t.key, "Mac: toggle " .. t.cmd, o.launch_sole(t.match, t.cmd))
+end
+
+-- App -> workspace rules (AeroSpace [[on-window-detected]]) ---------------------
+-- Matched on window class (case-insensitive Lua patterns tried in order).
+-- Find a class with: hyprctl clients | grep class
+
+local placements = {
+  { role = main_monitor, slot = 2, classes = { "ghostty" } },
+  { role = main_monitor, slot = 1, classes = { "^chromium$", "google%-chrome", "^firefox$", "^zen", "brave%-browser" } },
+  { role = main_monitor, slot = 3, classes = { "^code", "cursor", "zed", "jetbrains", "github desktop" } },
+  { role = main_monitor, slot = 4, classes = { "obsproject", "^obs$", "gimp", "loom" } },
+  { role = main_monitor, slot = 5, classes = { "postman", "mongodb compass", "redisinsight", "docker" } },
+  { role = side_monitor, slot = LETTERS.A, classes = { "figma" } },
+  {
+    role = side_monitor,
+    slot = LETTERS.C,
+    classes = { "discord", "whatsapp", "telegram", "zoom", "teams", "^slack$", "outlook", "monday%.com" },
+  },
+  { role = side_monitor, slot = LETTERS.D, classes = { "obsidian", "notion", "excel", "word", "powerpoint", "marktext" } },
+  { role = side_monitor, slot = LETTERS.M, classes = { "spotify", "vlc" } },
+  { role = side_monitor, slot = LETTERS.R, classes = { "roam" } },
+}
+
+local function placement_for(class)
+  class = (class or ""):lower()
+  if class == "" then
+    return nil
+  end
+  for _, p in ipairs(placements) do
+    for _, pattern in ipairs(p.classes) do
+      if class:find(pattern) then
+        return p
+      end
+    end
+  end
+end
+
+hl.on("window.open", function(window)
+  if not window or window.floating then
+    return
+  end
+  local p = placement_for(window.class or window.initial_class)
+  if not p then
+    return
+  end
+  local monitor = p.role()
+  if not monitor then
+    return
+  end
+  local id = o.workspaces.workspace_id(monitor, p.slot)
+  if window.workspace and window.workspace.id == id then
+    return
+  end
+  hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = false, window = "address:" .. window.address }))
+end)
+
+-- Always-float apps (AeroSpace floating list) -----------------------------------
+
+o.window("(org.gnome.Calculator|gnome-calculator|org.gnome.SystemMonitor|nm-connection-editor|pavucontrol)", {
+  float = true,
+})
+
+-- Trackpad: three-finger swipe between workspaces (Hammerspoon swipe.lua) -------
+
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

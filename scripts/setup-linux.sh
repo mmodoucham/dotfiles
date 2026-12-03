@@ -1,0 +1,132 @@
+#!/bin/bash
+# Bootstrap the Omarchy (Arch + Hyprland) laptop so it works like the Mac:
+#   - packages the shared configs rely on (zsh, ghostty, stow, delta, ...)
+#   - keyd: Caps Lock -> Meh (Super+Ctrl+Alt), tap -> Escape   (Karabiner)
+#   - Hyprland Mac layer + monitor layout                      (AeroSpace/Hammerspoon)
+#   - stow the cross-platform configs into ~/.config and ~
+#   - zsh as login shell, Ghostty as default terminal, tmux plugins
+#
+# Safe to re-run. Existing configs are moved to ~/.dotfiles-backup/<timestamp>.
+
+set -euo pipefail
+
+info() { printf "\n[INFO] %s\n" "$*"; }
+ok() { printf "✅ %s\n" "$*"; }
+warn() { printf "⚠️  %s\n" "$*"; }
+
+REPO_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+if [ "$EUID" -eq 0 ]; then
+    echo "Run as your normal user (sudo is requested when needed)." >&2
+    exit 1
+fi
+command -v pacman >/dev/null || {
+    echo "This script is for Arch/Omarchy. On macOS use scripts/setup.sh." >&2
+    exit 1
+}
+
+# Mac-only tool configs: not linked on Linux.
+MAC_ONLY='^(aerospace|borders|brew|hammerspoon|karabiner|raycast|sketchybar)$'
+
+# -------- Packages --------
+info "Installing packages..."
+sudo pacman -S --needed --noconfirm \
+    zsh zsh-autosuggestions zsh-syntax-highlighting \
+    stow keyd ghostty git-delta yazi trash-cli \
+    ttf-firacode-nerd tmux fzf fd bat eza zoxide starship lazygit btop fastfetch
+if command -v yay >/dev/null; then
+    yay -S --needed --noconfirm sesh-bin || warn "sesh (AUR) failed; tmux 'prefix T' popup needs it"
+fi
+ok "Packages installed"
+
+# -------- keyd (Caps Lock -> Meh) --------
+info "Configuring keyd..."
+sudo install -Dm644 "$REPO_ROOT/linux/keyd/default.conf" /etc/keyd/default.conf
+sudo systemctl enable --now keyd
+sudo keyd reload
+ok "Caps Lock is now Meh (hold) / Escape (tap)"
+
+# -------- ~/dotfiles-public alias --------
+# Configs and aliases refer to ~/dotfiles-public (the Mac path).
+if [ "$REPO_ROOT" != "$HOME/dotfiles-public" ] && [ ! -e "$HOME/dotfiles-public" ]; then
+    ln -s "$REPO_ROOT" "$HOME/dotfiles-public"
+    ok "Linked ~/dotfiles-public -> $REPO_ROOT"
+fi
+
+# -------- Stow --------
+info "Stowing dotfiles..."
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+backup_target() {
+    local target="$1"
+    if [ -L "$target" ]; then
+        # Already ours? Leave it for stow --restow.
+        [[ "$(readlink -f "$target")" == "$REPO_ROOT"/* ]] && return
+        rm -f "$target"
+    elif [ -e "$target" ]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$target" "$BACKUP_DIR/"
+        warn "Backed up $target"
+    fi
+}
+for dir in "$REPO_ROOT"/config/*/; do
+    name=$(basename "$dir")
+    [[ "$name" =~ $MAC_ONLY ]] && continue
+    backup_target "$HOME/.config/$name"
+done
+for file in "$REPO_ROOT"/zsh/.[!.]*; do
+    backup_target "$HOME/$(basename "$file")"
+done
+stow --dir="$REPO_ROOT" --target="$HOME/.config" --restow \
+    --ignore=automatic_backups --ignore="$MAC_ONLY" config
+stow --dir="$REPO_ROOT" --target="$HOME" --restow zsh
+mkdir -p "$HOME/.local/bin"
+for cmd in switch cycle list; do
+    ln -sf "$REPO_ROOT/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
+done
+ok "Dotfiles stowed"
+
+# -------- Hyprland --------
+info "Linking Hyprland Mac layer..."
+HYPR="$HOME/.config/hypr"
+for f in monitors.lua mac-layer.lua; do
+    backup_target "$HYPR/$f"
+    ln -sf "$REPO_ROOT/linux/hypr/$f" "$HYPR/$f"
+done
+if ! grep -q 'require("hypr.mac-layer")' "$HYPR/hyprland.lua"; then
+    sed -i 's|^require("hypr.autostart")$|&\n\n-- Mac workflow parity (CapsLock layer, workspaces, app rules). Lives in ~/dotfiles/linux/hypr.\nrequire("hypr.mac-layer")|' "$HYPR/hyprland.lua"
+fi
+if pgrep -x Hyprland >/dev/null; then
+    hyprctl reload >/dev/null
+    errors=$(hyprctl configerrors)
+    [ -z "$errors" ] && ok "Hyprland reloaded cleanly" || warn "Hyprland config errors: $errors"
+fi
+
+# -------- Omarchy bar: Mac workspace names --------
+info "Linking bar workspace widget..."
+PLUGINS="$HOME/.config/omarchy/plugins"
+mkdir -p "$PLUGINS"
+backup_target "$PLUGINS/mo.workspaces"
+ln -sfn "$REPO_ROOT/linux/omarchy/plugins/mo.workspaces" "$PLUGINS/mo.workspaces"
+SHELL_JSON="$HOME/.config/omarchy/shell.json"
+if [ -f "$SHELL_JSON" ] && grep -q '"omarchy.workspaces"' "$SHELL_JSON"; then
+    sed -i 's/"omarchy\.workspaces"/"mo.workspaces"/' "$SHELL_JSON"
+fi
+omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+
+# -------- Shell + terminal --------
+if [ "$(getent passwd "$USER" | cut -d: -f7)" != "/usr/bin/zsh" ]; then
+    info "Switching login shell to zsh..."
+    chsh -s /usr/bin/zsh
+fi
+omarchy-default-terminal ghostty >/dev/null 2>&1 || warn "Could not set Ghostty as default terminal"
+
+# -------- tmux plugins --------
+TPM_DIR="$HOME/.config/tmux/plugins/tpm"
+if [ ! -d "$TPM_DIR" ]; then
+    info "Installing tmux plugins..."
+    git clone -q https://github.com/tmux-plugins/tpm "$TPM_DIR"
+    tmux start-server \; source-file "$HOME/.config/tmux/tmux.conf" 2>/dev/null || true
+    "$TPM_DIR/bin/install_plugins" >/dev/null 2>&1 || warn "Run 'Ctrl-s I' in tmux to install plugins"
+fi
+
+info "Done. Log out and back in for zsh to become your login shell."
