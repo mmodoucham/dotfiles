@@ -37,3 +37,7 @@ copy-on-select = clipboard
 mouse-hide-while-typing = true
 
 scrollback-limit = 10000
+
+# Per-machine overrides (gitignored, optional). setup-linux.sh writes one on
+# Omarchy, where Hyprland adds its own window opacity on top of this.
+config-file = ?local
