@@ -203,6 +203,9 @@ ln -sf "$REPO_ROOT/linux/systemd/dock-display-recover.service" "$HOME/.config/sy
 systemctl --user daemon-reload
 systemctl --user enable --now dock-display-recover.service >/dev/null 2>&1 || warn "Could not start dock-display-recover"
 
+# -------- Claude Code status line --------
+"$REPO_ROOT/claude/install.sh" || warn "Could not set up the Claude status line"
+
 # -------- tmux plugins --------
 TPM_DIR="$HOME/.config/tmux/plugins/tpm"
 if [ ! -d "$TPM_DIR" ]; then

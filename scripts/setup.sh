@@ -279,6 +279,9 @@ echo "   • Set Spotlight Hotkey to ⌥ + Space (in System Settings → Keyboar
 echo ""
 
 # -------- Done + Shell reload --------
+# -------- Claude Code status line --------
+"$REPO_ROOT/claude/install.sh" || echo "⚠️  Could not set up the Claude status line"
+
 END_TIME=$(date +%s)
 ELAPSED=$((END_TIME - START_TIME))
 MIN=$((ELAPSED / 60))
