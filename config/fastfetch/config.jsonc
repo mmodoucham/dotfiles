@@ -39,7 +39,7 @@
     {
       "type": "separator",
       "string": "┄",
-      "length": 34
+      "times": 34
     },
     {
       "type": "os",
@@ -87,7 +87,7 @@
     {
       "type": "separator",
       "string": "┄",
-      "length": 34
+      "times": 34
     },
     {
       "type": "command",
