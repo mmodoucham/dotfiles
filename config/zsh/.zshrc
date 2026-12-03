@@ -360,7 +360,14 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
 # Terminal greeting (only on first shell, not tmux panes)
 if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
-    fastfetch
+    # A random mascot each time (config/fastfetch/logos).
+    _ff_logos=("$HOME"/.config/fastfetch/logos/*.txt(N))
+    if ((${#_ff_logos})); then
+        fastfetch --logo-type file --logo "${_ff_logos[RANDOM % ${#_ff_logos} + 1]}"
+    else
+        fastfetch
+    fi
+    unset _ff_logos
 fi
 
 # Machine-local overrides (gitignored). Use for tokens, host-specific paths.

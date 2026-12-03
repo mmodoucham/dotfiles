@@ -1,78 +1,101 @@
+// Shown when a terminal opens (see config/zsh/.zshrc): a random mascot from
+// logos/, a time-of-day greeting, playful labels, the next meeting (Linux)
+// and a shortcut tip. Catppuccin Mocha colours. Helpers: extras.sh, tips.txt.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "small",
+    "source": "~/.config/fastfetch/logos/cat.txt",
+    "type": "file",
     "color": {
-      "1": "magenta",
-      "2": "blue"
+      "1": "#cba6f7",
+      "2": "#89b4fa",
+      "3": "#fab387",
+      "4": "#f5c2e7"
     },
     "padding": {
-      "top": 1,
+      "top": 2,
       "left": 2,
-      "right": 2
+      "right": 4
     }
   },
   "display": {
     "separator": "  ",
+    "key": {
+      "width": 13
+    },
     "color": {
-      "keys": "magenta",
-      "title": "blue"
+      "keys": "#cba6f7",
+      "title": "#89b4fa",
+      "output": "#cdd6f4"
     }
   },
   "modules": [
     {
-      "type": "title",
-      "format": "{user-name}@{host-name}"
+      "type": "command",
+      "key": " ",
+      "keyColor": "#f5c2e7",
+      "text": "~/.config/fastfetch/extras.sh greeting"
     },
     {
       "type": "separator",
-      "string": "─"
+      "string": "┄",
+      "length": 34
     },
     {
       "type": "os",
-      "key": " OS"
-    },
-    {
-      "type": "kernel",
-      "key": " Kernel"
+      "key": "󰌢 Running",
+      "format": "{name}"
     },
     {
       "type": "uptime",
-      "key": " Uptime"
+      "key": "󰅐 Awake for"
     },
     {
-      "type": "shell",
-      "key": " Shell"
-    },
-    {
-      "type": "terminal",
-      "key": " Terminal"
+      "type": "packages",
+      "key": "󰏖 Stuff",
+      "format": "{all} packages"
     },
     {
       "type": "wm",
-      "key": " WM"
+      "key": "󱂬 Tiling with",
+      "format": "{pretty-name}"
     },
     {
       "type": "cpu",
-      "key": " CPU"
+      "key": " Engine",
+      "format": "{name} ({cores-logical} threads)"
     },
     {
       "type": "memory",
-      "key": "󰍛 Memory"
+      "key": "󰍛 Brain"
     },
     {
       "type": "disk",
-      "key": " Disk",
+      "key": "󰋊 Hoard",
       "folders": "/"
     },
     {
-      "type": "display",
-      "key": "󰍹 Display"
+      "type": "battery",
+      "key": "󰁹 Juice"
+    },
+    {
+      "type": "command",
+      "key": "󰃰 Up next",
+      "keyColor": "#fab387",
+      "text": "~/.config/fastfetch/extras.sh meeting"
     },
     {
       "type": "separator",
-      "string": "─"
+      "string": "┄",
+      "length": 34
     },
+    {
+      "type": "command",
+      "key": "󰛨 Tip",
+      "keyColor": "#f9e2af",
+      "text": "~/.config/fastfetch/extras.sh tip"
+    },
+    "break",
     {
       "type": "colors",
       "paddingLeft": 2,
