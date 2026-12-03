@@ -130,7 +130,7 @@ fi
 info "Linking bar workspace widget..."
 PLUGINS="$HOME/.config/omarchy/plugins"
 mkdir -p "$PLUGINS"
-for plugin in mo.workspaces mo.github mo.calendar; do
+for plugin in mo.workspaces mo.github mo.calendar mo.desktop; do
     backup_target "$PLUGINS/$plugin"
     ln -sfn "$REPO_ROOT/linux/omarchy/plugins/$plugin" "$PLUGINS/$plugin"
 done
@@ -162,6 +162,8 @@ if [ ! -f "$APP_FONT" ]; then
         fc-cache -f "$(dirname "$APP_FONT")" >/dev/null || warn "Could not download sketchybar-app-font"
 fi
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+# Desktop widgets (clock, world clocks, agenda, system) are a service plugin.
+omarchy plugin enable mo.desktop >/dev/null 2>&1 || true
 
 # Same font as Ghostty everywhere (bar, menus, other terminals). font set also
 # rewrites kitty.conf, which lives in this repo: keep the Mac's value.

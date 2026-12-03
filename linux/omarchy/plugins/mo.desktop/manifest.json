@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "mo.desktop",
+  "name": "Desktop Widgets",
+  "version": "1.0.0",
+  "author": "Mo",
+  "description": "Clock, world clocks, agenda and system stats on the main monitor's desktop",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Desktop.qml"
+  }
+}

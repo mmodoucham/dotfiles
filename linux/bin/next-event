@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Print the next calendar event in the coming 24 hours as "HH:MM Title".
+With --agenda, print the rest of today and tomorrow as JSON instead (for the
+desktop widgets).
 
 Linux stand-in for the Mac's Calendar.app lookup (config/sketchybar/items/
 next_event.lua). Reads one iCal (.ics) URL per line from
@@ -11,6 +13,7 @@ there is no event, no config, or the network is down.
 """
 import datetime as dt
 import hashlib
+import json
 import os
 import sys
 import time
@@ -55,31 +58,63 @@ def fetch(url):
         return path.read_bytes() if path.exists() else None
 
 
-def main():
-    now = dt.datetime.now().astimezone()
-    best = None
+def events(start, end):
+    """(start, end, title, all_day) for every event overlapping start..end."""
+    found = []
     for url in urls():
         data = fetch(url)
         if not data:
             continue
         try:
             cal = icalendar.Calendar.from_ical(data)
-            events = recurring_ical_events.of(cal).between(now, now + WINDOW)
+            items = recurring_ical_events.of(cal).between(start, end)
         except Exception:
             continue
-        for ev in events:
-            start = ev.get("DTSTART").dt
-            if not isinstance(start, dt.datetime):
-                continue  # all-day
-            if start.tzinfo is None:
-                start = start.astimezone()
-            if start <= now or str(ev.get("STATUS", "")).upper() == "CANCELLED":
+        for ev in items:
+            if str(ev.get("STATUS", "")).upper() == "CANCELLED":
                 continue
-            if best is None or start < best[0]:
-                best = (start, str(ev.get("SUMMARY", "Busy")))
-    if best:
-        title = " ".join(best[1].split())[:60]
-        print(f"{best[0].astimezone():%H:%M} {title}")
+            s = ev.get("DTSTART").dt
+            e = ev.get("DTEND").dt if ev.get("DTEND") else s
+            all_day = not isinstance(s, dt.datetime)
+            if all_day:
+                s = dt.datetime.combine(s, dt.time(), start.tzinfo)
+                e = dt.datetime.combine(e, dt.time(), start.tzinfo)
+            s = s.astimezone() if s.tzinfo else s.replace(tzinfo=start.tzinfo)
+            e = e.astimezone() if e.tzinfo else e.replace(tzinfo=start.tzinfo)
+            title = " ".join(str(ev.get("SUMMARY", "Busy")).split())[:80]
+            found.append((s, e, title, all_day))
+    return sorted(found)
+
+
+def next_event(now):
+    timed = [e for e in events(now, now + WINDOW) if not e[3] and e[0] > now]
+    if timed:
+        print(f"{timed[0][0]:%H:%M} {timed[0][2][:60]}")
+
+
+def agenda(now, limit=8):
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    out = []
+    for s, e, title, all_day in events(now, midnight + dt.timedelta(days=2)):
+        if e <= now:
+            continue
+        day = "Today" if s.date() <= now.date() else "Tomorrow"
+        out.append({
+            "day": day,
+            "time": "All day" if all_day else f"{s:%H:%M}",
+            "end": "" if all_day else f"{e:%H:%M}",
+            "title": title,
+            "now": not all_day and s <= now < e,
+        })
+    print(json.dumps(out[:limit]))
+
+
+def main():
+    now = dt.datetime.now().astimezone()
+    if "--agenda" in sys.argv[1:]:
+        agenda(now)
+    else:
+        next_event(now)
 
 
 if __name__ == "__main__":
