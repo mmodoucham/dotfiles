@@ -383,6 +383,26 @@ o.rebind("SUPER + T", "New terminal window / browser tab / toggle floating", fun
   end
 end)
 
+-- Super+W (Cmd+W): in a browser, close the tab; anywhere else, close the
+-- window (terminals here open new windows rather than tabs).
+o.rebind("SUPER + W", "Close tab / window", function()
+  if window_kind() == "browser" then
+    send_once("CTRL", "W")
+  else
+    hl.dispatch(hl.dsp.window.close())
+  end
+end)
+
+-- Super+N (Cmd+N): a new window of the same app. Terminals open one in the
+-- same folder; everything else gets its own Ctrl+N.
+o.rebind("SUPER + N", "New window", function()
+  if window_kind() == "terminal" then
+    new_terminal_here()
+  elseif hl.get_active_window() then
+    send_once("CTRL", "N")
+  end
+end)
+
 -- Always-float apps (AeroSpace floating list) -----------------------------------
 
 o.window("(org.gnome.Calculator|gnome-calculator|org.gnome.SystemMonitor|nm-connection-editor|pavucontrol)", {

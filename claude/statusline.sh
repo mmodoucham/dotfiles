@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Code status line (Catppuccin Macchiato, Nerd Font icons), two lines:
+# Claude Code status line (Catppuccin Mocha, Nerd Font icons), two lines:
 #
 #   󰚩 Opus 5.5 │  dotfiles/linux │  linux-omarchy ●2 ↑1 ≡1 │ 󰜘 2h ago
 #   ▰▰▰▱▱▱▱▱ 38% │ $1.24 · $1.77/h │ 󰔟 42m (claude 12m) │ +120 −30 │ 󰥔 14:05 │ v2.3.1
@@ -16,14 +16,14 @@ get() { jq -r "$1 // empty" <<<"$input" 2>/dev/null; }
 
 rgb() { printf '\033[38;2;%sm' "$1"; }
 RESET=$'\033[0m'
-BLUE=$(rgb "138;173;244")
-MAUVE=$(rgb "198;160;246")
-GREEN=$(rgb "166;218;149")
-YELLOW=$(rgb "238;212;159")
-PEACH=$(rgb "245;169;127")
-RED=$(rgb "237;135;150")
-TEAL=$(rgb "139;213;202")
-SUBTLE=$(rgb "110;115;141")
+BLUE=$(rgb "137;180;250")
+MAUVE=$(rgb "203;166;247")
+GREEN=$(rgb "166;227;161")
+YELLOW=$(rgb "249;226;175")
+PEACH=$(rgb "250;179;135")
+RED=$(rgb "243;139;168")
+TEAL=$(rgb "148;226;213")
+SUBTLE=$(rgb "108;112;134")
 SEP=" ${SUBTLE}│${RESET} "
 
 line1=()

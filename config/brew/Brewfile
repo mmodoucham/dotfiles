@@ -20,6 +20,7 @@ brew "git"                     # Version control system
 brew "neovim"                  # A highly extensible Vim-based text editor
 brew "starship"                # Minimal, fast, and customizable shell prompt
 brew "stow"                    # Symlink manager for dotfiles
+brew "syncthing"               # Folder sync with the Linux laptop (brew services start syncthing)
 brew "tmux"                    # Terminal multiplexer
 brew "zsh-autosuggestions"     # Suggests commands as you type in Zsh
 brew "zsh-syntax-highlighting" # Syntax highlighting for Zsh

@@ -70,6 +70,11 @@ sudo systemctl enable --now keyd
 sudo keyd reload
 ok "Caps Lock is now Meh (hold) / Escape (tap)"
 
+# -------- Battery --------
+# Docked all day: charge only below 75%, stop at 80%.
+sudo install -Dm644 "$REPO_ROOT/linux/udev/90-battery-charge-limit.rules" /etc/udev/rules.d/90-battery-charge-limit.rules
+sudo udevadm trigger --subsystem-match=power_supply --action=change
+
 # -------- Clamshell --------
 # On power, a closed lid doesn't suspend (keyboard/mouse wake the displays).
 sudo install -Dm644 "$REPO_ROOT/linux/logind/30-clamshell-on-power.conf" /etc/systemd/logind.conf.d/30-clamshell-on-power.conf
@@ -194,7 +199,13 @@ done
 
 omarchy-default-terminal ghostty >/dev/null 2>&1 || warn "Could not set Ghostty as default terminal"
 GHOSTTY_LOCAL="$REPO_ROOT/config/ghostty/local"
-[ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' 'font-size = 12' >"$GHOSTTY_LOCAL"
+[ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' 'font-size = 12' \
+    '# Colours follow the Omarchy theme (overrides the Mac'"'"'s Tomorrow Night).' \
+    'config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"' >"$GHOSTTY_LOCAL"
+
+# -------- Syncthing --------
+# Folder sync with the Mac (web UI: http://localhost:8384).
+systemctl --user enable --now syncthing.service >/dev/null 2>&1 || warn "Could not start Syncthing"
 
 # -------- Dock monitors --------
 # Resets the Dells when they stay black after the lock screen (MST error).

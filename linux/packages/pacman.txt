@@ -57,3 +57,6 @@ powerline-fonts
 # Calendar widget in the bar (linux/bin/next-event)
 python-icalendar
 python-recurring-ical-events
+
+# File sync with the Mac
+syncthing

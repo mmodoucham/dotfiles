@@ -87,6 +87,9 @@ else
     ok "Brewfile installed. (Details: ~/setup.brew.log)"
 fi
 
+# Syncthing: folder sync with the Linux laptop (web UI: http://localhost:8384).
+command -v syncthing >/dev/null && brew services start syncthing >/dev/null 2>&1 || true
+
 # -------- Install SbarLua --------
 info "Installing Sbarlua"
 # Install readline if it's missing, as it's a common dependency for SbarLua
