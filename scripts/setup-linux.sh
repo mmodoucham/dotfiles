@@ -105,12 +105,15 @@ mkdir -p "$HOME/.local/bin"
 for cmd in switch cycle list; do
     ln -sf "$REPO_ROOT/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
 done
+for cmd in "$REPO_ROOT"/linux/bin/*; do
+    ln -sf "$cmd" "$HOME/.local/bin/$(basename "$cmd")"
+done
 ok "Dotfiles stowed"
 
 # -------- Hyprland --------
 info "Linking Hyprland Mac layer..."
 HYPR="$HOME/.config/hypr"
-for f in monitors.lua mac-layer.lua; do
+for f in monitors.lua mac-layer.lua hyprsunset.conf; do
     backup_target "$HYPR/$f"
     ln -sf "$REPO_ROOT/linux/hypr/$f" "$HYPR/$f"
 done
@@ -127,13 +130,29 @@ fi
 info "Linking bar workspace widget..."
 PLUGINS="$HOME/.config/omarchy/plugins"
 mkdir -p "$PLUGINS"
-for plugin in mo.workspaces mo.github; do
+for plugin in mo.workspaces mo.github mo.calendar; do
     backup_target "$PLUGINS/$plugin"
     ln -sfn "$REPO_ROOT/linux/omarchy/plugins/$plugin" "$PLUGINS/$plugin"
 done
+# Bar layout (widgets, world clock cities) and idle timings live in
+# linux/omarchy/shell.json; the rest of shell.json (dock etc.) stays as it is.
 SHELL_JSON="$HOME/.config/omarchy/shell.json"
-if [ -f "$SHELL_JSON" ] && grep -q '"omarchy.workspaces"' "$SHELL_JSON"; then
-    sed -i 's/"omarchy\.workspaces"/"mo.workspaces"/' "$SHELL_JSON"
+[ -f "$SHELL_JSON" ] || echo '{}' >"$SHELL_JSON"
+if ! jq -e --slurpfile want "$REPO_ROOT/linux/omarchy/shell.json" \
+    '.bar.layout == $want[0].bar.layout and .idle == $want[0].idle' "$SHELL_JSON" >/dev/null; then
+    cp "$SHELL_JSON" "$SHELL_JSON.bak.$(date +%s)"
+    jq --slurpfile want "$REPO_ROOT/linux/omarchy/shell.json" \
+        '.bar.layout = $want[0].bar.layout | .idle = $want[0].idle' "$SHELL_JSON" >"$SHELL_JSON.tmp" &&
+        mv "$SHELL_JSON.tmp" "$SHELL_JSON"
+    ok "Bar layout and idle timings applied"
+fi
+# Calendar widget: private iCal links, one per line (never in the repo).
+CALENDARS="$HOME/.config/mo/calendars"
+if [ ! -f "$CALENDARS" ]; then
+    mkdir -p "$(dirname "$CALENDARS")"
+    printf '%s\n' '# iCal links for the next-event widget in the bar, one per line.' \
+        '# Google Calendar > Settings > (calendar) > Secret address in iCal format' >"$CALENDARS"
+    chmod 600 "$CALENDARS"
 fi
 # App icons in the bar use the Mac's sketchybar-app-font (not packaged for Arch).
 APP_FONT="$HOME/.local/share/fonts/sketchybar-app-font.ttf"
@@ -143,8 +162,6 @@ if [ ! -f "$APP_FONT" ]; then
         fc-cache -f "$(dirname "$APP_FONT")" >/dev/null || warn "Could not download sketchybar-app-font"
 fi
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
-# Sketchybar layout: GitHub PRs by the weather.
-omarchy bar put mo.github --after omarchy.weather >/dev/null 2>&1 || true
 
 # Same font as Ghostty everywhere (bar, menus, other terminals). font set also
 # rewrites kitty.conf, which lives in this repo: keep the Mac's value.
@@ -158,6 +175,14 @@ if [ "$(getent passwd "$USER" | cut -d: -f7)" != "/usr/bin/zsh" ]; then
     info "Switching login shell to zsh..."
     chsh -s /usr/bin/zsh
 fi
+# -------- Audio --------
+# Brio mic preferred whenever it's plugged in (desk-audio handles speakers).
+WP_CONF="$HOME/.config/wireplumber/wireplumber.conf.d"
+mkdir -p "$WP_CONF"
+for f in "$REPO_ROOT"/linux/wireplumber/*.conf; do
+    ln -sf "$f" "$WP_CONF/$(basename "$f")"
+done
+
 omarchy-default-terminal ghostty >/dev/null 2>&1 || warn "Could not set Ghostty as default terminal"
 GHOSTTY_LOCAL="$REPO_ROOT/config/ghostty/local"
 [ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' 'font-size = 12' >"$GHOSTTY_LOCAL"

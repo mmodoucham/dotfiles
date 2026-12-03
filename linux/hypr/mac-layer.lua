@@ -392,3 +392,27 @@ o.window("(org.gnome.Calculator|gnome-calculator|org.gnome.SystemMonitor|nm-conn
 -- Trackpad: three-finger swipe between workspaces (Hammerspoon swipe.lua) -------
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+-- Clipboard history (Raycast) ------------------------------------------------------
+-- Omarchy's clipboard manager, also on its own Super+Ctrl+V.
+
+o.bind("SUPER + SHIFT + V", "Clipboard history", { panel = "omarchy.clipboard" })
+
+-- Desk audio ---------------------------------------------------------------------
+-- Main monitor speakers when docked, laptop speakers otherwise, Brio mic when
+-- plugged in. See linux/bin/desk-audio.
+
+local DESK_AUDIO = os.getenv("HOME") .. "/.local/bin/desk-audio"
+o.exec_on_start(DESK_AUDIO)
+hl.on("monitor.added", function()
+  hl.exec_cmd(DESK_AUDIO)
+end)
+hl.on("monitor.removed", function()
+  hl.exec_cmd(DESK_AUDIO)
+end)
+
+-- Night light (Night Shift) ------------------------------------------------------
+-- hyprsunset follows the schedule in hypr/hyprsunset.conf (linux/hypr).
+-- `omarchy toggle nightlight` still flips it by hand.
+
+o.launch_on_start("hyprsunset")

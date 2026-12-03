@@ -143,7 +143,7 @@ fi
 # App Aliases
 alias py="python3"
 alias cu="cursor ."
-alias z="zed ."
+alias ze="zed ."  # not z: that is zoxide
 if [[ "$OSTYPE" == darwin* ]]; then
     alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
     alias notion="open /Applications/Notion.app"

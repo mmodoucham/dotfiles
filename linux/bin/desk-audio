@@ -1,0 +1,54 @@
+#!/bin/bash
+# Send audio to the main monitor's speakers (DELL S2721HS) when it's connected,
+# and back to the laptop speakers when it isn't. The S2721HS gets audio over
+# DisplayPort from the laptop's own sound card, which can't play to both, so
+# its card profile has to be switched. Run by mac-layer.lua on login and on
+# monitor hotplug; safe to run by hand.
+#
+# DESK_AUDIO_MONITOR overrides which monitor (matched on the port's EDID name).
+
+MONITOR="${DESK_AUDIO_MONITOR:-DELL S2721HS}"
+BRIO_SOURCE_PATTERN='alsa_input.usb-046d_Brio_505'
+
+pick() {
+    pactl -f json list cards 2>/dev/null | MONITOR="$MONITOR" python3 -c '
+import json, os, sys
+monitor = os.environ["MONITOR"]
+for card in json.load(sys.stdin):
+    if not card["name"].startswith("alsa_card.pci-"):
+        continue
+    # hdmi-output-N <-> profile output:hdmi-stereo[-extraN]
+    for port, info in card["ports"].items():
+        if not port.startswith("hdmi-output-"):
+            continue
+        name = info.get("properties", {}).get("device.product.name", "")
+        if monitor in name and info.get("availability") != "not available":
+            n = int(port.rsplit("-", 1)[1])
+            out = "output:hdmi-stereo" + ("" if n == 0 else f"-extra{n}")
+            print(card["name"], out + "+input:analog-stereo", "hdmi")
+            sys.exit()
+    if "output:analog-stereo+input:analog-stereo" in card["profiles"]:
+        print(card["name"], "output:analog-stereo+input:analog-stereo", "analog")
+        sys.exit()
+'
+}
+
+# After a hotplug the monitor's audio port shows up a moment after the screen.
+for _ in 1 2 3 4 5 6; do
+    read -r card profile kind < <(pick)
+    [ "$kind" = hdmi ] && break
+    sleep 1
+done
+[ -n "${card:-}" ] || exit 0
+
+[ "$(pactl -f json list cards | python3 -c "import json,sys;print(next(c['active_profile'] for c in json.load(sys.stdin) if c['name']=='$card'))")" = "$profile" ] ||
+    pactl set-card-profile "$card" "$profile"
+
+# Default output: that card's sink.
+sink=$(pactl list short sinks | awk -v c="${card#alsa_card.}" '$2 ~ c {print $2; exit}')
+[ -n "$sink" ] && pactl set-default-sink "$sink"
+
+# Default input: the Brio when it's plugged in.
+brio=$(pactl list short sources | awk -v p="$BRIO_SOURCE_PATTERN" '$2 ~ p && $2 !~ /monitor$/ {print $2; exit}')
+[ -n "$brio" ] && pactl set-default-source "$brio"
+exit 0

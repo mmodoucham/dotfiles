@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Print the next calendar event in the coming 24 hours as "HH:MM Title".
+
+Linux stand-in for the Mac's Calendar.app lookup (config/sketchybar/items/
+next_event.lua). Reads one iCal (.ics) URL per line from
+~/.config/mo/calendars, e.g. Google Calendar > Settings > your calendar >
+"Secret address in iCal format". That file is private and not in the repo.
+
+Feeds are cached for 15 minutes in ~/.cache/mo/calendar. Prints nothing when
+there is no event, no config, or the network is down.
+"""
+import datetime as dt
+import hashlib
+import os
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import icalendar
+import recurring_ical_events
+
+CONFIG = Path.home() / ".config/mo/calendars"
+CACHE = Path.home() / ".cache/mo/calendar"
+MAX_AGE = 15 * 60
+MAX_BYTES = 20 * 1024 * 1024
+WINDOW = dt.timedelta(hours=24)
+
+
+def urls():
+    if not CONFIG.exists():
+        return []
+    lines = (l.strip() for l in CONFIG.read_text().splitlines())
+    return [l for l in lines if l.startswith("https://")]
+
+
+def fetch(url):
+    path = CACHE / (hashlib.sha256(url.encode()).hexdigest()[:16] + ".ics")
+    if path.exists() and time.time() - path.stat().st_mtime < MAX_AGE:
+        return path.read_bytes()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "next-event"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = resp.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise ValueError("calendar too large")
+        CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        os.chmod(tmp, 0o600)
+        tmp.replace(path)
+        return data
+    except Exception:
+        # Offline: fall back to the last copy, however old.
+        return path.read_bytes() if path.exists() else None
+
+
+def main():
+    now = dt.datetime.now().astimezone()
+    best = None
+    for url in urls():
+        data = fetch(url)
+        if not data:
+            continue
+        try:
+            cal = icalendar.Calendar.from_ical(data)
+            events = recurring_ical_events.of(cal).between(now, now + WINDOW)
+        except Exception:
+            continue
+        for ev in events:
+            start = ev.get("DTSTART").dt
+            if not isinstance(start, dt.datetime):
+                continue  # all-day
+            if start.tzinfo is None:
+                start = start.astimezone()
+            if start <= now or str(ev.get("STATUS", "")).upper() == "CANCELLED":
+                continue
+            if best is None or start < best[0]:
+                best = (start, str(ev.get("SUMMARY", "Busy")))
+    if best:
+        title = " ".join(best[1].split())[:60]
+        print(f"{best[0].astimezone():%H:%M} {title}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

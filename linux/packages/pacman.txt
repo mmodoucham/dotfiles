@@ -53,3 +53,7 @@ ttf-firacode-nerd
 ttf-hack-nerd
 ttf-font-awesome
 powerline-fonts
+
+# Calendar widget in the bar (linux/bin/next-event)
+python-icalendar
+python-recurring-ical-events
