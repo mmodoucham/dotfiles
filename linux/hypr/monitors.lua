@@ -13,9 +13,9 @@
 -- Symlinked to ~/.config/hypr/monitors.lua by scripts/setup-linux.sh.
 
 mac_monitors = {
-  main = { desc = "Dell Inc. DELL S2721HS", mode = "1920x1080@74.97", position = "0x0" },
-  -- Portrait, to the right of main, vertically centred on it ((1920-1080)/2 = 420).
-  side = { desc = "Dell Inc. DELL SE2725H", mode = "1920x1080@74.97", position = "1920x-420", transform = 1 },
+	main = { desc = "Dell Inc. DELL S2721HS", mode = "1920x1080@74.97", position = "0x0" },
+	-- Portrait, to the right of main, vertically centred on it ((1920-1080)/2 = 420).
+	side = { desc = "Dell Inc. DELL SE2725H", mode = "1920x1080@74.97", position = "1920x-420", transform = 1 },
 }
 
 -- Anything else (projectors, hotel TVs): preferred mode, placed automatically.
@@ -25,13 +25,13 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto-down", scale = 1.25 })
 
 for _, m in pairs(mac_monitors) do
-  hl.monitor({
-    output = "desc:" .. m.desc,
-    mode = m.mode,
-    position = m.position,
-    scale = 1,
-    transform = m.transform or 0,
-  })
+	hl.monitor({
+		output = "desc:" .. m.desc,
+		mode = m.mode,
+		position = m.position,
+		scale = 1,
+		transform = m.transform or 0,
+	})
 end
 
 -- GDK scale for X11/XWayland apps (whole numbers only). See Omarchy's default

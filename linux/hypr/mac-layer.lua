@@ -223,6 +223,51 @@ hl.on("window.open", function(window)
   hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = false, window = "address:" .. window.address }))
 end)
 
+-- Cmd-style app shortcuts --------------------------------------------------------
+-- Super stands in for Cmd, but Hyprland takes Super+key before apps see it.
+-- Like Omarchy's universal copy/paste (default/hypr/bindings/clipboard.lua),
+-- these send the app's own shortcut, terminal or not, and keep Omarchy's
+-- action for every other window.
+
+local function send_once(mods, key)
+  hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+  hl.timer(function()
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+  end, { timeout = 50, type = "oneshot" })
+end
+
+local function window_kind()
+  local window = hl.get_active_window()
+  if not window then
+    return nil
+  end
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:gsub("%*$", "") == "terminal" then
+      return "terminal"
+    end
+  end
+  local class = (window.class or ""):lower()
+  -- Full browsers only: Omarchy web apps (class "chrome-<site>__...") have no tabs.
+  for _, pattern in ipairs({ "^chromium$", "^google%-chrome", "^zen", "^firefox$", "^brave%-browser$" }) do
+    if class:find(pattern) then
+      return "browser"
+    end
+  end
+  return "other"
+end
+
+-- Super+T: new tab (Cmd+T). Other windows keep "toggle floating"; CapsLock+Shift+Space does that too.
+o.rebind("SUPER + T", "New tab / toggle floating", function()
+  local kind = window_kind()
+  if kind == "terminal" then
+    send_once("CTRL SHIFT", "T")
+  elseif kind == "browser" then
+    send_once("CTRL", "T")
+  else
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+  end
+end)
+
 -- Always-float apps (AeroSpace floating list) -----------------------------------
 
 o.window("(org.gnome.Calculator|gnome-calculator|org.gnome.SystemMonitor|nm-connection-editor|pavucontrol)", {
