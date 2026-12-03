@@ -1,0 +1,24 @@
+#!/bin/bash
+# Make sound follow Bluetooth headphones, like AirPods on the Mac: when they
+# connect, they become the output; when they go, sound returns to the desk
+# speakers (desk-audio). Other outputs you pick by hand are left alone.
+# Run by audio-follow.service.
+
+bt_sinks() { pactl list short sinks 2>/dev/null | awk '$2 ~ /^bluez_output\./ {print $2}' | sort; }
+
+before=$(bt_sinks)
+pactl subscribe 2>/dev/null | while IFS= read -r event; do
+    [[ $event == *" on sink #"* ]] || continue
+    [[ $event == *"'new'"* || $event == *"'remove'"* ]] || continue
+    now=$(bt_sinks)
+    [ "$now" = "$before" ] && continue
+    added=$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$now") | grep . | head -1)
+    before=$now
+    if [ -n "$added" ]; then
+        pactl set-default-sink "$added"
+        logger -t audio-follow "output -> $added"
+    elif [ -z "$now" ]; then
+        logger -t audio-follow "headphones gone, back to desk speakers"
+        "$HOME/.local/bin/desk-audio"
+    fi
+done
