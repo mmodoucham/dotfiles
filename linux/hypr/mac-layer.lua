@@ -195,7 +195,15 @@ hl.layout.register("mac-tiles", {
 })
 
 
-hl.config({ general = { layout = "lua:mac-tiles" } })
+hl.config({
+  general = {
+    layout = "lua:mac-tiles",
+    -- Tighter than Omarchy's 5/10: 4px between windows, 4px at screen edges.
+    -- Borders stay at Omarchy's 2px.
+    gaps_in = 2,
+    gaps_out = 4,
+  },
+})
 
 
 o.rebind(MEH .. " + F", "Mac: fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
