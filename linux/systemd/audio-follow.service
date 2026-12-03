@@ -1,0 +1,12 @@
+[Unit]
+Description=Switch sound to Bluetooth headphones when they connect, back when they go
+PartOf=graphical-session.target
+After=graphical-session.target pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/audio-follow
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
