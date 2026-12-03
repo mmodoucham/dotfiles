@@ -143,9 +143,7 @@ if [ ! -f "$APP_FONT" ]; then
         fc-cache -f "$(dirname "$APP_FONT")" >/dev/null || warn "Could not download sketchybar-app-font"
 fi
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
-# Sketchybar layout: front app after workspaces, media by the clock, GitHub PRs by the weather.
-omarchy bar put omarchy.active-window --after mo.workspaces >/dev/null 2>&1 || true
-omarchy bar put omarchy.media --section centerBegin --index 0 >/dev/null 2>&1 || true
+# Sketchybar layout: GitHub PRs by the weather.
 omarchy bar put mo.github --after omarchy.weather >/dev/null 2>&1 || true
 
 # Same font as Ghostty everywhere (bar, menus, other terminals). font set also
