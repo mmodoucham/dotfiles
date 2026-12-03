@@ -87,13 +87,116 @@ o.rebind(MEH .. " + N", "Mac: focus next monitor", hl.dsp.focus({ monitor = "+1"
 
 -- Focus / move (vim keys) -------------------------------------------------------
 
+-- CapsLock + Shift + H/J/K/L: send both swaps. mac-tiles answers the layout
+-- message and ignores Hyprland's swap; dwindle/scrolling do the reverse.
+local function swap(dir)
+  return function()
+    hl.dispatch(hl.dsp.layout("swap " .. dir))
+    hl.dispatch(hl.dsp.window.swap({ direction = dir }))
+  end
+end
+
 local dirs = { H = "l", J = "d", K = "u", L = "r" }
 for key, dir in pairs(dirs) do
   o.rebind(MEH .. " + " .. key, "Mac: focus " .. dir, hl.dsp.focus({ direction = dir }))
-  o.rebind(MEH_SHIFT .. " + " .. key, "Mac: move window " .. dir, hl.dsp.window.swap({ direction = dir }))
+  o.rebind(MEH_SHIFT .. " + " .. key, "Mac: move window " .. dir, swap(dir))
 end
 
 -- Layout ------------------------------------------------------------------------
+-- AeroSpace "tiles" with default-root-container-orientation = 'auto': every
+-- window gets an equal share, side by side on a wide monitor and stacked top to
+-- bottom on a tall one. "togglesplit" (CapsLock + / or E) flips the direction
+-- on that monitor, like 'layout tiles horizontal vertical'. Super + L still
+-- cycles Omarchy's own layouts (dwindle, scrolling, floating) per workspace.
+
+local flipped = {} -- monitor area -> direction flipped by togglesplit
+local rank = {} -- window address -> position, so swaps survive recalculation
+local next_rank = 0
+
+local function area_key(area)
+  return string.format("%d:%d:%d:%d", area.x, area.y, area.w, area.h)
+end
+
+local function address_of(target)
+  return target.window and target.window.address or nil
+end
+
+-- Targets in their kept order: windows already placed keep their position,
+-- new ones go to the end (AeroSpace appends new windows to the row/column).
+local function ordered(ctx)
+  local list = {}
+  for _, target in ipairs(ctx.targets) do
+    local address = address_of(target)
+    if address and not rank[address] then
+      next_rank = next_rank + 1
+      rank[address] = next_rank
+    end
+    list[#list + 1] = target
+  end
+  table.sort(list, function(a, b)
+    return (rank[address_of(a)] or math.huge) < (rank[address_of(b)] or math.huge)
+  end)
+  return list
+end
+
+local function is_rows(ctx)
+  local rows = ctx.area.w < ctx.area.h
+  if flipped[area_key(ctx.area)] then
+    rows = not rows
+  end
+  return rows
+end
+
+hl.layout.register("mac-tiles", {
+  recalculate = function(ctx)
+    local list = ordered(ctx)
+    local n = #list
+    local rows = is_rows(ctx)
+    for i, target in ipairs(list) do
+      target:place(rows and ctx:row(i, n) or ctx:column(i, n))
+    end
+  end,
+  layout_msg = function(ctx, msg)
+    if msg == "togglesplit" then
+      local key = area_key(ctx.area)
+      flipped[key] = not flipped[key]
+      return true
+    end
+
+    -- "swap l|r|u|d": move the focused window one place along the row/column.
+    local dir = msg:match("^swap (%a)$")
+    if dir then
+      local active = hl.get_active_window()
+      local list = ordered(ctx)
+      local rows = is_rows(ctx)
+      local step = nil
+      if rows then
+        step = (dir == "u" and -1) or (dir == "d" and 1) or nil
+      else
+        step = (dir == "l" and -1) or (dir == "r" and 1) or nil
+      end
+      if not active or not step then
+        return true
+      end
+      for i, target in ipairs(list) do
+        if address_of(target) == active.address then
+          local other = list[i + step]
+          local a, b = address_of(target), other and address_of(other)
+          if a and b then
+            rank[a], rank[b] = rank[b], rank[a]
+          end
+          break
+        end
+      end
+      return true
+    end
+    return false
+  end,
+})
+
+
+hl.config({ general = { layout = "lua:mac-tiles" } })
+
 
 o.rebind(MEH .. " + F", "Mac: fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.rebind(MEH .. " + SLASH", "Mac: toggle split", hl.dsp.layout("togglesplit"))
