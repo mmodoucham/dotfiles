@@ -162,7 +162,7 @@ if [ "$(getent passwd "$USER" | cut -d: -f7)" != "/usr/bin/zsh" ]; then
 fi
 omarchy-default-terminal ghostty >/dev/null 2>&1 || warn "Could not set Ghostty as default terminal"
 GHOSTTY_LOCAL="$REPO_ROOT/config/ghostty/local"
-[ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' >"$GHOSTTY_LOCAL"
+[ -f "$GHOSTTY_LOCAL" ] || printf '%s\n' '# Omarchy: Hyprland already applies window opacity to terminals.' 'background-opacity = 0.95' 'font-size = 12' >"$GHOSTTY_LOCAL"
 
 # -------- tmux plugins --------
 TPM_DIR="$HOME/.config/tmux/plugins/tpm"
