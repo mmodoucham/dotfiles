@@ -16,10 +16,17 @@ if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
 else
     bluetoothctl power on >/dev/null
     notify "Connecting…"
-    if bluetoothctl connect "$mac" >/dev/null 2>&1; then
-        notify "Connected"
-    else
-        notify "Couldn't connect. Are they out of the case?"
-        exit 1
-    fi
+    # AirPods often drop the first attempt ("terminated by remote"), most of
+    # all just after a disconnect, so try a few times before giving up.
+    for _ in 1 2 3; do
+        bluetoothctl --timeout 10 connect "$mac" >/dev/null 2>&1
+        sleep 2
+        if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+            notify "Connected"
+            exit 0
+        fi
+        sleep 2
+    done
+    notify "Couldn't connect. Are they out of the case?"
+    exit 1
 fi
