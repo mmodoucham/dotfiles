@@ -278,6 +278,12 @@ Workspaces use Omarchy's per-monitor numbering. `CapsLock+1-9` go to slots 1-9 o
 main (horizontal) monitor. `CapsLock+A B C D M R` go to slots 1-6 on the vertical monitor,
 which is what its bar shows. Monitors are matched by model in `linux/hypr/monitors.lua`.
 
+Apps: the Brewfile's Linux equivalent is `linux/packages/pacman.txt` (official repos) and
+`linux/packages/aur.txt`. Chrome, Zen, VS Code and Node go through Omarchy's own installers,
+and Notion and Figma are installed as web apps. Mac-only casks (AeroSpace, Raycast, Karabiner,
+AltTab, Stats, TopNotch, SF fonts, Sketchybar, borders) have Omarchy equivalents built in.
+Add an app to the matching list and re-run `scripts/setup-linux.sh`.
+
 Shared configs (zsh, tmux, nvim, ghostty, git, starship, lazygit, yazi, bat, btop, sesh)
 are stowed the same way as on the Mac. `scripts/stow.sh` skips the Mac-only ones on Linux.
 

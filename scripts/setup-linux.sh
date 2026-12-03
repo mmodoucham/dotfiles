@@ -29,15 +29,37 @@ command -v pacman >/dev/null || {
 MAC_ONLY='^(aerospace|borders|brew|hammerspoon|karabiner|raycast|sketchybar)$'
 
 # -------- Packages --------
-info "Installing packages..."
-sudo pacman -S --needed --noconfirm \
-    zsh zsh-autosuggestions zsh-syntax-highlighting \
-    stow keyd ghostty git-delta yazi trash-cli \
-    ttf-firacode-nerd tmux fzf fd bat eza zoxide starship lazygit btop fastfetch
+# The Brewfile, translated: linux/packages/{pacman,aur}.txt plus the apps below.
+read_list() { sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$1" | awk '{print $1}'; }
+
+info "Installing packages (linux/packages/pacman.txt)..."
+mapfile -t PACMAN_PKGS < <(read_list "$REPO_ROOT/linux/packages/pacman.txt")
+sudo pacman -S --needed --noconfirm "${PACMAN_PKGS[@]}"
 if command -v yay >/dev/null; then
-    yay -S --needed --noconfirm sesh-bin || warn "sesh (AUR) failed; tmux 'prefix T' popup needs it"
+    info "Installing AUR packages (linux/packages/aur.txt)..."
+    mapfile -t AUR_PKGS < <(read_list "$REPO_ROOT/linux/packages/aur.txt")
+    yay -S --needed --noconfirm "${AUR_PKGS[@]}" || warn "Some AUR packages failed; re-run to retry"
 fi
 ok "Packages installed"
+
+# Apps Omarchy has its own installers for (they also apply the Omarchy theme).
+info "Installing apps via Omarchy..."
+command -v google-chrome-stable >/dev/null || omarchy-install-browser chrome || warn "Chrome install failed"
+command -v zen-browser >/dev/null || omarchy-install-browser zen || warn "Zen install failed"
+command -v code >/dev/null || omarchy-install-editor-vscode || warn "VS Code install failed"
+command -v node >/dev/null || omarchy-install-dev-env node || warn "Node install failed"
+command -v gh >/dev/null || mise use -g gh@latest || warn "gh install failed"
+
+# Casks without a native Linux build, as web apps (Omarchy already ships
+# WhatsApp, Discord and Zoom ones).
+install_webapp() {
+    local name="$1" url="$2" icon="$3"
+    [ -f "$HOME/.local/share/applications/$name.desktop" ] && return 0
+    omarchy-webapp-install "$name" "$url" "$icon" >/dev/null || warn "Web app $name failed"
+}
+install_webapp Notion "https://www.notion.so/" "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/notion.png"
+install_webapp Figma "https://www.figma.com/" "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/figma.png"
+ok "Apps installed"
 
 # -------- keyd (Caps Lock -> Meh) --------
 info "Configuring keyd..."

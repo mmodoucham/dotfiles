@@ -1,0 +1,55 @@
+# Linux counterpart of config/brew/Brewfile, installed by scripts/setup-linux.sh.
+# Official Arch repos. One package per line; "#" starts a comment.
+# Omarchy already ships many Brewfile tools (git, neovim, tmux, fzf, ripgrep,
+# docker, ...); they are listed here too so a fresh install matches the Mac.
+
+# Shell + core CLI (brew)
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+starship
+stow
+tmux
+git
+git-delta
+lazygit
+neovim
+wget
+btop
+ripgrep
+fd
+fzf
+bat
+colordiff
+zoxide
+jq
+go-yq             # brew yq
+fastfetch
+tealdeer          # brew tlrc (tldr pages)
+eza
+trash-cli
+yazi
+playerctl         # brew nowplaying-cli
+lua
+
+# Dev (brew) -- node/gh come from mise via Omarchy, see setup-linux.sh
+docker            # brew docker + colima (native on Linux, no VM needed)
+docker-compose
+docker-buildx
+python
+python-pipx
+pnpm
+
+# Apps (cask)
+ghostty
+kitty
+obs-studio        # cask obs
+vlc
+spotify-launcher  # cask spotify (official launcher)
+keyd              # cask karabiner-elements -> linux/keyd
+
+# Fonts (cask font-*)
+ttf-firacode-nerd
+ttf-hack-nerd
+ttf-font-awesome
+powerline-fonts
