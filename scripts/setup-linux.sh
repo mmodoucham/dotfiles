@@ -46,6 +46,8 @@ ok "Packages installed"
 info "Installing apps via Omarchy..."
 command -v google-chrome-stable >/dev/null || omarchy-install-browser chrome || warn "Chrome install failed"
 command -v zen-browser >/dev/null || omarchy-install-browser zen || warn "Zen install failed"
+# Zen is the Linux stand-in for Arc (vertical tabs, spaces, split view, peek).
+omarchy default browser zen >/dev/null 2>&1 || warn "Could not make Zen the default browser"
 command -v code >/dev/null || omarchy-install-editor-vscode || warn "VS Code install failed"
 command -v node >/dev/null || omarchy-install-dev-env node || warn "Node install failed"
 command -v gh >/dev/null || mise use -g gh@latest || warn "gh install failed"
