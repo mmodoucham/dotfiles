@@ -122,6 +122,10 @@ for cmd in "$REPO_ROOT"/linux/bin/*; do
 done
 ok "Dotfiles stowed"
 
+# Claude desktop: use GNOME Keyring instead of plain-text secrets
+backup_target "$HOME/.config/claude-desktop-flags.conf"
+ln -sf "$REPO_ROOT/linux/claude/claude-desktop-flags.conf" "$HOME/.config/claude-desktop-flags.conf"
+
 # -------- Hyprland --------
 info "Linking Hyprland Mac layer..."
 HYPR="$HOME/.config/hypr"
