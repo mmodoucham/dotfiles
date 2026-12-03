@@ -58,21 +58,23 @@ if [ -n "$cwd" ] && branch=$(git -C "$cwd" --no-optional-locks symbolic-ref --sh
     git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null); then
     git_part="${GREEN} ${branch}"
     changed=$(git -C "$cwd" --no-optional-locks status --porcelain 2>/dev/null | wc -l)
-    (( changed > 0 )) && git_part+=" ${YELLOW}●${changed}"
+    ((changed > 0)) && git_part+=" ${YELLOW}●${changed}"
     if counts=$(git -C "$cwd" --no-optional-locks rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null); then
         read -r behind ahead <<<"$counts"
-        (( ahead > 0 )) && git_part+=" ${TEAL}↑${ahead}"
-        (( behind > 0 )) && git_part+=" ${PEACH}↓${behind}"
+        ((ahead > 0)) && git_part+=" ${TEAL}↑${ahead}"
+        ((behind > 0)) && git_part+=" ${PEACH}↓${behind}"
     fi
     stashes=$(git -C "$cwd" --no-optional-locks stash list 2>/dev/null | wc -l)
-    (( stashes > 0 )) && git_part+=" ${MAUVE}≡${stashes}"
+    ((stashes > 0)) && git_part+=" ${MAUVE}≡${stashes}"
     line1+=("${git_part}${RESET}")
 
     # Time since the last commit
     if last=$(git -C "$cwd" --no-optional-locks log -1 --format=%ct 2>/dev/null) && [ -n "$last" ]; then
-        age=$(( $(date +%s) - last ))
-        if (( age < 3600 )); then ago="$((age / 60))m"
-        elif (( age < 86400 )); then ago="$((age / 3600))h"
+        age=$(($(date +%s) - last))
+        if ((age < 3600)); then
+            ago="$((age / 60))m"
+        elif ((age < 86400)); then
+            ago="$((age / 3600))h"
         else ago="$((age / 86400))d"; fi
         line1+=("${SUBTLE}󰜘 ${ago} ago${RESET}")
     fi
@@ -83,14 +85,15 @@ pct=$(get '.context_window.used_percentage')
 if [ -z "$pct" ]; then
     used=$(get '.context_window.current_usage.input_tokens')
     size=$(get '.context_window.context_window_size')
-    [ -n "$used" ] && [ -n "$size" ] && (( size > 0 )) && pct=$(( used * 100 / size ))
+    [ -n "$used" ] && [ -n "$size" ] && ((size > 0)) && pct=$((used * 100 / size))
 fi
 if [ -n "$pct" ]; then
     pct=${pct%.*}
-    if (( pct >= 80 )); then color=$RED; elif (( pct >= 50 )); then color=$YELLOW; else color=$GREEN; fi
-    filled=$(( (pct + 6) / 12 )); (( filled > 8 )) && filled=8
+    if ((pct >= 80)); then color=$RED; elif ((pct >= 50)); then color=$YELLOW; else color=$GREEN; fi
+    filled=$(((pct + 6) / 12))
+    ((filled > 8)) && filled=8
     bar=""
-    for ((i = 0; i < 8; i++)); do (( i < filled )) && bar+="▰" || bar+="▱"; done
+    for ((i = 0; i < 8; i++)); do ((i < filled)) && bar+="▰" || bar+="▱"; done
     line2+=("${color}${bar} ${pct}%${RESET}")
 fi
 
@@ -100,7 +103,7 @@ ms=$(get '.cost.total_duration_ms')
 ms=${ms%.*}
 if [ -n "$cost" ]; then
     cost_part="${YELLOW}$(printf '$%.2f' "$cost")"
-    if [ -n "$ms" ] && (( ms >= 300000 )); then
+    if [ -n "$ms" ] && ((ms >= 300000)); then
         cost_part+=" ${SUBTLE}· $(awk -v c="$cost" -v ms="$ms" 'BEGIN { printf "$%.2f/h", c * 3600000 / ms }')"
     fi
     line2+=("${cost_part}${RESET}")
@@ -108,21 +111,21 @@ fi
 
 # Session time, and how much of it Claude spent working (API time)
 duration() {
-    local mins=$(( $1 / 60000 ))
-    if (( mins >= 60 )); then echo "$((mins / 60))h$((mins % 60))m"; else echo "${mins}m"; fi
+    local mins=$(($1 / 60000))
+    if ((mins >= 60)); then echo "$((mins / 60))h$((mins % 60))m"; else echo "${mins}m"; fi
 }
 if [ -n "$ms" ]; then
     time_part="${TEAL}󰔟 $(duration "$ms")"
     api=$(get '.cost.total_api_duration_ms')
     api=${api%.*}
-    [ -n "$api" ] && (( api >= 60000 )) && time_part+=" ${SUBTLE}(claude $(duration "$api"))"
+    [ -n "$api" ] && ((api >= 60000)) && time_part+=" ${SUBTLE}(claude $(duration "$api"))"
     line2+=("${time_part}${RESET}")
 fi
 
 # Lines changed this session
 added=$(get '.cost.total_lines_added')
 removed=$(get '.cost.total_lines_removed')
-if [ -n "$added" ] && (( added + ${removed:-0} > 0 )); then
+if [ -n "$added" ] && ((added + ${removed:-0} > 0)); then
     line2+=("${GREEN}+${added}${RESET} ${RED}−${removed:-0}${RESET}")
 fi
 
