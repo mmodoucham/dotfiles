@@ -173,7 +173,14 @@ ccd() { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Gre
 alias ccplan="claude --permission-mode plan"
 alias ccauto="claude --permission-mode auto"
 alias ccfast="claude --model sonnet"
-alias ccup="claude update"
+# Update Claude Code the way it was installed: Homebrew (Mac) or its own updater.
+ccup() {
+    if command -v brew >/dev/null 2>&1 && brew list claude-code >/dev/null 2>&1; then
+        brew upgrade claude-code
+    else
+        claude update
+    fi
+}
 alias cheat="open ~/dotfiles-public/docs/site/index.html"
 
 # Aliases
