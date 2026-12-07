@@ -71,7 +71,11 @@ _dotfiles_runtime_chpwd() {
             return 1
         fi
     elif [[ -n "${_DOTFILES_ACTIVE_NVMRC:-}" ]]; then
-        if nvm use --silent default; then
+        if nvm use --silent default 2>/dev/null; then
+            unset _DOTFILES_ACTIVE_NVMRC _DOTFILES_NVMRC_CONTENTS
+        elif [[ "$(nvm version default 2>/dev/null)" == N/A ]]; then
+            # No nvm-managed default (e.g. Arch's system nodejs): drop back to PATH node.
+            nvm deactivate >/dev/null 2>&1
             unset _DOTFILES_ACTIVE_NVMRC _DOTFILES_NVMRC_CONTENTS
         else
             print -u2 -- "Could not restore the default Node version. Configure it with 'nvm alias default <version>'."

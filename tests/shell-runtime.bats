@@ -18,6 +18,11 @@ printf 'loaded:%s\n' "$*" >>"$RUNTIME_LOG"
 nvm() {
     printf 'nvm:%s\n' "$*" >>"$RUNTIME_LOG"
     if [[ "${NVM_TEST_FAIL:-0}" = 1 ]]; then return 3; fi
+    # Arch system nodejs: NVM installed but no default alias configured.
+    if [[ "${NVM_TEST_NO_DEFAULT:-0}" = 1 ]]; then
+        [[ "$1 $2" = "version default" ]] && { print N/A; return 0; }
+        [[ "$1" = use && "$*" = *default* ]] && return 3
+    fi
     export RUNTIME_SELECTED="$*"
 }
 STUB
@@ -92,6 +97,14 @@ STUB
     run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" zsh -f -c 'cd "$1"; source "$RUNTIME"; node --version' _ "$BATS_TEST_TMPDIR/elsewhere"
     [ "$status" -eq 0 ]
     [ "$output" = native-node ]
+}
+
+@test "runtime: leaving a project without an NVM default restores system Node quietly" {
+    export NVM_TEST_NO_DEFAULT=1
+    run zsh -f -c 'cd "$RUNTIME_PROJECT"; source "$RUNTIME"; cd ../elsewhere; cd /; cd "$1"' _ "$BATS_TEST_TMPDIR/elsewhere"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"Could not restore"* ]]
+    [ "$(grep -c '^nvm:deactivate' "$RUNTIME_LOG")" -eq 1 ]
 }
 
 @test "profile-shell: rejects invalid repetition count without starting a shell" {

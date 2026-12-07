@@ -3,6 +3,8 @@
 load helpers
 
 setup() {
+    # Pin the platform so CI on Ubuntu exercises the macOS checks too.
+    export DOTFILES_OS=macos
     DOCTOR="$REPO_ROOT/scripts/doctor.py"
     PYTHON=$(command -v python3)
     FIXTURE="$BATS_TEST_TMPDIR/repo"
@@ -54,4 +56,30 @@ STUB
     run env HOME="$DOCTOR_HOME" PATH="$DOCTOR_BIN" "$PYTHON" "$DOCTOR" --root "$FIXTURE"
     [ "$status" -eq 0 ]
     [[ "$output" == *"OK Focus shortcuts"* ]]
+}
+
+@test "doctor: Linux does not require Homebrew or macOS-only links" {
+    rm "$DOCTOR_BIN/brew" "$DOCTOR_BIN/zed"
+    printf '#!/bin/sh\nexit 0\n' >"$DOCTOR_BIN/zeditor"
+    chmod +x "$DOCTOR_BIN/zeditor"
+    mkdir -p "$FIXTURE/config/aerospace" "$FIXTURE/config/hammerspoon"
+    printf 'fixture\n' >"$FIXTURE/config/aerospace/aerospace.toml"
+    printf 'fixture\n' >"$FIXTURE/config/hammerspoon/init.lua"
+    run env HOME="$DOCTOR_HOME" PATH="$DOCTOR_BIN" DOTFILES_OS=linux "$PYTHON" "$DOCTOR" --root "$FIXTURE"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"brew"* ]]
+    [[ "$output" != *"aerospace"* ]]
+    [[ "$output" != *"hammerspoon"* ]]
+    [[ "$output" == *"OK tool zed"* ]]
+    [[ "$output" == *"hyprctl configerrors"* ]]
+}
+
+@test "doctor: Linux repair hints use pacman and checks Hyprland links" {
+    rm "$DOCTOR_BIN/stow"
+    mkdir -p "$FIXTURE/config/hypr"
+    printf 'fixture\n' >"$FIXTURE/config/hypr/hyprland.conf"
+    run env HOME="$DOCTOR_HOME" PATH="$DOCTOR_BIN" DOTFILES_OS=linux "$PYTHON" "$DOCTOR" --root "$FIXTURE"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"sudo pacman -S --needed stow"* ]]
+    [[ "$output" == *"FAIL link $DOCTOR_HOME/.config/hypr/hyprland.conf"* ]]
 }

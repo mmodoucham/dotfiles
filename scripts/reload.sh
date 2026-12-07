@@ -41,6 +41,9 @@ if command -v hyprctl >/dev/null 2>&1 && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}"
     if pgrep -x waybar >/dev/null 2>&1; then
         reload_component waybar pkill -SIGUSR2 waybar
     fi
+    if command -v makoctl >/dev/null 2>&1 && pgrep -x mako >/dev/null 2>&1; then
+        reload_component mako makoctl reload
+    fi
 fi
 
 exit "$failed"

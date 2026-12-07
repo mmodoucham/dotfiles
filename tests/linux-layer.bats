@@ -199,6 +199,28 @@ theme_sandbox() {
     [ "$status" -eq 1 ]
 }
 
+@test "theme-switch: without DOTFILES_CONFIG edits the checkout it was run from" {
+    theme_sandbox
+    unset DOTFILES_CONFIG
+    clone="$BATS_TEST_TMPDIR/src/my-dotfiles"
+    mkdir -p "$clone/config" "$HOME/.local/bin"
+    for dir in theme ghostty btop bat yazi; do cp -R "$REPO_ROOT/config/$dir" "$clone/config/$dir"; done
+    ln -s "$clone/config/theme/switch.sh" "$HOME/.local/bin/theme-switch"
+    run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" DOTFILES_OS=linux \
+        bash "$HOME/.local/bin/theme-switch" catppuccin-mocha
+    [ "$status" -eq 0 ]
+    grep -q '^color_theme = "catppuccin_mocha"' "$clone/config/btop/btop.conf"
+    [[ "$output" == *"ctrl+shift+,"* ]]
+}
+
+@test "theme-switch: macos reload hint uses cmd" {
+    theme_sandbox
+    run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" DOTFILES_OS=macos \
+        bash "$REPO_ROOT/config/theme/switch.sh" kanagawa
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"cmd+shift+,"* ]]
+}
+
 # --- Arch setup ----------------------------------------------------------------
 
 @test "setup-arch: refuses to run outside Arch" {

@@ -50,6 +50,18 @@ stub() {
     grep -q 'brew services restart borders' "$MAINTENANCE_LOG"
 }
 
+@test "reload refreshes Hyprland, Waybar and mako inside a Hyprland session" {
+    stub hyprctl 'echo "hyprctl $*" >>"$MAINTENANCE_LOG"; exit 0'
+    stub pgrep 'exit 0'
+    stub pkill 'echo "pkill $*" >>"$MAINTENANCE_LOG"; exit 0'
+    stub makoctl 'echo "makoctl $*" >>"$MAINTENANCE_LOG"; exit 0'
+    run env HYPRLAND_INSTANCE_SIGNATURE=test make -C "$REPO_ROOT" reload
+    [ "$status" -eq 0 ]
+    grep -q 'hyprctl reload' "$MAINTENANCE_LOG"
+    grep -q 'pkill -SIGUSR2 waybar' "$MAINTENANCE_LOG"
+    grep -q 'makoctl reload' "$MAINTENANCE_LOG"
+}
+
 @test "syntax checker parses every supplied file with its own shell" {
     printf '#!/bin/bash\necho valid\n' >"$BATS_TEST_TMPDIR/first.sh"
     printf '#!/bin/bash\nif then\n' >"$BATS_TEST_TMPDIR/second.sh"

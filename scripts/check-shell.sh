@@ -20,7 +20,7 @@ else
     done < <(find "$repo_root/scripts" "$repo_root/config/theme" "$repo_root/config/raycast/scripts" \
         -type f -name '*.sh' ! -path '*/generated/*' -print0)
     for file in "$repo_root/config/tmux/sessionizer.sh" "$repo_root"/zsh/.zsh* \
-        "$repo_root"/zsh/.zprofile "$repo_root"/config/zsh/.zshrc "$repo_root"/config/zsh/.zprofile "$repo_root"/config/zsh/*.zsh; do
+        "$repo_root"/config/zsh/.zshrc "$repo_root"/config/zsh/.zprofile "$repo_root"/config/zsh/*.zsh; do
         [ -f "$file" ] && check_file "$file"
     done
 fi

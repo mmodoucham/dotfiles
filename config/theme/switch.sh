@@ -113,7 +113,17 @@ open(path, "w").write(new)
 PY
 }
 
-DOTFILES="${DOTFILES_CONFIG:-$HOME/dotfiles-public/config}"
+# Resolve this script through any symlinks (~/.local/bin/theme-switch,
+# ~/.config/theme) so the checkout can live anywhere.
+script_path="${BASH_SOURCE[0]}"
+while [ -L "$script_path" ]; do
+    link=$(readlink "$script_path")
+    case "$link" in
+        /*) script_path="$link" ;;
+        *) script_path="$(dirname "$script_path")/$link" ;;
+    esac
+done
+DOTFILES="${DOTFILES_CONFIG:-$(cd "$(dirname "$script_path")/.." && pwd -P)}"
 
 # --- ghostty -------------------------------------------------------------
 rewrite_block "$DOTFILES/ghostty/config" \
@@ -323,4 +333,5 @@ if [ "$OS" = linux ]; then
 fi
 
 echo "theme: $NAME applied"
-echo "manual reload needed: ghostty (super+shift+,), nvim (:colorscheme $THEME_NVIM_COLORSCHEME)"
+if [ "$OS" = macos ]; then ghostty_reload="cmd+shift+,"; else ghostty_reload="ctrl+shift+,"; fi
+echo "manual reload needed: ghostty ($ghostty_reload), nvim (:colorscheme $THEME_NVIM_COLORSCHEME)"
