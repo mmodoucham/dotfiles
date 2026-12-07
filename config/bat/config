@@ -1,4 +1,4 @@
---theme="Catppuccin Mocha"
+--theme="ansi"
 --style="numbers,changes,grid"
 --italic-text=always
 --map-syntax "*.conf:INI"
