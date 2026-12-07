@@ -132,6 +132,26 @@ theme_sandbox() {
     [[ "$output" == *"ctrl+shift+,"* ]]
 }
 
+@test "theme-switch: picks the in-place sed syntax from the sed installed, not the OS" {
+    theme_sandbox
+    # A GNU-style sed: answers --version and treats -i '' as a missing file.
+    cat >"$BATS_TEST_TMPDIR/bin/sed" <<'STUB'
+#!/bin/bash
+[ "$1" = --version ] && { echo "sed (GNU sed) 4.9"; exit 0; }
+[ "$1" = -i ] && [ "$2" = "" ] && { echo "sed: can't read : No such file or directory" >&2; exit 4; }
+if [ "$1" = -i ] && ! /usr/bin/sed --version >/dev/null 2>&1; then
+    shift
+    exec /usr/bin/sed -i '' "$@"
+fi
+exec /usr/bin/sed "$@"
+STUB
+    chmod +x "$BATS_TEST_TMPDIR/bin/sed"
+    run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" DOTFILES_OS=macos \
+        bash "$REPO_ROOT/config/theme/switch.sh" catppuccin-mocha
+    [ "$status" -eq 0 ]
+    grep -q '^color_theme = "catppuccin_mocha"' "$DOTFILES_CONFIG/btop/btop.conf"
+}
+
 @test "theme-switch: macos reload hint uses cmd" {
     theme_sandbox
     run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" DOTFILES_OS=macos \

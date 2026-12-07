@@ -12,13 +12,14 @@ case "${DOTFILES_OS:-$(uname -s)}" in
     *) OS=linux ;;
 esac
 
-# In-place sed that works with both BSD (macOS) and GNU (Linux) sed.
+# In-place sed that works with both BSD (macOS) and GNU (Linux) sed. Ask the
+# sed itself: only GNU sed answers --version (GNU sed can be first on a Mac PATH).
 sed_inplace() {
     local expr="$1" file="$2"
-    if [ "$OS" = macos ]; then
-        sed -i '' -E "$expr" "$file"
-    else
+    if sed --version >/dev/null 2>&1; then
         sed -i -E "$expr" "$file"
+    else
+        sed -i '' -E "$expr" "$file"
     fi
 }
 
