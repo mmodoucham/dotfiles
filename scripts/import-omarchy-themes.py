@@ -27,6 +27,8 @@ HYPR_COLOR = re.compile(r"rgba?\(([0-9a-fA-F]{6})([0-9a-fA-F]{2})?\)")
 HYPR_BORDER = re.compile(r"^(\s*rgba?\([0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\))+(\s+-?\d+deg)?\s*$")
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
 COLORSCHEME = re.compile(r"""colorscheme\s*=\s*["']([^"']+)["']""")
+# Generated theme files are sourced by bash: only plain words may reach them.
+SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 REQUIRED = (
     "accent", "selection", "muted", "background", "dark_background", "darker_background",
     "lighter_background", "foreground", "dark_foreground", "light_foreground", "bright_foreground",
@@ -98,9 +100,17 @@ def render(template: Path, colors: dict[str, str]) -> str:
     return PLACEHOLDER.sub(substitute, template.read_text())
 
 
+def nvim_colorscheme(name: str, nvim_spec: str) -> str:
+    match = COLORSCHEME.search(nvim_spec)
+    if match is None:
+        return "aether"
+    if not SAFE_NAME.match(match.group(1)):
+        raise ThemeError(f"{name}: neovim colorscheme name has unsafe characters")
+    return match.group(1)
+
+
 def theme_script(name: str, colors: dict[str, str], nvim_spec: str, vscode: str) -> str:
     plain = {key: value.lstrip("#").lower() for key, value in colors.items() if HEX.match(value)}
-    colorscheme = COLORSCHEME.search(nvim_spec)
     lines = [
         f"{GENERATED_HEADER} from Omarchy's \"{name}\" theme.",
         "# Refresh with `make omarchy-themes`; edits here are overwritten.",
@@ -139,7 +149,7 @@ def theme_script(name: str, colors: dict[str, str], nvim_spec: str, vscode: str)
         'THEME_GHOSTTY=""',
         'THEME_BTOP="omarchy"',
         'THEME_BAT="ansi"',
-        f'THEME_NVIM_COLORSCHEME="{colorscheme.group(1) if colorscheme else "aether"}"',
+        f'THEME_NVIM_COLORSCHEME="{nvim_colorscheme(name, nvim_spec)}"',
         f'THEME_VSCODE="{vscode}"',
     ]
     return "\n".join(lines) + "\n"
@@ -150,8 +160,10 @@ def vscode_theme(theme_dir: Path) -> str:
     if not path.is_file():
         return ""
     name = str(json.loads(path.read_text()).get("name", ""))
-    if '"' in name or "$" in name or "`" in name or "\\" in name:
-        raise ThemeError(f"{theme_dir.name}: vscode.json name has shell characters")
+    # Letters (accents included), digits, spaces and '.()+- are all inert
+    # inside the double quotes the generated bash file uses.
+    if name and not re.fullmatch(r"[\w '.()+-]+", name):
+        raise ThemeError(f"{theme_dir.name}: vscode.json name has unsupported characters")
     return name
 
 

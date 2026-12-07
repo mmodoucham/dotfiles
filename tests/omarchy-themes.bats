@@ -119,6 +119,31 @@ import_themes() {
     [ -f "$THEMES_OUT/alpha.sh" ]
 }
 
+@test "import: rejects a colorscheme name that could run shell code" {
+    printf 'return { { "LazyVim/LazyVim", opts = { colorscheme = "x$(touch %s)" } } }\n' "$BATS_TEST_TMPDIR/pwned" \
+        >"$OMARCHY/themes/alpha/neovim.lua"
+    import_themes
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"alpha"*"colorscheme"* ]]
+    [ ! -e "$THEMES_OUT/alpha.sh" ]
+    [ ! -e "$BATS_TEST_TMPDIR/pwned" ]
+}
+
+@test "import: VS Code theme names allow real names but no shell syntax" {
+    printf '{ "name": "Rosé Pine Retro '"'"'82" }\n' >"$OMARCHY/themes/alpha/vscode.json"
+    printf '{ "name": "Evil `id`" }\n' >"$OMARCHY/themes/beta/vscode.json"
+    import_themes
+    [ "$status" -ne 0 ]
+    grep -q "THEME_VSCODE=\"Rosé Pine Retro '82\"" "$THEMES_OUT/alpha.sh"
+    [ ! -e "$THEMES_OUT/beta.sh" ]
+}
+
+@test "make omarchy-themes: upstream clone is pinned to a reviewed commit" {
+    grep -Eq '^OMARCHY_REF[[:space:]]*\?=[[:space:]]*[0-9a-f]{40}$' "$REPO_ROOT/Makefile"
+    run grep -q 'checkout -q FETCH_HEAD' "$REPO_ROOT/Makefile"
+    [ "$status" -eq 0 ]
+}
+
 @test "import: fails clearly when a template uses an unknown colour" {
     printf 'x = "{{ not_a_colour }}"\n' >"$OMARCHY/default/themed/btop.theme.tpl"
     import_themes

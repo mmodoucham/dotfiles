@@ -30,15 +30,22 @@ theme:
 	@bash $(CONFIG)/theme/switch.sh $(THEME)
 
 # Import Omarchy's themes into config/theme. Uses OMARCHY (an Omarchy checkout
-# or ~/.local/share/omarchy) when set, otherwise a shallow clone of upstream.
+# or ~/.local/share/omarchy) when set, otherwise upstream at OMARCHY_REF.
+# Themes include Lua that Neovim runs, so upstream is pinned to a reviewed
+# commit: bump OMARCHY_REF deliberately and review `git diff config/theme`.
+OMARCHY_REF ?= a5874a35ffd4c5ce111ed113776f858789504d98
+
 omarchy-themes:
 	@if [ -n "$(OMARCHY)" ]; then \
 		python3 scripts/import-omarchy-themes.py --from "$(OMARCHY)"; \
 	else \
 		tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
-		git clone -q --depth 1 https://github.com/basecamp/omarchy "$$tmp/omarchy" && \
+		git init -q "$$tmp/omarchy" && \
+		git -C "$$tmp/omarchy" fetch -q --depth 1 https://github.com/basecamp/omarchy "$(OMARCHY_REF)" && \
+		git -C "$$tmp/omarchy" checkout -q FETCH_HEAD && \
 		python3 scripts/import-omarchy-themes.py --from "$$tmp/omarchy"; \
 	fi
+	@echo "Review the imported themes before applying one: git diff config/theme"
 
 reload:
 	@bash scripts/reload.sh
