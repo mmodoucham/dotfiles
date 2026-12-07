@@ -48,39 +48,21 @@ automatically-unhide-macos-hidden-apps = false
 [key-mapping]
 preset = 'qwerty'
 
-# Gaps per monitor (last value is fallback for unnamed monitors)
+# Gaps per monitor (last value is fallback for unnamed monitors).
+# Omarchy's look: 5px between windows, 10px around the screen edge. The top
+# also clears Sketchybar (37px, see sketchybar/settings.lua) plus that 10px.
 
 [gaps]
-inner.horizontal = [
-  { monitor.main = 7 },
-  { monitor.secondary = 7 },
-  5,
-]
-inner.vertical = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
-outer.left = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
-outer.bottom = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
+inner.horizontal = 5
+inner.vertical = 5
+outer.left = 10
+outer.bottom = 10
 outer.top = [
-  { monitor.main = 40 },
-  { monitor.secondary = 40 },
-  5,
+  { monitor.main = 47 },
+  { monitor.secondary = 47 },
+  10,
 ]
-outer.right = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
+outer.right = 10
 
 # 'main' binding mode declaration
 # 'main' binding mode must be always presented

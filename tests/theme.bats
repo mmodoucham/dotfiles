@@ -5,6 +5,10 @@ load helpers
 setup() {
     setup_theme_sandbox
     THEME="$XDG_CONFIG_HOME/theme"
+    # Cycling depends on the exact set of themes; keep a fixed five so imported
+    # Omarchy themes don't change the expected order.
+    find "$THEME/themes" -name '*.sh' ! -name catppuccin-mocha.sh ! -name kanagawa.sh \
+        ! -name rose-pine-moon.sh ! -name tokyo-night.sh ! -name warm-dark.sh -delete
 }
 
 @test "theme-list: lists every theme file" {

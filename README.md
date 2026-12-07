@@ -29,7 +29,7 @@ Personal macOS and Omarchy (Arch + Hyprland) configuration files for a keyboard-
 - **tmux Session Persistence** -- Sessions auto-save every 10 minutes and restore on reboot. Sessionizer fuzzy-picks projects and creates/attaches sessions.
 - **Smart Navigation** -- Zoxide learns your directories, fzf fuzzy-finds everything with bat previews.
 - **Claude Code Integration** -- Pre-configured aliases to launch Claude in specific project directories with tool permissions.
-- **Theme Switcher** -- One command (`theme-switch`) applies a palette across Ghostty, tmux, sketchybar, borders, btop, bat, and Neovim. Ships with catppuccin-mocha, kanagawa, rose-pine-moon, tokyo-night, and warm-dark.
+- **Theme Switcher** -- One command (`theme-switch`) applies a palette across Ghostty, tmux, sketchybar, borders, btop, bat, and Neovim. Ships with all 24 Omarchy themes (same names as on the Omarchy laptop) plus catppuccin-mocha, rose-pine-moon, and warm-dark.
 - **Hammerspoon Automations** -- Quake-style app toggles, monitor hotplug handling, and auto Do-Not-Disturb on calls.
 - **Interactive Cheatsheet** -- A searchable HTML reference with a practice quiz (`cheat` to open).
 
@@ -175,6 +175,15 @@ theme-switch
 ```
 
 No arguments opens an fzf picker; `theme-switch <name>` applies one directly. The active theme is stored in `config/theme/current`.
+
+**Omarchy themes.** `config/theme/themes/` includes Omarchy's themes, generated from Omarchy's own palettes by `scripts/import-omarchy-themes.py`. Ghostty gets the theme's full 16-colour palette, btop and Neovim get Omarchy's generated colours, and the window border uses the theme's Hyprland border colour (gradients included). Refresh them when Omarchy adds or changes themes:
+
+```bash
+make omarchy-themes                                  # latest from github.com/basecamp/omarchy
+make omarchy-themes OMARCHY=~/.local/share/omarchy   # on the Omarchy laptop
+```
+
+The importer never overwrites a theme file you wrote by hand. Window spacing follows Omarchy too: 5px between windows, 10px around the edges, and a 2px border. Omarchy's window animations and square corners can't be reproduced on macOS: AeroSpace doesn't animate windows, and macOS always rounds window corners.
 
 ### 6. Set Up Your Monitors
 
