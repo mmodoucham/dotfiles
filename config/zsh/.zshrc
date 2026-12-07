@@ -86,7 +86,7 @@ gcsp() {
 gcs() { gcsa && gcsp; }
 
 # PATH
-[[ "$OSTYPE" == darwin* ]] && export PATH="/opt/homebrew/sbin:$PATH"
+[[ -d /opt/homebrew/sbin ]] && export PATH="/opt/homebrew/sbin:$PATH"
 export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.console-ninja/.bin:$PATH"
@@ -99,30 +99,29 @@ else
     export LSCOLORS="Exfxcxdxbxegedabagacad"
 fi
 
-# App Aliases (macOS app bundles; Linux apps are already on PATH)
+# App Aliases
+alias py="python3"
+alias cu="cursor ."
+alias ze="zed ."  # not z: that is zoxide
 if [[ "$OSTYPE" == darwin* ]]; then
-alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
-alias notion="open /Applications/Notion.app"
-alias burp="open /Applications/Burp\ Suite\ Community\ Edition.app"
-alias postman="open /Applications/Postman.app"
-alias zoom="open /Applications/zoom.us.app"
-alias rider="open ~/Applications/Rider.app"
-alias webstorm="open ~/Applications/WebStorm.app"
-alias datagrip="open ~/Applications/DataGrip.app"
-alias mongosh="open /Applications/MongoDB\ Compass.app"
-alias redis="open /Applications/Redis\ Insight.app"
-alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 2026.app"
-alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
-alias figma="open /Applications/Figma.app"
-alias obsidian="open /Applications/Obsidian.app"
+    alias mrdp="open /Applications/Microsoft\ Remote\ Desktop.app"
+    alias notion="open /Applications/Notion.app"
+    alias burp="open /Applications/Burp\ Suite\ Community\ Edition.app"
+    alias postman="open /Applications/Postman.app"
+    alias zoom="open /Applications/zoom.us.app"
+    alias rider="open ~/Applications/Rider.app"
+    alias webstorm="open ~/Applications/WebStorm.app"
+    alias datagrip="open ~/Applications/DataGrip.app"
+    alias mongosh="open /Applications/MongoDB\ Compass.app"
+    alias redis="open /Applications/Redis\ Insight.app"
+    alias photoshop="open /Applications/Adobe\ Photoshop\ 2026/Adobe\ Photoshop\ 2026.app"
+    alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
+    alias figma="open /Applications/Figma.app"
+    alias obsidian="open /Applications/Obsidian.app"
 else
-    alias open='xdg-open'
     # Arch packages Zed as `zeditor`; keep the macOS command name working.
     command -v zed >/dev/null 2>&1 || alias zed='zeditor'
 fi
-alias py="python3"
-alias cu="cursor ."
-alias ze="zed ."
 
 # Claude Code
 alias cc="claude"
@@ -136,11 +135,14 @@ ccd() { (cd ~/dotfiles-public && claude --allowedTools "Bash Edit Read Write Gre
 alias ccplan="claude --permission-mode plan"
 alias ccauto="claude --permission-mode auto"
 alias ccfast="claude --model sonnet"
-if [[ "$OSTYPE" == darwin* ]]; then
-    alias ccup="brew upgrade claude-code"
-else
-    alias ccup="claude update"
-fi
+# Update Claude Code the way it was installed: Homebrew (Mac) or its own updater.
+ccup() {
+    if command -v brew >/dev/null 2>&1 && brew list claude-code >/dev/null 2>&1; then
+        brew upgrade claude-code
+    else
+        claude update
+    fi
+}
 alias cheat="open ~/dotfiles-public/docs/site/index.html"
 
 # Aliases
@@ -220,18 +222,21 @@ alias dotfiles="cd $HOME/dotfiles-public"
 alias projects="cd ~/Documents/projects/"
 # Project-specific shortcuts (client repos, cloud drives) live in ~/.zshrc.local
 
-# Clipboard (same names on both platforms)
+# Clipboard
 if [[ "$OSTYPE" == darwin* ]]; then
     alias copy='pbcopy'
     alias paste='pbpaste'
+    alias copypath='pwd | pbcopy'
+    alias copyfile='pbcopy <'
 else
     alias copy='wl-copy'
-    alias paste='wl-paste --no-newline'
+    alias paste='wl-paste'
+    alias copypath='pwd | wl-copy'
+    alias copyfile='wl-copy <'
+    alias open='xdg-open'
     alias pbcopy='wl-copy'
-    alias pbpaste='wl-paste --no-newline'
+    alias pbpaste='wl-paste'
 fi
-alias copypath='pwd | copy'
-alias copyfile='copy <'
 
 # tmux sessionizer (also works outside tmux)
 ts() { project "$@"; }
@@ -287,33 +292,38 @@ command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # Starship
+[[ -f "$HOME/.config/starship/starship.toml" ]] && export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
 # pnpm completion generation is opt-in; no package manager runs on startup.
 # Generate once: pnpm completion zsh > ~/.config/zsh/pnpm-completion.zsh
 [[ -r "${ZDOTDIR:-$HOME/.config/zsh}/pnpm-completion.zsh" ]] && source "${ZDOTDIR:-$HOME/.config/zsh}/pnpm-completion.zsh"
 
-# Optional Zsh integrations.
-# Homebrew: $prefix/share/<name>/, Arch: /usr/share/zsh/plugins/<name>/
-for _dotfiles_plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-    for _dotfiles_plugin_file in \
-        "${HOMEBREW_PREFIX:-/opt/homebrew}/share/$_dotfiles_plugin/$_dotfiles_plugin.zsh" \
-        "/usr/share/zsh/plugins/$_dotfiles_plugin/$_dotfiles_plugin.zsh"; do
-        [[ -r "$_dotfiles_plugin_file" ]] && { source "$_dotfiles_plugin_file"; break; }
+
+# ZSH plugins (Homebrew on macOS, /usr/share on Arch)
+for _zsh_plugin in zsh-autosuggestions/zsh-autosuggestions.zsh zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+    for _zsh_plugin_dir in /opt/homebrew/share /usr/share/zsh/plugins /usr/share; do
+        if [[ -r "$_zsh_plugin_dir/$_zsh_plugin" ]]; then
+            source "$_zsh_plugin_dir/$_zsh_plugin"
+            break
+        fi
     done
 done
-unset _dotfiles_plugin _dotfiles_plugin_file
+unset _zsh_plugin _zsh_plugin_dir
 
 if [[ "$OSTYPE" == darwin* ]]; then
     export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+    if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
+        _dotfiles_java_home=$(/usr/libexec/java_home -v 17 2>/dev/null) && export JAVA_HOME="$_dotfiles_java_home"
+        unset _dotfiles_java_home
+    fi
 else
     export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+    # Omarchy manages runtimes (node, java, ...) with mise
+    command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
-    _dotfiles_java_home=$(/usr/libexec/java_home -v 17 2>/dev/null) && export JAVA_HOME="$_dotfiles_java_home"
-    unset _dotfiles_java_home
-fi
+
 
 # Machine-local overrides (gitignored). Use for tokens, host-specific paths.
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
@@ -324,8 +334,15 @@ fi
 # Load after local overrides so NVM_DIR and runtime preferences are honored.
 source "${${(%):-%N}:A:h}/runtime.zsh"
 
-# Optional greeting, once per inherited login session; disabled by default.
-if [[ "${DOTFILES_FASTFETCH:-0}" = 1 && -z "${DOTFILES_GREETING_SHOWN:-}" && -z "${TMUX:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
-    fastfetch
-    export DOTFILES_GREETING_SHOWN=1
+# Terminal greeting (only on first shell, not tmux panes)
+# Set DOTFILES_FASTFETCH=0 in ~/.zshrc.local to turn it off.
+if [[ "${DOTFILES_FASTFETCH:-1}" = 1 && -z "${TMUX:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
+    # A random mascot each time (config/fastfetch/logos).
+    _ff_logos=("$HOME"/.config/fastfetch/logos/*.txt(N))
+    if ((${#_ff_logos})); then
+        fastfetch --logo-type file --logo "${_ff_logos[RANDOM % ${#_ff_logos} + 1]}"
+    else
+        fastfetch
+    fi
+    unset _ff_logos
 fi

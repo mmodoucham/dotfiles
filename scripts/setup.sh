@@ -93,6 +93,9 @@ else
     ok "Brewfile installed. (Details: ~/setup.brew.log)"
 fi
 
+# Syncthing: folder sync with the Linux laptop (web UI: http://localhost:8384).
+command -v syncthing >/dev/null && brew services start syncthing >/dev/null 2>&1 || true
+
 # -------- Install SbarLua --------
 info "Installing Sbarlua"
 # Install readline if it's missing, as it's a common dependency for SbarLua
@@ -268,6 +271,9 @@ echo "   • Set Spotlight Hotkey to ⌥ + Space (in System Settings → Keyboar
 echo ""
 
 # -------- Done + Shell reload --------
+# -------- Claude Code status line --------
+"$REPO_ROOT/claude/install.sh" || echo "⚠️  Could not set up the Claude status line"
+
 END_TIME=$(date +%s)
 ELAPSED=$((END_TIME - START_TIME))
 MIN=$((ELAPSED / 60))

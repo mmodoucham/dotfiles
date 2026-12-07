@@ -1,0 +1,7 @@
+# Battery charge limit: the laptop lives on the dock, and sitting at 100% all
+# day wears the battery out. Charge only below 75%, stop at 80%.
+# (End is set before start: the kernel rejects a start above the end.)
+# For a full charge before travelling, temporarily:
+#   echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold
+# Installed to /etc/udev/rules.d by scripts/setup-linux.sh.
+ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT0", ATTR{charge_control_end_threshold}="80", ATTR{charge_control_start_threshold}="75"

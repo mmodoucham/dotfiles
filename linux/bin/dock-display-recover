@@ -1,0 +1,42 @@
+#!/bin/bash
+# Bring the docked Dells back when they stay black after the lock screen.
+#
+# Both monitors share one DisplayPort link through the Thunderbolt dock (MST).
+# When they're turned back on, the Intel driver sometimes fails to set up a
+# stream ("Step 2 of creating MST payload ... failed: -5"), and the screens
+# stay black until the dock is replugged. This resets them in software instead
+# (mac_monitors_reset in linux/hypr/monitors.lua).
+#
+#   dock-display-recover           reset the external monitors now
+#   dock-display-recover --watch   watch the kernel log and reset on the error
+#                                  (run by dock-display-recover.service)
+
+reset() {
+    logger -t dock-display-recover "resetting external monitors"
+    hyprctl eval 'mac_monitors_reset()' >/dev/null
+}
+
+if [ "${1:-}" != "--watch" ]; then
+    reset
+    exit
+fi
+
+# At most 3 resets in 5 minutes, so a reset that itself fails can't loop.
+attempts=()
+journalctl -k -f -n 0 -o cat | while IFS= read -r line; do
+    [[ $line == *"creating MST payload"*"failed"* ]] || continue
+    now=$(date +%s)
+    recent=()
+    for t in "${attempts[@]}"; do ((now - t < 300)) && recent+=("$t"); done
+    attempts=("${recent[@]}")
+    if ((${#attempts[@]} >= 3)); then
+        logger -t dock-display-recover "MST error again; gave up after 3 resets (replug the dock)"
+        continue
+    fi
+    # Errors come in bursts, one per monitor: wait for the burst to finish.
+    sleep 3
+    attempts+=("$(date +%s)")
+    reset
+    # Ignore the errors the reset itself may log while the link comes up.
+    sleep 10
+done

@@ -29,3 +29,4 @@ config/nvim/lua/plugins/active-theme.lua
 
 # Codex local config (contains API tokens)
 .codex/
+__pycache__/
