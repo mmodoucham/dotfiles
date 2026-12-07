@@ -1,0 +1,28 @@
+[
+  {
+    "label": "Dotfiles: check",
+    "command": "make",
+    "args": ["check"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Dotfiles: tests",
+    "command": "make",
+    "args": ["test"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Dotfiles: doctor",
+    "command": "make",
+    "args": ["doctor"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Dotfiles: shortcut drift",
+    "command": "make",
+    "args": ["check-shortcuts"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

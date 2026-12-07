@@ -4,13 +4,26 @@
 
 set -euo pipefail
 
-if [ $# -eq 0 ]; then
+if [ $# -ne 1 ]; then
     echo "Usage: mkproject <project-name>"
     exit 1
 fi
 
 PROJECT_NAME="$1"
-PROJECT_DIR="$HOME/Documents/projects/$PROJECT_NAME"
+case "$PROJECT_NAME" in
+    '' | . | .. | -* | */* | *$'\n'*)
+        echo "Project name must be a single folder name, without slashes or newlines." >&2
+        exit 1
+        ;;
+esac
+PROJECT_DIR="${PROJECT_NEW_ROOT:-$HOME/Documents/projects}/$PROJECT_NAME"
+SOURCE=${BASH_SOURCE[0]}
+while [ -L "$SOURCE" ]; do
+    SOURCE_DIR=$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)
+    SOURCE=$(readlink "$SOURCE")
+    [[ "$SOURCE" = /* ]] || SOURCE="$SOURCE_DIR/$SOURCE"
+done
+SCRIPT_DIR=$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)
 
 if [ -d "$PROJECT_DIR" ]; then
     echo "Project '$PROJECT_NAME' already exists at $PROJECT_DIR"
@@ -19,6 +32,7 @@ fi
 
 mkdir -p "$PROJECT_DIR"
 cd "$PROJECT_DIR"
+PROJECT_DIR=$(pwd -P)
 
 git init
 echo "# $PROJECT_NAME" >README.md
@@ -28,18 +42,5 @@ echo ".DS_Store" >>.gitignore
 git add -A
 git commit -m "feat: initial project scaffold"
 
-SESSION_NAME=$(echo "$PROJECT_NAME" | tr '.' '_')
-
-if command -v tmux >/dev/null 2>&1; then
-    if ! tmux has-session -t="$SESSION_NAME" 2>/dev/null; then
-        tmux new-session -ds "$SESSION_NAME" -c "$PROJECT_DIR"
-    fi
-
-    if [ -n "${TMUX:-}" ]; then
-        tmux switch-client -t "$SESSION_NAME"
-    else
-        tmux attach-session -t "$SESSION_NAME"
-    fi
-fi
-
-echo "Project '$PROJECT_NAME' created at $PROJECT_DIR"
+printf "Project '%s' created at %s\n" "$PROJECT_NAME" "$PROJECT_DIR"
+exec "$SCRIPT_DIR/project.sh" -- "$PROJECT_DIR"

@@ -567,6 +567,7 @@
   <!-- ==================== AEROSPACE ==================== -->
   <section id="aerospace-workspaces" data-section>
     <h2>AeroSpace - Workspaces</h2>
+    <p><a href="../shortcuts.md">Generated shortcut reference</a>: exact configured bindings. Run <code>make shortcuts</code> after changes; <code>make check-shortcuts</code> detects drift.</p>
     <p>Switch workspaces with CapsLock + key. CapsLock is remapped to Meh (Cmd+Ctrl+Alt) via Karabiner.</p>
     <div class="shortcut-grid">
       <div class="shortcut-row" data-keys="capslock 1" data-search="workspace 1 browser arc left monitor">
@@ -695,8 +696,8 @@
         <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">Shift</span><span class="key-sep">+</span><span class="key">L</span></div>
         <span class="shortcut-desc">Move window right</span>
       </div>
-      <div class="shortcut-row" data-keys="capslock m" data-search="focus monitor next screen switch display">
-        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">M</span></div>
+      <div class="shortcut-row" data-keys="capslock n" data-search="focus monitor next screen switch display">
+        <div class="shortcut-keys"><span class="key">CapsLock</span><span class="key-sep">+</span><span class="key">N</span></div>
         <span class="shortcut-desc">Focus next monitor</span>
       </div>
     </div>
@@ -811,7 +812,7 @@
     <h2>AeroSpace - Monitor Map</h2>
     <div class="monitor-map">
       <div class="monitor primary">
-        <div class="monitor-label">DELL S2721HS (primary)</div>
+        <div class="monitor-label">Main display</div>
         <div>
           <span class="workspace-tag"><span class="ws-key">1</span><span class="ws-app">Browser</span></span>
           <span class="workspace-tag"><span class="ws-key">2</span><span class="ws-app">Terminal</span></span>
@@ -822,7 +823,7 @@
         </div>
       </div>
       <div class="monitor secondary">
-        <div class="monitor-label">DELL SE2725H (secondary)</div>
+        <div class="monitor-label">Secondary (falls back to main)</div>
         <div>
           <span class="workspace-tag"><span class="ws-key">A</span><span class="ws-app">Misc</span></span>
           <span class="workspace-tag"><span class="ws-key">B</span><span class="ws-app">Spare</span></span>
@@ -898,8 +899,8 @@
         <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">F</span></div>
         <span class="shortcut-desc">Sessionizer (project picker)</span>
       </div>
-      <div class="shortcut-row" data-keys="ctrl-s x" data-search="tmux kill session close destroy remove">
-        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">X</span></div>
+      <div class="shortcut-row" data-keys="ctrl-s shift x" data-search="tmux kill session close destroy remove">
+        <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">Shift+X</span></div>
         <span class="shortcut-desc">Kill current session</span>
       </div>
     </div>
@@ -907,7 +908,7 @@
 
   <section id="tmux-sessionizer" data-section>
     <h2>tmux - Sessionizer + Persistence</h2>
-    <p>The sessionizer fuzzy-finds your project directories and creates/attaches a tmux session. Sessions auto-save every 10 minutes and restore on reboot.</p>
+    <p>The shared project launcher fuzzy-finds your project directories, opens Zed, and creates or resumes a tmux session. Sessions auto-save every 10 minutes and restore on reboot.</p>
     <div class="shortcut-grid">
       <div class="shortcut-row" data-keys="ctrl-s f" data-search="tmux sessionizer project fzf popup">
         <div class="shortcut-keys"><span class="key">Ctrl+S</span><span class="key-sep">,</span><span class="key">F</span></div>
@@ -1495,9 +1496,9 @@
         <div class="shortcut-keys"><span class="key">Git Status All</span></div>
         <span class="shortcut-desc">Scan projects for changes</span>
       </div>
-      <div class="shortcut-row" data-keys="coding setup" data-search="raycast launch coding setup zed ghostty arc">
+      <div class="shortcut-row" data-keys="coding setup" data-search="raycast launch coding setup project picker zed tmux">
         <div class="shortcut-keys"><span class="key">Launch Coding Setup</span></div>
-        <span class="shortcut-desc">Open Zed + Ghostty + Arc</span>
+        <span class="shortcut-desc">Pick a project, open Zed, and resume tmux</span>
       </div>
       <div class="shortcut-row" data-keys="creative setup" data-search="raycast launch creative editing photoshop premiere obs adobe">
         <div class="shortcut-keys"><span class="key">Launch Creative Setup</span></div>
@@ -1846,7 +1847,7 @@
       <div class="flow-steps">
         <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">CapsLock+Shift+;</span> Service</span>
         <span class="flow-arrow">&rarr;</span>
-        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">C</span> Launches Zed + Ghostty + Arc</span>
+        <span class="flow-step"><span class="key" style="height:auto;min-width:auto;box-shadow:none">C</span> Opens project picker, Zed, and tmux</span>
       </div>
     </div>
 
@@ -1951,7 +1952,7 @@
 
     <div class="tip-card">
       <div class="tip-title">Monitor Hopping</div>
-      <div class="tip-body"><code>CapsLock + M</code> jumps focus between monitors. No need to remember which workspaces are on which screen.</div>
+      <div class="tip-body"><code>CapsLock + N</code> jumps focus between monitors. No need to remember which workspaces are on which screen.</div>
     </div>
 
     <div class="tip-card">
@@ -1986,7 +1987,7 @@
 
     <div class="tip-card">
       <div class="tip-title">Service Mode App Combos</div>
-      <div class="tip-body"><code>CapsLock+Shift+;</code> then <code>C</code> launches your full coding setup (Zed + Ghostty + Arc). <code>D</code> for docs, <code>M</code> for comms. One key per workflow.</div>
+      <div class="tip-body"><code>CapsLock+Shift+;</code> then <code>C</code> opens the shared project picker, Zed, and tmux. <code>D</code> for docs, <code>M</code> for comms. One key per workflow.</div>
     </div>
 
     <div class="tip-card">
@@ -2011,7 +2012,7 @@
 
     <div class="tip-card">
       <div class="tip-title">Kill Stale Sessions</div>
-      <div class="tip-body"><code>Ctrl+S, X</code> kills the current tmux session (with confirmation) and switches you to the next one. Use this to clean up old sessions without leaving tmux.</div>
+      <div class="tip-body"><code>Ctrl+S, Shift+X</code> kills the current tmux session (with confirmation) and switches you to the next one. Use this to clean up old sessions without leaving tmux.</div>
     </div>
 
     <div class="tip-card">
@@ -2270,7 +2271,7 @@
     // New QOL enhancements
     { q: 'Resize tmux pane left (no prefix)', a: ['alt+h', 'alt h', 'alt-h'], cat: 'tmux', hint: 'Alt + vim key' },
     { q: 'Resize tmux pane down (no prefix)', a: ['alt+j', 'alt j', 'alt-j'], cat: 'tmux', hint: 'Alt + vim key' },
-    { q: 'Kill current tmux session', a: ['ctrl+s,x', 'ctrl-s x', 'ctrl+s x', 'prefix x'], cat: 'tmux', hint: 'Prefix, ?' },
+    { q: 'Kill current tmux session', a: ['ctrl+s,shift+x', 'ctrl-s shift-x', 'ctrl+s shift+x', 'prefix shift+x', 'prefix shift x'], cat: 'tmux', hint: 'Prefix, Shift+?'  },
     { q: 'Show directory tree (3 levels)', a: ['tree'], cat: 'zsh', hint: 'Type an alias' },
     { q: 'Get quick examples for a command', a: ['tldr'], cat: 'zsh', hint: 'Type a command' },
     { q: 'Safely delete a file (to Trash)', a: ['rm'], cat: 'zsh', hint: 'Type an alias' },

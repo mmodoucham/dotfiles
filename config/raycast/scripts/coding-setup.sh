@@ -9,6 +9,10 @@
 # @raycast.icon computer
 # @raycast.packageName Workflow
 
-open -a "Zed"
-open -a "Ghostty"
-open -a "Arc"
+# @raycast.argument1 {"type":"text","placeholder":"Project path (optional)","optional":true}
+
+set -euo pipefail
+if [ -n "${1:-}" ]; then
+    exec "$HOME/.local/bin/project" -- "$1"
+fi
+exec "$HOME/.local/bin/project"

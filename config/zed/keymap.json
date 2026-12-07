@@ -1,0 +1,9 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "cmd-shift-r": "command_palette::Toggle",
+      "cmd-alt-t": "task::Spawn"
+    }
+  }
+]

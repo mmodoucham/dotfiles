@@ -1,0 +1,6 @@
+# Copy to roots.local in this directory to replace the default project roots.
+# One directory per line. Blank lines and lines starting with # are ignored.
+# Use absolute paths or ~/ paths; shell expressions are not evaluated.
+~/Documents/Roasberry
+~/Documents/projects
+~/dotfiles-public

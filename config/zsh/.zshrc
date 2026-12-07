@@ -20,8 +20,13 @@ DISABLE_AUTO_TITLE="true"
 ZSH_DISABLE_SESSIONS="true"
 
 # --- Homebrew env (Apple Silicon) ---
-if [[ -x /opt/homebrew/bin/brew ]]; then
+if [[ -z "${HOMEBREW_PREFIX:-}" && -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# --- Docker CLI completions ---
+if [[ -d "$HOME/.docker/completions" ]]; then
+    fpath=("$HOME/.docker/completions" $fpath)
 fi
 
 # --- zsh completion (init once) ---
@@ -35,58 +40,12 @@ fi
 az() {
     unset -f az
     autoload -U +X bashcompinit && bashcompinit
-    AZ_COMPLETION="$(brew --prefix 2>/dev/null)/etc/bash_completion.d/az"
-    [[ -r "$AZ_COMPLETION" ]] && source "$AZ_COMPLETION"
+    local AZ_COMPLETION
+    for AZ_COMPLETION in "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/bash_completion.d/az" /usr/share/bash-completion/completions/az; do
+        [[ -r "$AZ_COMPLETION" ]] && { source "$AZ_COMPLETION"; break; }
+    done
     az "$@"
 }
-
-# --- Docker CLI completions ---
-if [[ -d "$HOME/.docker/completions" ]]; then
-    fpath=($HOME/.docker/completions $fpath)
-fi
-
-# --- NVM (lazy-loaded for fast shell startup) ---
-export NVM_DIR="$HOME/.nvm"
-_load_nvm() {
-    unset -f nvm node npm npx 2>/dev/null
-    [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-    [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
-}
-# Wrappers are self-contained: they unset themselves first (no recursion if the
-# real binary never loads), only call _load_nvm if it exists (the wrappers can be
-# inherited into subshells that lack the helper), and fall back to `command` so a
-# missing/failed nvm load still runs the real binary on PATH.
-nvm() {
-    unset -f nvm node npm npx 2>/dev/null
-    (( $+functions[_load_nvm] )) && _load_nvm
-    # nvm.sh defines `nvm` as a function, not a PATH binary, so call it directly.
-    nvm "$@"
-}
-node() {
-    unset -f nvm node npm npx 2>/dev/null
-    (( $+functions[_load_nvm] )) && _load_nvm
-    command node "$@"
-}
-npm() {
-    unset -f nvm node npm npx 2>/dev/null
-    (( $+functions[_load_nvm] )) && _load_nvm
-    command npm "$@"
-}
-npx() {
-    unset -f nvm node npm npx 2>/dev/null
-    (( $+functions[_load_nvm] )) && _load_nvm
-    command npx "$@"
-}
-
-# Auto-switch node version when entering a directory with .nvmrc
-_nvmrc_hook() {
-    if [ -f ".nvmrc" ]; then
-        _load_nvm
-        nvm use 2>/dev/null
-    fi
-}
-autoload -U add-zsh-hook
-add-zsh-hook chpwd _nvmrc_hook
 
 # --- Google Cloud SDK (lazy-loaded) ---
 gcloud() {
@@ -159,6 +118,9 @@ if [[ "$OSTYPE" == darwin* ]]; then
     alias premiere="open /Applications/Adobe\ Premiere\ Pro\ 2026/Adobe\ Premiere\ Pro\ 2026.app"
     alias figma="open /Applications/Figma.app"
     alias obsidian="open /Applications/Obsidian.app"
+else
+    # Arch packages Zed as `zeditor`; keep the macOS command name working.
+    command -v zed >/dev/null 2>&1 || alias zed='zeditor'
 fi
 
 # Claude Code
@@ -187,7 +149,12 @@ alias cheat="open ~/dotfiles-public/docs/site/index.html"
 alias c='clear'
 alias h='history'
 hg() { history | grep -i -- "$*"; }
-alias brewup='brew upgrade'
+if [[ "$OSTYPE" == darwin* ]]; then
+    alias brewup='brew upgrade'
+    alias sysup='brew upgrade'
+else
+    alias sysup='paru -Syu'
+fi
 alias grep='grep --color=auto'
 alias egrep='egrep --color=auto'
 alias fgrep='fgrep --color=auto'
@@ -267,10 +234,12 @@ else
     alias copypath='pwd | wl-copy'
     alias copyfile='wl-copy <'
     alias open='xdg-open'
+    alias pbcopy='wl-copy'
+    alias pbpaste='wl-paste'
 fi
 
 # tmux sessionizer (also works outside tmux)
-ts() { ~/.config/tmux/sessionizer.sh; }
+ts() { project "$@"; }
 
 # Custom scripts
 alias dotfiles-sync='~/dotfiles-public/scripts/dotfiles-sync.sh'
@@ -326,18 +295,12 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 [[ -f "$HOME/.config/starship/starship.toml" ]] && export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
-# pnpm completions
-if command -v pnpm >/dev/null 2>&1; then
-    _pnpm_completion() {
-        local IFS=$'\n'
-        local cur="${COMP_WORDS[COMP_CWORD]}"
-        local completions=$(pnpm completion zsh 2>/dev/null)
-        COMPREPLY=($(compgen -W "$completions" -- "$cur"))
-    }
-    eval "$(pnpm completion zsh 2>/dev/null)" 2>/dev/null
-fi
+# pnpm completion generation is opt-in; no package manager runs on startup.
+# Generate once: pnpm completion zsh > ~/.config/zsh/pnpm-completion.zsh
+[[ -r "${ZDOTDIR:-$HOME/.config/zsh}/pnpm-completion.zsh" ]] && source "${ZDOTDIR:-$HOME/.config/zsh}/pnpm-completion.zsh"
 
-# ZSH plugins
+
+# ZSH plugins (Homebrew on macOS, /usr/share on Arch)
 for _zsh_plugin in zsh-autosuggestions/zsh-autosuggestions.zsh zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
     for _zsh_plugin_dir in /opt/homebrew/share /usr/share/zsh/plugins /usr/share; do
         if [[ -r "$_zsh_plugin_dir/$_zsh_plugin" ]]; then
@@ -349,17 +312,31 @@ done
 unset _zsh_plugin _zsh_plugin_dir
 
 if [[ "$OSTYPE" == darwin* ]]; then
-    export ANDROID_HOME="$HOME/Library/Android/sdk"
-    [[ -x /usr/libexec/java_home ]] && export JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null)
+    export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+    if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
+        _dotfiles_java_home=$(/usr/libexec/java_home -v 17 2>/dev/null) && export JAVA_HOME="$_dotfiles_java_home"
+        unset _dotfiles_java_home
+    fi
 else
-    export ANDROID_HOME="$HOME/Android/Sdk"
+    export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
     # Omarchy manages runtimes (node, java, ...) with mise
     command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
+
+# Machine-local overrides (gitignored). Use for tokens, host-specific paths.
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# Load after local overrides so NVM_DIR and runtime preferences are honored.
+source "${${(%):-%N}:A:h}/runtime.zsh"
+
 # Terminal greeting (only on first shell, not tmux panes)
-if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
+# Set DOTFILES_FASTFETCH=0 in ~/.zshrc.local to turn it off.
+if [[ "${DOTFILES_FASTFETCH:-1}" = 1 && -z "${TMUX:-}" ]] && command -v fastfetch >/dev/null 2>&1; then
     # A random mascot each time (config/fastfetch/logos).
     _ff_logos=("$HOME"/.config/fastfetch/logos/*.txt(N))
     if ((${#_ff_logos})); then
@@ -369,9 +346,3 @@ if [[ -z "$TMUX" ]] && command -v fastfetch >/dev/null 2>&1; then
     fi
     unset _ff_logos
 fi
-
-# Machine-local overrides (gitignored). Use for tokens, host-specific paths.
-[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"

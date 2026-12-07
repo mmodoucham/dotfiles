@@ -9,6 +9,5 @@
 # @raycast.icon robot
 # @raycast.packageName Workflow
 
-osascript -e 'tell application "Ghostty" to activate'
-sleep 0.5
-osascript -e 'tell application "System Events" to keystroke "ccr\n"'
+set -euo pipefail
+exec "$HOME/.local/bin/project" --claude -- "${ROASBERRY_PROJECT:-$HOME/Documents/Roasberry}"

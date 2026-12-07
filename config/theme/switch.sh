@@ -7,6 +7,22 @@ THEME_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
 THEMES_DIR="$THEME_DIR/themes"
 GEN_DIR="$THEME_DIR/generated"
 
+case "${DOTFILES_OS:-$(uname -s)}" in
+    Darwin | macos) OS=macos ;;
+    *) OS=linux ;;
+esac
+
+# In-place sed that works with both BSD (macOS) and GNU (Linux) sed. Ask the
+# sed itself: only GNU sed answers --version (GNU sed can be first on a Mac PATH).
+sed_inplace() {
+    local expr="$1" file="$2"
+    if sed --version >/dev/null 2>&1; then
+        sed -i -E "$expr" "$file"
+    else
+        sed -i '' -E "$expr" "$file"
+    fi
+}
+
 list_themes() {
     find "$THEMES_DIR" -name '*.sh' -exec basename {} .sh \; | sort
 }
@@ -98,7 +114,17 @@ open(path, "w").write(new)
 PY
 }
 
-DOTFILES="$HOME/dotfiles-public/config"
+# Resolve this script through any symlinks (~/.local/bin/theme-switch,
+# ~/.config/theme) so the checkout can live anywhere.
+script_path="${BASH_SOURCE[0]}"
+while [ -L "$script_path" ]; do
+    link=$(readlink "$script_path")
+    case "$link" in
+        /*) script_path="$link" ;;
+        *) script_path="$(dirname "$script_path")/$link" ;;
+    esac
+done
+DOTFILES="${DOTFILES_CONFIG:-$(cd "$(dirname "$script_path")/.." && pwd -P)}"
 
 # --- ghostty -------------------------------------------------------------
 rewrite_block "$DOTFILES/ghostty/config" \
@@ -112,16 +138,18 @@ selection-foreground = $THEME_ACCENT"
 
 # --- borders -------------------------------------------------------------
 # bordersrc sources active.sh and uses vars directly (see bordersrc)
-brew services restart borders >/dev/null 2>&1 || true
+if [ "$OS" = macos ]; then
+    brew services restart borders >/dev/null 2>&1 || true
+fi
 
 # --- btop ----------------------------------------------------------------
 if [ -f "$DOTFILES/btop/btop.conf" ]; then
-    sed -i '' -E "s|^color_theme = .*|color_theme = \"$THEME_BTOP\"|" "$DOTFILES/btop/btop.conf"
+    sed_inplace "s|^color_theme = .*|color_theme = \"$THEME_BTOP\"|" "$DOTFILES/btop/btop.conf"
 fi
 
 # --- bat -----------------------------------------------------------------
 if [ -f "$DOTFILES/bat/config" ]; then
-    sed -i '' -E "s|^--theme=.*|--theme=\"$THEME_BAT\"|" "$DOTFILES/bat/config"
+    sed_inplace "s|^--theme=.*|--theme=\"$THEME_BAT\"|" "$DOTFILES/bat/config"
 fi
 
 # --- starship ------------------------------------------------------------
@@ -184,7 +212,7 @@ fi
 # --- yazi ----------------------------------------------------------------
 # Use [flavor] use = "<name>" to swap; user pre-installs flavors
 if [ -f "$DOTFILES/yazi/theme.toml" ]; then
-    sed -i '' -E "s|^use = .*|use = \"$THEME_YAZI\"|" "$DOTFILES/yazi/theme.toml" 2>/dev/null || true
+    sed_inplace "s|^use = .*|use = \"$THEME_YAZI\"|" "$DOTFILES/yazi/theme.toml" 2>/dev/null || true
 fi
 
 # --- nvim ----------------------------------------------------------------
@@ -226,7 +254,11 @@ PY
 fi
 
 # --- vscode --------------------------------------------------------------
-VSCODE_SETTINGS="$HOME/Library/Application Support/Code/User/settings.json"
+if [ "$OS" = macos ]; then
+    VSCODE_SETTINGS="$HOME/Library/Application Support/Code/User/settings.json"
+else
+    VSCODE_SETTINGS="${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/settings.json"
+fi
 if [ -f "$VSCODE_SETTINGS" ] && [ -n "${THEME_VSCODE:-}" ]; then
     python3 - "$VSCODE_SETTINGS" "$THEME_VSCODE" <<'PY'
 import json, sys, re
@@ -243,8 +275,15 @@ open(path, "w").write(json.dumps(data, indent=4) + "\n")
 PY
 fi
 
-# --- sketchybar ----------------------------------------------------------
-brew services restart sketchybar >/dev/null 2>&1 || true
+# --- sketchybar (macOS) ---------------------------------------------------
+if [ "$OS" = macos ]; then
+    brew services restart sketchybar >/dev/null 2>&1 || true
+fi
+
+# --- Linux (Omarchy) -----------------------------------------------------
+# Omarchy themes Hyprland, its bar and notifications itself (omarchy theme);
+# Ghostty follows it through config/ghostty/local. Nothing to generate here.
 
 echo "theme: $NAME applied"
-echo "manual reload needed: ghostty (cmd+shift+,), nvim (:colorscheme $THEME_NVIM_COLORSCHEME)"
+if [ "$OS" = macos ]; then ghostty_reload="cmd+shift+,"; else ghostty_reload="ctrl+shift+,"; fi
+echo "manual reload needed: ghostty ($ghostty_reload), nvim (:colorscheme $THEME_NVIM_COLORSCHEME)"

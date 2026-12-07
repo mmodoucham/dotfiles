@@ -1,6 +1,6 @@
 # Mo's Dotfiles
 
-Personal macOS configuration files for a keyboard-driven workflow. Built around tiling windows, tmux sessions, and muscle memory -- no mouse required.
+Personal macOS and Omarchy (Arch + Hyprland) configuration files for a keyboard-driven workflow. One repo, same keys on both machines; see [Linux (Omarchy)](#linux-omarchy) for the Linux side. Built around tiling windows, tmux sessions, and muscle memory -- no mouse required.
 
 > [!NOTE]
 > This setup is opinionated and constantly evolving. Fork it and make it your own.
@@ -47,8 +47,9 @@ Personal macOS configuration files for a keyboard-driven workflow. Built around 
 | [JankyBorders](https://github.com/FelixKratz/JankyBorders) | Window border highlights | `bordersrc` |
 | [Starship](https://starship.rs/) | Shell prompt | `starship.toml` |
 | [Neovim](https://neovim.io/) | Editor (LazyVim) | `nvim/` ([docs](config/nvim/README.md)) |
+| [Zed](https://zed.dev/) | Primary project editor, Vim mode, maintenance tasks | `zed/` ([docs](config/zed/README.md)) |
 | [Hammerspoon](https://www.hammerspoon.org/) | macOS automation (app toggles, monitors, DND) | `hammerspoon/` ([docs](config/hammerspoon/README.md)) |
-| [sesh](https://github.com/joshmedeski/sesh) | tmux session manager | `sesh/sesh.toml` |
+| Project launcher | Shared project picker, Zed opener, and tmux sessions | `scripts/project.sh` |
 | [btop](https://github.com/aristocratos/btop) | Resource monitor | `btop/` |
 | [bat](https://github.com/sharkdp/bat) | cat with syntax highlighting | `bat/` |
 | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | System info on shell start | `fastfetch/` |
@@ -167,7 +168,7 @@ Open tmux and press `Ctrl+S` then `Shift+I` to install plugins (resurrect, conti
 
 ### 5. Pick a Theme
 
-`setup.sh` links `theme-switch`, `theme-cycle`, and `theme-list` into `~/.local/bin` (run `scripts/stow.sh` to redo this later).
+`setup.sh` links `project`, `theme-switch`, `theme-cycle`, and `theme-list` into `~/.local/bin` (run `scripts/stow.sh` to redo this later).
 
 ```bash
 theme-switch
@@ -291,6 +292,104 @@ are stowed the same way as on the Mac. `scripts/stow.sh` skips the Mac-only ones
 ---
 
 ## Workflow Overview
+
+### Open a project
+
+The shell, tmux picker, Raycast coding setup, and `mkproject` use the same launcher:
+
+```bash
+project                         # pick a directory, open Zed, resume tmux
+project ~/Documents/projects/app
+project --no-editor /path/to/app # terminal-only
+project --no-attach /path/to/app # open editor and prepare a detached session
+project --claude /path/to/app    # also open/resume a dedicated Claude window
+ts                              # shell shortcut for project
+ze                              # open the current directory in Zed
+```
+
+`z` remains reserved for zoxide navigation. The launcher defaults to the `zed`
+executable; set `PROJECT_EDITOR` to another executable name or absolute path
+(not a command containing arguments). Install the chosen editor's CLI first.
+Claude is optional and is only required with `--claude`.
+
+Copy `config/projects/roots.local.example` to `config/projects/roots.local` to
+customize picker roots. This local file is gitignored. It accepts one absolute
+or `~/` path per line, with blank lines and `#` comments. Set
+`PROJECT_ROOTS_FILE` to use a different file. Without a local file, the defaults
+are `~/Documents/Roasberry`, `~/Documents/projects`, and `~/dotfiles-public`.
+
+Sessions use a canonical directory path and a hash suffix, so same-named
+repositories and worktrees remain separate. Existing sessions with the old
+basename-only names are left intact; the first launch creates a new session.
+From Raycast, a Terminal window hosts the picker/attachment when there is no
+interactive terminal. No keystrokes are sent to other applications.
+
+`mkproject <name>` creates projects under `~/Documents/projects`; set
+`PROJECT_NEW_ROOT` to choose another root. The Raycast Claude shortcut uses
+`ROASBERRY_PROJECT` when set, otherwise `~/Documents/Roasberry`.
+
+After pulling these changes, run `make link` to install the `project` command,
+then reload your shell and tmux configuration. Linking refuses to overwrite an
+existing command or a symlink owned by another checkout; move it aside explicitly
+if you intend to replace it.
+
+### Verify and maintain
+
+Run `make check` before publishing changes. It returns failure when a check
+fails or a required verification tool is missing. `make fmt` formats supported
+files and also reports tool failures. Verification tools are included in the
+Brewfile. Install Git hooks separately with `make hooks-install`.
+
+`make reload` reports which components reloaded, were skipped, or failed.
+Bootstrap uses a separate temporary tmux server for plugin installation so
+existing sessions are preserved. A failed package installation stops setup
+before configuration migration; fix the reported failure and rerun setup.
+
+`make doctor` performs read-only dependency and link checks, reports missing
+Focus shortcuts, and lists manual macOS permission checks. Missing core tools
+or incorrect links produce a nonzero exit; optional features produce warnings.
+It never runs a Focus action, installs packages, or reloads services.
+
+`make shortcuts` regenerates [the shortcut reference](docs/shortcuts.md) from
+the actual configurations. `make check-shortcuts` and pre-commit catch stale
+generated documentation. Python 3.11 or newer is required for these commands.
+
+### Zed and shell startup
+
+The managed [Zed baseline](config/zed/README.md) enables Vim mode, installs the
+listed extensions, and maps `Cmd+Shift+R` to the command palette and `Cmd+Alt+T`
+to the task picker. This repository's `.zed/tasks.json` provides check, test,
+doctor, and shortcut-drift tasks. Existing Zed settings should be reviewed and
+merged before linking; `make link` does not overwrite conflicting files.
+
+NVM selects the nearest ancestor `.nvmrc`, including when opening a terminal
+inside a project. It avoids repeated selection within the same project and
+restores the default version when leaving. Missing versions are reported;
+installation remains explicit. Set `nvm alias default <version>` once.
+
+Fastfetch is opt-in: set `DOTFILES_FASTFETCH=1` in `~/.zshrc.local` to show it
+once per inherited shell session. Optional pnpm completions can be generated
+with `pnpm completion zsh > ~/.config/zsh/pnpm-completion.zsh`; this file is
+gitignored and is loaded without regenerating it on every shell startup.
+
+`make profile-shell` measures five normal login-shell startups. It runs your
+machine-local shell configuration, so use it deliberately; it disables the
+optional greeting and does not rewrite configuration. For another sample count,
+run `bash scripts/profile-shell.sh 10`.
+
+### Focus ownership
+
+`dotfiles-focus coding` and `dotfiles-focus off` are the manual controls used by
+Raycast. Hammerspoon uses the same controller for call transitions. Automation
+preserves a pre-existing Focus and only releases a Focus it recorded as its own.
+Requests are serialized, and failed operations are reported and retried by the
+watcher. External changes to the same Focus name cannot be distinguished;
+use the shared controls during calls when ownership matters.
+
+Create the five Shortcuts described in the [Hammerspoon setup guide](config/hammerspoon/README.md)
+before enabling automatic Focus. `make link` installs the controller and a safe
+`~/.hammerspoon` link; an existing Hammerspoon configuration must be merged or
+moved aside explicitly. Accessibility and login-item permissions remain manual.
 
 ### Monitor Layout
 
