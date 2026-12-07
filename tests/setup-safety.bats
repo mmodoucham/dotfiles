@@ -87,7 +87,7 @@ STUB
     printf '#!/bin/bash\nexit 0\n' >"$BATS_TEST_TMPDIR/bin/sudo"
     printf '#!/bin/bash\necho git >>"$SETUP_LOG"; exit 1\n' >"$BATS_TEST_TMPDIR/bin/git"
     chmod +x "$BATS_TEST_TMPDIR/bin/brew" "$BATS_TEST_TMPDIR/bin/sudo" "$BATS_TEST_TMPDIR/bin/git"
-    run env HOME="$test_home" bash "$REPO_ROOT/scripts/setup.sh"
+    run env HOME="$test_home" DOTFILES_OS=macos bash "$REPO_ROOT/scripts/setup.sh"
     [ "$status" -ne 0 ]
     [[ "$output" == *"Brew bundle failed"* ]]
     [ "$(cat "$test_home/.config/tmux/tmux.conf")" = original ]

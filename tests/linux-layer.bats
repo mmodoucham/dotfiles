@@ -37,7 +37,7 @@ stub() {
 
 # --- stow ------------------------------------------------------------------
 
-@test "stow: linux skips macOS-only configs and links Hyprland configs" {
+@test "stow: linux skips macOS-only configs" {
     stub stow
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir -p "$HOME/.local/bin"
@@ -49,96 +49,15 @@ stub() {
     [ ! -e "$HOME/.hammerspoon" ]
 }
 
-@test "stow: macos skips Linux-only configs" {
+@test "stow: macos stows every shared config and links Hammerspoon" {
     stub stow
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir -p "$HOME/.local/bin"
     run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" DOTFILES_OS=macos bash "$REPO_ROOT/scripts/stow.sh"
     [ "$status" -eq 0 ]
-    grep -q -- '--ignore=^(hypr|' "$STUB_LOG"
+    run grep -q -- '--ignore=^(' "$STUB_LOG"
+    [ "$status" -eq 1 ]
     [ -L "$HOME/.hammerspoon" ]
-}
-
-# --- mac-key: Super acts like Cmd ----------------------------------------------
-
-hyprctl_stub_for_class() {
-    command -v jq >/dev/null || skip "jq not installed"
-    stub hyprctl "[ \"\$1\" = activewindow ] && echo '{\"class\":\"$1\",\"address\":\"0xabc\"}'; exit 0"
-}
-
-mac_key() {
-    run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" bash "$REPO_ROOT/config/hypr/scripts/mac-key.sh" "$@"
-}
-
-@test "mac-key: regular apps receive Ctrl" {
-    hyprctl_stub_for_class firefox
-    mac_key "" C
-    [ "$status" -eq 0 ]
-    grep -q 'dispatch sendshortcut CTRL, C, address:0xabc' "$STUB_LOG"
-}
-
-@test "mac-key: extra modifiers are kept" {
-    hyprctl_stub_for_class firefox
-    mac_key SHIFT Z
-    grep -q 'dispatch sendshortcut CTRL SHIFT, Z, address:0xabc' "$STUB_LOG"
-}
-
-@test "mac-key: Ghostty gets Ctrl+Shift, its Linux default copy/paste modifier" {
-    hyprctl_stub_for_class com.mitchellh.ghostty
-    mac_key "" C
-    grep -q 'dispatch sendshortcut CTRL SHIFT, C, address:0xabc' "$STUB_LOG"
-}
-
-@test "mac-key: terminal plus Shift does not repeat SHIFT" {
-    hyprctl_stub_for_class com.mitchellh.ghostty
-    mac_key SHIFT T
-    grep -q 'dispatch sendshortcut CTRL SHIFT, T, address:0xabc' "$STUB_LOG"
-}
-
-@test "mac-key: other terminals get Ctrl+Shift so Ctrl+C still interrupts" {
-    hyprctl_stub_for_class kitty
-    mac_key "" V
-    grep -q 'dispatch sendshortcut CTRL SHIFT, V, address:0xabc' "$STUB_LOG"
-}
-
-@test "mac-key: rejects a missing key" {
-    hyprctl_stub_for_class firefox
-    mac_key ""
-    [ "$status" -ne 0 ]
-}
-
-# --- toggle-app: Hammerspoon quake toggles ------------------------------------
-
-toggle_stub() {
-    command -v jq >/dev/null || skip "jq not installed"
-    stub hyprctl "case \"\$1\" in clients) echo '$1';; activewindow) echo '$2';; activeworkspace) echo '{\"id\":3,\"name\":\"3\"}';; esac; exit 0"
-    stub launched-app
-}
-
-toggle_app() {
-    run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" bash "$REPO_ROOT/config/hypr/scripts/toggle-app.sh" "$@"
-}
-
-@test "toggle-app: launches the app when no window exists" {
-    toggle_stub '[]' '{}'
-    toggle_app ghostty launched-app
-    [ "$status" -eq 0 ]
-    grep -q 'dispatch exec launched-app' "$STUB_LOG"
-}
-
-@test "toggle-app: hides the app when it is focused" {
-    toggle_stub '[{"class":"com.mitchellh.ghostty","address":"0xabc"}]' '{"class":"com.mitchellh.ghostty","address":"0xabc"}'
-    toggle_app com.mitchellh.ghostty ghostty
-    [ "$status" -eq 0 ]
-    grep -q 'dispatch movetoworkspacesilent special:hidden,address:0xabc' "$STUB_LOG"
-}
-
-@test "toggle-app: brings the app to the current workspace when not focused" {
-    toggle_stub '[{"class":"com.mitchellh.ghostty","address":"0xabc"}]' '{"class":"firefox","address":"0xdef"}'
-    toggle_app com.mitchellh.ghostty ghostty
-    [ "$status" -eq 0 ]
-    grep -q 'dispatch movetoworkspace name:3,address:0xabc' "$STUB_LOG"
-    grep -q 'dispatch focuswindow address:0xabc' "$STUB_LOG"
 }
 
 # --- project.sh on Linux -----------------------------------------------------
@@ -176,17 +95,17 @@ theme_sandbox() {
     stub pkill
 }
 
-@test "theme-switch: linux generates Hyprland and Waybar colors without Homebrew" {
+@test "theme-switch: linux updates shared configs without Homebrew" {
     theme_sandbox
     run env PATH="$BATS_TEST_TMPDIR/bin:/usr/bin:/bin" DOTFILES_OS=linux \
         bash "$REPO_ROOT/config/theme/switch.sh" catppuccin-mocha
     [ "$status" -eq 0 ]
-    grep -q 'rgb(cba6f7)' "$XDG_CONFIG_HOME/theme/generated/hyprland-colors.conf"
-    grep -q '#cba6f7' "$XDG_CONFIG_HOME/theme/generated/waybar-colors.css"
     grep -q '^color_theme = "catppuccin_mocha"' "$DOTFILES_CONFIG/btop/btop.conf"
     run grep -q '^brew ' "$STUB_LOG"
     [ "$status" -eq 1 ]
-    grep -q '^hyprctl reload' "$STUB_LOG"
+    # Omarchy themes Hyprland and its bar itself.
+    [ ! -e "$XDG_CONFIG_HOME/theme/generated/hyprland-colors.conf" ]
+    [ ! -e "$XDG_CONFIG_HOME/theme/generated/waybar-colors.css" ]
 }
 
 @test "theme-switch: macos still restarts borders and sketchybar" {
@@ -221,22 +140,12 @@ theme_sandbox() {
     [[ "$output" == *"cmd+shift+,"* ]]
 }
 
-# --- Arch setup ----------------------------------------------------------------
+# --- setup dispatch ------------------------------------------------------------
 
-@test "setup-arch: refuses to run outside Arch" {
-    run env ARCH_RELEASE_FILE="$BATS_TEST_TMPDIR/nope" bash "$REPO_ROOT/scripts/setup-arch.sh"
+@test "setup: Linux hands off to the Omarchy installer" {
+    run env PATH=/usr/bin:/bin DOTFILES_OS=linux bash "$REPO_ROOT/scripts/setup.sh"
     [ "$status" -ne 0 ]
-    [[ "$output" == *"Arch Linux"* ]]
-}
-
-@test "setup-arch: package lists contain only package names" {
-    for list in "$REPO_ROOT"/packages/arch/*.txt; do
-        run bash -c "sed -E 's/#.*//' '$list' | awk 'NF' | grep -vE '^[a-z0-9@._+-]+[[:space:]]*\$'"
-        [ "$status" -eq 1 ] || {
-            echo "bad entries in $list: $output"
-            return 1
-        }
-    done
+    [[ "$output" == *"Arch/Omarchy"* ]]
 }
 
 # --- zsh -----------------------------------------------------------------------
@@ -278,26 +187,6 @@ focus_linux() {
     focus_linux call-end
     [ "$status" -eq 0 ]
     [[ "$output" == *"Call Focus released"* ]]
-}
-
-# --- close-others ------------------------------------------------------------
-
-@test "close-others: does nothing when no window is focused" {
-    command -v jq >/dev/null || skip "jq not installed"
-    stub hyprctl "case \"\$1\" in activewindow) echo '{}';; clients) echo '[{\"address\":\"0x1\",\"workspace\":{\"id\":1}}]';; esac; exit 0"
-    run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" bash "$REPO_ROOT/config/hypr/scripts/close-others.sh"
-    [ "$status" -eq 0 ]
-    run grep -q closewindow "$STUB_LOG"
-    [ "$status" -eq 1 ]
-}
-
-@test "close-others: closes only other windows on the focused window's workspace" {
-    command -v jq >/dev/null || skip "jq not installed"
-    stub hyprctl "case \"\$1\" in activewindow) echo '{\"address\":\"0x1\",\"workspace\":{\"id\":1}}';; clients) echo '[{\"address\":\"0x1\",\"workspace\":{\"id\":1}},{\"address\":\"0x2\",\"workspace\":{\"id\":1}},{\"address\":\"0x3\",\"workspace\":{\"id\":2}}]';; esac; exit 0"
-    run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" bash "$REPO_ROOT/config/hypr/scripts/close-others.sh"
-    [ "$status" -eq 0 ]
-    grep -q 'dispatch closewindow address:0x2' "$STUB_LOG"
-    [ "$(grep -c closewindow "$STUB_LOG")" -eq 1 ]
 }
 
 # --- project editor on Arch ----------------------------------------------------

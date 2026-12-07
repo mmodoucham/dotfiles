@@ -1,6 +1,6 @@
 # Mo's Dotfiles
 
-Personal macOS and Arch Linux (Hyprland) configuration files for a keyboard-driven workflow. One repo, same keys on both machines; see [docs/linux.md](docs/linux.md) for the Linux side. Built around tiling windows, tmux sessions, and muscle memory -- no mouse required.
+Personal macOS and Omarchy (Arch + Hyprland) configuration files for a keyboard-driven workflow. One repo, same keys on both machines; see [Linux (Omarchy)](#linux-omarchy) for the Linux side. Built around tiling windows, tmux sessions, and muscle memory -- no mouse required.
 
 > [!NOTE]
 > This setup is opinionated and constantly evolving. Fork it and make it your own.

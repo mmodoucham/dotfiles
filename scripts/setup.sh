@@ -18,9 +18,10 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 REPO_ROOT=$(dirname "$SCRIPT_DIR")
 
 # -------- Platform dispatch --------
-if [ "$(uname -s)" = Linux ]; then
-    exec bash "$SCRIPT_DIR/setup-arch.sh" "$@"
-fi
+# DOTFILES_OS (macos|linux) overrides detection, as in scripts/lib/os.sh.
+case "${DOTFILES_OS:-$(uname -s)}" in
+    Linux | linux) exec bash "$SCRIPT_DIR/setup-linux.sh" "$@" ;;
+esac
 
 # -------- Timing --------
 START_TIME=$(date +%s)
@@ -153,7 +154,8 @@ source "$SCRIPT_DIR/lib/os.sh"
 FOREIGN_CONFIGS_RE=$(dotfiles_foreign_configs_regex)
 for dir in "$REPO_ROOT"/config/*/; do
     name=$(basename "$dir")
-    [[ "$name" =~ $FOREIGN_CONFIGS_RE ]] && continue
+    # An empty pattern would match every name, so test it first.
+    [ -n "$FOREIGN_CONFIGS_RE" ] && [[ "$name" =~ $FOREIGN_CONFIGS_RE ]] && continue
     backup_target "$HOME/.config/$name"
 done
 
@@ -167,8 +169,9 @@ if [ "$BACKED_UP" -gt 0 ]; then
     warn "Moved $BACKED_UP existing config item(s) to $BACKUP_DIR"
 fi
 
-stow --dir="$REPO_ROOT" --target="$HOME/.config" --ignore=automatic_backups \
-    --ignore="$FOREIGN_CONFIGS_RE" config
+STOW_ARGS=(--ignore=automatic_backups)
+[ -z "$FOREIGN_CONFIGS_RE" ] || STOW_ARGS+=("--ignore=$FOREIGN_CONFIGS_RE")
+stow --dir="$REPO_ROOT" --target="$HOME/.config" "${STOW_ARGS[@]}" config
 stow --dir="$REPO_ROOT" --target="$HOME" zsh
 ok "Dotfiles stowed."
 

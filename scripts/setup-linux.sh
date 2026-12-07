@@ -25,8 +25,10 @@ command -v pacman >/dev/null || {
     exit 1
 }
 
-# Mac-only tool configs: not linked on Linux.
-MAC_ONLY='^(aerospace|borders|brew|hammerspoon|karabiner|raycast|sketchybar)$'
+# Mac-only tool configs: not linked on Linux (list shared with stow.sh).
+# shellcheck source=lib/os.sh
+source "$REPO_ROOT/scripts/lib/os.sh"
+MAC_ONLY=$(DOTFILES_OS=linux dotfiles_foreign_configs_regex)
 
 # -------- Packages --------
 # The Brewfile, translated: linux/packages/{pacman,aur}.txt plus the apps below.
@@ -114,9 +116,9 @@ stow --dir="$REPO_ROOT" --target="$HOME/.config" --restow \
     --ignore=automatic_backups --ignore="$MAC_ONLY" config
 stow --dir="$REPO_ROOT" --target="$HOME" --restow zsh
 mkdir -p "$HOME/.local/bin"
-for cmd in switch cycle list; do
-    ln -sf "$REPO_ROOT/config/theme/$cmd.sh" "$HOME/.local/bin/theme-$cmd"
-done
+# project, dotfiles-focus and theme-* (same links as on the Mac).
+bash "$REPO_ROOT/scripts/link-commands.sh" ||
+    warn "Some commands in ~/.local/bin point elsewhere; move them aside and re-run"
 for cmd in "$REPO_ROOT"/linux/bin/*; do
     ln -sf "$cmd" "$HOME/.local/bin/$(basename "$cmd")"
 done

@@ -3,6 +3,8 @@
 load helpers
 
 setup() {
+    # These cases cover macOS behaviour; pin it so CI on Ubuntu runs them too.
+    export DOTFILES_OS=macos
     PROJECT="$REPO_ROOT/scripts/project.sh"
     export PROJECT_TEST_HOME="$BATS_TEST_TMPDIR/home"
     export HOME="$PROJECT_TEST_HOME"

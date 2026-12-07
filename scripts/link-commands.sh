@@ -30,7 +30,10 @@ if [ "$MODE" = install ]; then
     for index in "${!targets[@]}"; do
         target="${targets[$index]}"
         source_path="$REPO_ROOT/${sources[$index]}"
-        if { [ -L "$target" ] && [ "$(readlink "$target")" != "$source_path" ]; } ||
+        # -ef compares the files links resolve to, so a link reaching this
+        # checkout through another path (e.g. ~/dotfiles-public) is ours too.
+        if { [ -L "$target" ] && [ "$(readlink "$target")" != "$source_path" ] &&
+            ! [ "$target" -ef "$source_path" ]; } ||
             { [ -e "$target" ] && [ ! -L "$target" ]; }; then
             echo "Refusing to replace $target; move it aside first." >&2
             exit 1

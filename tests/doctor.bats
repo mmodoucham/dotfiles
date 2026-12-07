@@ -74,12 +74,13 @@ STUB
     [[ "$output" == *"hyprctl configerrors"* ]]
 }
 
-@test "doctor: Linux repair hints use pacman and checks Hyprland links" {
+@test "doctor: Linux repair hints use pacman and checks the Omarchy Mac layer links" {
     rm "$DOCTOR_BIN/stow"
-    mkdir -p "$FIXTURE/config/hypr"
-    printf 'fixture\n' >"$FIXTURE/config/hypr/hyprland.conf"
+    mkdir -p "$FIXTURE/linux/hypr"
+    printf 'fixture\n' >"$FIXTURE/linux/hypr/mac-layer.lua"
     run env HOME="$DOCTOR_HOME" PATH="$DOCTOR_BIN" DOTFILES_OS=linux "$PYTHON" "$DOCTOR" --root "$FIXTURE"
     [ "$status" -eq 1 ]
     [[ "$output" == *"sudo pacman -S --needed stow"* ]]
-    [[ "$output" == *"FAIL link $DOCTOR_HOME/.config/hypr/hyprland.conf"* ]]
+    [[ "$output" == *"FAIL link $DOCTOR_HOME/.config/hypr/mac-layer.lua"* ]]
+    [[ "$output" == *"scripts/setup-linux.sh"* ]]
 }

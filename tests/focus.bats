@@ -3,6 +3,8 @@
 load helpers
 
 setup() {
+    # These cases cover macOS behaviour; pin it so CI on Ubuntu runs them too.
+    export DOTFILES_OS=macos
     FOCUS="$REPO_ROOT/scripts/focus.sh"
     export XDG_STATE_HOME="$BATS_TEST_TMPDIR/state"
     export FOCUS_TEST_STATUS="$BATS_TEST_TMPDIR/status"

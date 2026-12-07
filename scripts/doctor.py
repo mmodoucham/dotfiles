@@ -33,7 +33,7 @@ SHARED_CONFIG_FILES = (
 )
 OS_CONFIG_FILES = {
     "macos": ("aerospace/aerospace.toml", "hammerspoon/init.lua"),
-    "linux": ("hypr/hyprland.conf", "waybar/config.jsonc", "fuzzel/fuzzel.ini", "mako/config"),
+    "linux": (),
 }
 MANUAL_CHECKS = {
     "macos": (
@@ -43,10 +43,10 @@ MANUAL_CHECKS = {
         ("services", "check brew services list; doctor does not start or reload services"),
     ),
     "linux": (
-        ("Hyprland config", "run hyprctl configerrors inside a Hyprland session"),
-        ("monitors", "set $main/$secondary in ~/.config/hypr/monitors.local.conf"),
-        ("keyd", "compare /etc/keyd/default.conf with system/keyd/default.conf; systemctl status keyd"),
-        ("services", "check systemctl status NetworkManager bluetooth docker"),
+        ("Hyprland config", "run hyprctl configerrors inside the Omarchy session"),
+        ("monitors", "check the monitor models in linux/hypr/monitors.lua"),
+        ("keyd", "compare /etc/keyd/default.conf with linux/keyd/default.conf; systemctl status keyd"),
+        ("services", "systemctl --user status dock-display-recover audio-follow syncthing"),
     ),
 }
 COMMANDS = {
@@ -104,11 +104,26 @@ def check_macos_extras(home: Path, report) -> None:
                "installed" if installed else "install the app from config/brew/Brewfile")
 
 
+def omarchy_links(root: Path, home: Path) -> list[tuple[Path, Path]]:
+    """Links scripts/setup-linux.sh creates for the Omarchy layer in linux/."""
+    linux = root / "linux"
+    links = [(linux / "hypr" / name, home / ".config/hypr" / name)
+             for name in ("mac-layer.lua", "monitors.lua", "hyprsunset.conf")]
+    plugins = linux / "omarchy/plugins"
+    if plugins.is_dir():
+        links += [(plugin, home / ".config/omarchy/plugins" / plugin.name)
+                  for plugin in sorted(plugins.iterdir()) if plugin.is_dir()]
+    bin_dir = linux / "bin"
+    if bin_dir.is_dir():
+        links += [(command, home / ".local/bin" / command.name) for command in sorted(bin_dir.iterdir())]
+    return links
+
+
 def check_linux_extras(report) -> None:
-    for tool in ("hyprctl", "waybar", "fuzzel", "makoctl", "keyd"):
+    for tool in ("hyprctl", "omarchy", "keyd", "mise"):
         executable = shutil.which(tool)
         report("OK" if executable else "WARN", f"optional {tool}",
-               executable or "install with scripts/setup-arch.sh (packages/arch/pacman.txt)")
+               executable or "part of Omarchy; re-run scripts/setup-linux.sh")
 
 
 def check(root: Path, home: Path) -> int:
@@ -140,6 +155,9 @@ def check(root: Path, home: Path) -> int:
     links += [(root / source, home / ".local/bin" / name) for name, source in COMMANDS.items()]
     if system == "macos":
         links += [(root / "config/hammerspoon/init.lua", home / ".hammerspoon/init.lua")]
+    elif system == "linux":
+        links += omarchy_links(root, home)
+    link_repair = "re-run scripts/setup-linux.sh" if system == "linux" else "make link"
     for source, target in links:
         if not source.exists():
             continue
@@ -148,15 +166,14 @@ def check(root: Path, home: Path) -> int:
         except (OSError, RuntimeError):
             matches = False
         report("OK" if matches else "FAIL", f"link {target}",
-               "managed by this checkout" if matches else "review conflicts, then run make link")
+               "managed by this checkout" if matches else f"review conflicts, then {link_repair}")
 
-    nvm_dir = Path(os.environ.get("NVM_DIR", str(home / ".nvm")))
-    brew_prefix = Path(os.environ.get("HOMEBREW_PREFIX", "/opt/homebrew"))
-    nvm_candidates = (nvm_dir / "nvm.sh", brew_prefix / "opt/nvm/nvm.sh", Path("/usr/share/nvm/nvm.sh"))
-    nvm_available = any(path.is_file() for path in nvm_candidates)
-    nvm_hint = "sudo pacman -S nvm" if system == "linux" else "brew install nvm"
-    report("OK" if nvm_available else "WARN", "optional NVM",
-           "loader found" if nvm_available else f"{nvm_hint}; see config/zsh/runtime.zsh")
+    if system == "macos":
+        nvm_dir = Path(os.environ.get("NVM_DIR", str(home / ".nvm")))
+        brew_prefix = Path(os.environ.get("HOMEBREW_PREFIX", "/opt/homebrew"))
+        nvm_available = any(path.is_file() for path in (nvm_dir / "nvm.sh", brew_prefix / "opt/nvm/nvm.sh"))
+        report("OK" if nvm_available else "WARN", "optional NVM",
+               "loader found" if nvm_available else "brew install nvm; see config/zsh/runtime.zsh")
 
     if system == "macos":
         check_macos_extras(home, report)

@@ -107,6 +107,13 @@ STUB
     [ "$(grep -c '^nvm:deactivate' "$RUNTIME_LOG")" -eq 1 ]
 }
 
+@test "runtime: entering a project without NVM stays quiet (mise on Omarchy)" {
+    rm "$NVM_DIR/nvm.sh"
+    run env PATH=/usr/bin:/bin zsh -f -c 'cd "$RUNTIME_PROJECT"; source "$RUNTIME"; cd nested; cd ../../elsewhere'
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
+}
+
 @test "profile-shell: rejects invalid repetition count without starting a shell" {
     run bash "$REPO_ROOT/scripts/profile-shell.sh" nope
     [ "$status" -ne 0 ]

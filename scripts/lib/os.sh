@@ -2,10 +2,10 @@
 # Shared OS detection for dotfiles scripts. Source it; do not execute it.
 # DOTFILES_OS (macos|linux) overrides detection, mainly for tests.
 
-# Config directories that only make sense on one platform. Each name is a
-# directory under config/ and is left unstowed on the other platform.
+# Config directories under config/ that only make sense on macOS; they are
+# left unstowed on Linux. The Linux (Omarchy) layer lives in linux/ instead.
 MACOS_ONLY_CONFIGS=(aerospace borders brew hammerspoon karabiner raycast sketchybar)
-LINUX_ONLY_CONFIGS=(hypr waybar fuzzel mako)
+LINUX_ONLY_CONFIGS=()
 
 dotfiles_os() {
     case "${DOTFILES_OS:-$(uname -s)}" in
@@ -15,7 +15,8 @@ dotfiles_os() {
     esac
 }
 
-# Print the stow --ignore regex for configs that do not belong on this OS.
+# Print the stow --ignore regex for configs that do not belong on this OS,
+# or nothing when every config applies.
 dotfiles_foreign_configs_regex() {
     local joined
     if [ "$(dotfiles_os)" = linux ]; then
@@ -26,8 +27,8 @@ dotfiles_foreign_configs_regex() {
     else
         joined=$(
             IFS='|'
-            echo "${LINUX_ONLY_CONFIGS[*]}"
+            echo "${LINUX_ONLY_CONFIGS[*]:-}"
         )
     fi
-    printf '^(%s)$' "$joined"
+    [ -z "$joined" ] || printf '^(%s)$' "$joined"
 }

@@ -62,7 +62,8 @@ _dotfiles_runtime_chpwd() {
         if [[ "$runtime_file" = "${_DOTFILES_ACTIVE_NVMRC:-}" && "$contents" = "${_DOTFILES_NVMRC_CONTENTS:-}" ]]; then
             return 0
         fi
-        _dotfiles_nvm_load || return 1
+        # No NVM (e.g. Omarchy, where mise reads .nvmrc itself): nothing to do.
+        _dotfiles_nvm_load 2>/dev/null || return 0
         if nvm use --silent; then
             _DOTFILES_ACTIVE_NVMRC="$runtime_file"
             _DOTFILES_NVMRC_CONTENTS="$contents"

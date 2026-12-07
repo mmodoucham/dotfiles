@@ -3,6 +3,8 @@
 load helpers
 
 setup() {
+    # Pin the platform so CI on Ubuntu exercises the Hammerspoon link too.
+    export DOTFILES_OS=macos
     COMMAND_LINKER="$REPO_ROOT/scripts/link-commands.sh"
     TEST_HOME="$BATS_TEST_TMPDIR/home with spaces"
     mkdir -p "$TEST_HOME/.local/bin"
@@ -58,4 +60,13 @@ setup() {
     run env HOME="$TEST_HOME" bash "$COMMAND_LINKER"
     [ "$status" -ne 0 ]
     [ "$(readlink "$TEST_HOME/.local/bin/project")" = "$TEST_HOME/other-tool" ]
+}
+
+@test "command links: accept a link that reaches the same file through another path" {
+    ln -s "$REPO_ROOT" "$BATS_TEST_TMPDIR/alias-checkout"
+    ln -s "$BATS_TEST_TMPDIR/alias-checkout/config/theme/switch.sh" "$TEST_HOME/.local/bin/theme-switch"
+    run env HOME="$TEST_HOME" bash "$COMMAND_LINKER"
+    [ "$status" -eq 0 ]
+    [ "$(readlink "$TEST_HOME/.local/bin/theme-switch")" = "$REPO_ROOT/config/theme/switch.sh" ]
+    [ -L "$TEST_HOME/.local/bin/project" ]
 }
