@@ -5,13 +5,14 @@ DOTFILES := $(CURDIR)
 CONFIG   := $(DOTFILES)/config
 THEME    := $(shell cat $(HOME)/.config/theme/current 2>/dev/null)
 
-.PHONY: help sync link theme reload check check-shell check-shortcuts shortcuts doctor profile-shell test fmt hooks-install
+.PHONY: help sync link theme omarchy-themes reload check check-shell check-shortcuts shortcuts doctor profile-shell test fmt hooks-install
 
 help:
 	@echo "make targets:"
 	@echo "  sync     relink configs, re-apply theme, reload sketchybar/tmux"
 	@echo "  link     stow configs (symlink into ~/.config and ~)"
 	@echo "  theme    re-apply current theme ($(THEME))"
+	@echo "  omarchy-themes   import Omarchy's themes (OMARCHY=dir to use a local copy)"
 	@echo "  reload   reload sketchybar + tmux + borders"
 	@echo "  check    run pre-commit checks (may format files)"
 	@echo "  check-shell  check Bash and Zsh syntax"
@@ -27,6 +28,24 @@ link:
 theme:
 	@[ -n "$(THEME)" ] || { echo "no active theme; run theme-switch <name>"; exit 1; }
 	@bash $(CONFIG)/theme/switch.sh $(THEME)
+
+# Import Omarchy's themes into config/theme. Uses OMARCHY (an Omarchy checkout
+# or ~/.local/share/omarchy) when set, otherwise upstream at OMARCHY_REF.
+# Themes include Lua that Neovim runs, so upstream is pinned to a reviewed
+# commit: bump OMARCHY_REF deliberately and review `git diff config/theme`.
+OMARCHY_REF ?= a5874a35ffd4c5ce111ed113776f858789504d98
+
+omarchy-themes:
+	@if [ -n "$(OMARCHY)" ]; then \
+		python3 scripts/import-omarchy-themes.py --from "$(OMARCHY)"; \
+	else \
+		tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+		git init -q "$$tmp/omarchy" && \
+		git -C "$$tmp/omarchy" fetch -q --depth 1 https://github.com/basecamp/omarchy "$(OMARCHY_REF)" && \
+		git -C "$$tmp/omarchy" checkout -q FETCH_HEAD && \
+		python3 scripts/import-omarchy-themes.py --from "$$tmp/omarchy"; \
+	fi
+	@echo "Review the imported themes before applying one: git diff config/theme"
 
 reload:
 	@bash scripts/reload.sh

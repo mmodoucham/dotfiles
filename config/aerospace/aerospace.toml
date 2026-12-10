@@ -48,39 +48,25 @@ automatically-unhide-macos-hidden-apps = false
 [key-mapping]
 preset = 'qwerty'
 
-# Gaps per monitor (last value is fallback for unnamed monitors)
+# Gaps per monitor (last value is fallback for unnamed monitors).
+# Omarchy's look: 5px between windows, 10px around the screen edge. The top
+# also clears Sketchybar (37px, see sketchybar/settings.lua) plus that 10px.
+# On a notched built-in display macOS reserves ~33.5px for the notch even with
+# the menu bar hidden, and AeroSpace measures gaps below that, so the built-in
+# screen only needs 47 - 33.5 ~= 14. It is listed first because first match wins.
 
 [gaps]
-inner.horizontal = [
-  { monitor.main = 7 },
-  { monitor.secondary = 7 },
-  5,
-]
-inner.vertical = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
-outer.left = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
-outer.bottom = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
+inner.horizontal = 5
+inner.vertical = 5
+outer.left = 10
+outer.bottom = 10
 outer.top = [
-  { monitor.main = 40 },
-  { monitor.secondary = 40 },
-  5,
+  { monitor."built-in" = 14 },
+  { monitor.main = 47 },
+  { monitor.secondary = 47 },
+  10,
 ]
-outer.right = [
-  { monitor.main = 5 },
-  { monitor.secondary = 5 },
-  5,
-]
+outer.right = 10
 
 # 'main' binding mode declaration
 # 'main' binding mode must be always presented

@@ -11,12 +11,15 @@ else
     THEME_BG="001f30"
 fi
 
+# Omarchy look: a thin 2px border. Omarchy themes carry Hyprland's border
+# colours (including gradients); hand-written themes use their accent.
+# Corners stay round because macOS draws windows with rounded corners.
 options=(
     style=round
-    width=5.0
+    width=2.0
     hidpi=off
-    "active_color=0xFF${THEME_ACCENT}"
-    "inactive_color=0xFF${THEME_SURFACE}"
+    "active_color=${THEME_BORDER_ACTIVE:-0xFF${THEME_ACCENT}}"
+    "inactive_color=${THEME_BORDER_INACTIVE:-0xFF${THEME_SURFACE}}"
     "background_color=0x30${THEME_BG}"
 )
 
